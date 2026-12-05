@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<script src="config.js?v=12.0.1"></script>
-<script src="engine.js?v=12.0.1"></script>
+<script src="config.js?v=12.0.2"></script>
+<script src="engine.js?v=12.0.2"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2293,6 +2293,25 @@ html.lf-glass .tgl[data-lgsp]:after{transition:none !important}
 
 /* ================= Clients ================= */
 @media (min-width:861px){#pg-clients{padding-bottom:40px}}
+/* 12.0.2: long names, web addresses and big amounts wrap inside their box instead of being cut off or pushing it sideways */
+.dlg{overflow-x:hidden;overflow-wrap:anywhere}
+.dlg select,.dlg input{max-width:100%}.dlg div:has(>select){min-width:0}
+.kc{min-width:0}.kc *{overflow-wrap:anywhere}.kc .m>span{min-width:0}
+.board .gb>*{grid-template-columns:minmax(0,1fr)}
+.stat{min-width:0}.stat .vl{overflow-wrap:anywhere}
+.kc .m>span:empty{display:none}.toast button{flex:none;white-space:nowrap}.toast>span{min-width:0;overflow-wrap:anywhere}
+@media (max-width:860px){#pg-admin .tbl td:first-child{max-width:40vw;white-space:normal;overflow-wrap:anywhere}}
+.cal-wrap:not(.v-week)>.cside{grid-template-columns:minmax(0,1fr)}.cside,.cside>.card{min-width:0}
+@media (max-width:860px){.nt-list{max-height:min(56vh,440px)}}
+/* the More menu is never taller than the screen: its list scrolls, the bell / theme / sign-out row stays in view */
+.sheet .sp{display:flex;flex-direction:column;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.sheet .sp>.grab,.sheet .sp>.sx{flex:none}
+.sheet .sp>.sg{flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;align-content:start;margin:0 -6px;padding:2px 6px}
+.sheet .sg button{flex:none}
+body.sheeton .page,body.sheeton .main{overflow:hidden!important}.sheet .sbk,.sheet .grab,.sheet .sx{touch-action:none}.sheet .sp{overscroll-behavior:contain}
+.two>.card{min-width:0}.prow>div:first-child{min-width:0;overflow-wrap:anywhere}
+@media (max-width:860px){.pcard .pban{margin:-22px -18px 0}}
+@media (min-width:861px){#pg-profits .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .cl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:4px}
 .cl-head h3{font-size:20px;font-weight:800}.cl-head .muted{font-size:13px;margin-top:2px;max-width:620px;line-height:1.45}
 .cl-head .acts{display:flex;gap:8px;flex-wrap:wrap}
@@ -2751,7 +2770,7 @@ function openModal(html,mount){
   const close=()=>{ov.classList.remove("on");setTimeout(()=>ov.remove(),300);document.removeEventListener("keydown",key)};
   const key=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",key);
   ov.addEventListener("mousedown",e=>{if(e.target===ov)close()});
-  mount&&mount(ov,close);const f=$("input,textarea,button.btn",ov);f&&setTimeout(()=>f.focus(),120);return close;
+  mount&&mount(ov,close);const f=$("input,textarea,button.btn",ov);softFocus(f,ov,120);return close;
 }
 function alertBox(title,msg){openModal(`<h2>${esc(title)}</h2><p class="muted" style="margin:10px 0 20px;line-height:1.55;white-space:pre-wrap">${esc(msg)}</p><div style="text-align:right"><button class="btn pri" data-x>OK</button></div>`,(ov,close)=>$("[data-x]",ov).onclick=close)}
 /* Phone numbers as tap-to-call links. On a phone (iPhone included) tapping one offers to call the number.
@@ -3385,7 +3404,7 @@ function costModal(){
       const r=await api("sb_rpc","exp_add",{p_label:label,p_amount:amt,p_on:day,p_to:$("#cxP",ov).value}).catch(x=>({ok:false,error:x.message}));
       if(!r||!r.ok){b.disabled=false;b.innerHTML=ic("plus")+"Add cost";return e.textContent=(r&&r.missing)?"Company costs need the 11th database update. Run RUN_IN_SUPABASE.sql in Supabase first.":(r&&r.error)||"Couldn't add it."}
       close();toast(`Added ${label}: ${usd(amt)}`);logNote(`Company cost added: ${label} (${usd(amt)})`);await loadCosts(true);costsChanged()};
-    $("[data-ok]",ov).onclick=save;$$("input",ov).forEach(i=>i.onkeydown=k=>{if(k.key==="Enter")save()});setTimeout(()=>$("#cxL",ov).focus(),120)});
+    $("[data-ok]",ov).onclick=save;$$("input",ov).forEach(i=>i.onkeydown=k=>{if(k.key==="Enter")save()});softFocus($("#cxL",ov),ov,120)});
 }
 function removeCost(c){
   if(!isAdmin())return;
@@ -4543,9 +4562,12 @@ setInterval(()=>{if(S.ready&&S.page==="posts"&&!document.hidden)loadPosts(false)
 
 /* ---------------- accounts + sync ---------------- */
 let loginWait=null;
-function showLogin(msg){dropLens();$("#pwForm").style.display="none";$("#lgForm").style.display="";$("#lgErr").textContent=msg||"";$("#login").classList.add("on");setTimeout(()=>$("#lgUser").focus(),60)}
+/* 12.0.2: puts the cursor in the first box a moment after a screen opens, but never takes it away from a box you're already in
+   (signing in quickly could drop your password into the username box, in plain view) */
+function softFocus(el,box,ms){if(el)setTimeout(()=>{const a=document.activeElement;if(!el.isConnected||(a&&a!==document.body&&a!==el&&box&&box.contains(a)&&a.matches("input,textarea,select,[contenteditable=true]")))return;el.focus()},ms)}
+function showLogin(msg){dropLens();$("#pwForm").style.display="none";$("#lgForm").style.display="";$("#lgErr").textContent=msg||"";$("#login").classList.add("on");softFocus($("#lgUser"),$("#login"),60)}
 function needLogin(msg){showLogin(msg);return new Promise(r=>{loginWait=r})}
-function needPw(){dropLens();$("#lgForm").style.display="none";$("#pwForm").style.display="";$("#pwErr").textContent="";$("#login").classList.add("on");setTimeout(()=>$("#pwNew").focus(),60);return new Promise(r=>{loginWait=r})}
+function needPw(){dropLens();$("#lgForm").style.display="none";$("#pwForm").style.display="";$("#pwErr").textContent="";$("#login").classList.add("on");softFocus($("#pwNew"),$("#login"),60);return new Promise(r=>{loginWait=r})}
 function applyMe(){if(!S.me)return;const adm=S.me.role==="admin";["navAdmin","fnAdmin"].forEach(i=>{const e=$("#"+i);if(e)e.style.display=adm?"":"none"});setTimeout(movePills,30);S.profile=S.profile||{};S.profile.name=S.me.display_name;S.profile.role=S.me.role==="admin"?"Administrator":"Employee";profileUI();if(S.page==="account")renderAccount()}
 /* 12.0.1: tell the PC app when nobody is using it (window hidden, or nothing typed or clicked for 3 minutes): it then checks
    the shared database every 90 s instead of every 10 s. The website's engine does this itself. */
@@ -4678,11 +4700,18 @@ function openSheet(){
   const have=PAGES.filter(p=>(p[0]!=="admin"||adm)&&document.getElementById("pg-"+p[0])),byK=Object.fromEntries(have.map(p=>[p[0],p])),used=new Set();
   $("#sheetGrid").innerHTML=PAGE_GROUPS.map(([g,ks])=>{const ts=ks.filter(k=>byK[k]).map(k=>{used.add(k);return tile(byK[k])}).join("");return ts?(g?`<div class="sgh">${esc(g)}</div>`:"")+ts:""}).join("")
     +have.filter(p=>!used.has(p[0])).map(tile).join("");
-  sh.classList.add("on");sh.setAttribute("aria-hidden","false");paintLgt();requestAnimationFrame(()=>requestAnimationFrame(()=>{sh.classList.add("show");paintLgt()}));
+  sh.classList.add("on");document.body.classList.add("sheeton");$("#sheetGrid").scrollTop=0;sh.setAttribute("aria-hidden","false");paintLgt();requestAnimationFrame(()=>requestAnimationFrame(()=>{sh.classList.add("show");paintLgt()}));
 }
-function closeSheet(){const sh=$("#msheet");if(!sh.classList.contains("on"))return;sh.classList.remove("show");sh.setAttribute("aria-hidden","true");setTimeout(()=>{if(!sh.classList.contains("show"))sh.classList.remove("on")},460)}
+function closeSheet(){const sh=$("#msheet");if(!sh.classList.contains("on"))return;sh.classList.remove("show");document.body.classList.remove("sheeton");sh.setAttribute("aria-hidden","true");setTimeout(()=>{if(!sh.classList.contains("show"))sh.classList.remove("on")},460)}
 $("#fmore").onclick=e=>{e.stopPropagation();openSheet()};
 $("#msheet").addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeSheet()});
+/* phones (iPhone most of all): a swipe on the More menu must never move the page behind it. Only the list of pages
+   scrolls, and only while it has somewhere to go; every other swipe on the menu is stopped here. */
+{let ly=0;const sh=$("#msheet"),g=()=>$("#sheetGrid");
+ sh.addEventListener("touchstart",e=>{ly=e.touches[0].clientY},{passive:true});
+ sh.addEventListener("touchmove",e=>{const y=e.touches[0].clientY,dy=y-ly,el=g();ly=y;
+   const inList=el.contains(e.target),room=el.scrollHeight-el.clientHeight>1;
+   if(!inList||!room||(dy>0&&el.scrollTop<=0)||(dy<0&&el.scrollTop>=el.scrollHeight-el.clientHeight-1)){if(e.cancelable)e.preventDefault()}},{passive:false})}
 $("#sheetBell").onclick=()=>{closeSheet();setTimeout(()=>{const b=$("#bell");b.classList.add("on");S.unread=0;renderBell()},200)};
 $("#sheetOut").onclick=()=>{closeSheet();$("#outBtn").click()};
 $("#mAvBtn").onclick=()=>go("account");
@@ -5281,6 +5310,15 @@ function openFindForm(focus){
 
 /* ---------- "What's new": shown once after each update. Newest first; the first entry is this build's version. ---------- */
 const PATCH_NOTES=[
+ {v:"12.0.2",t:"Sign-in and layout fixes",items:[
+  "Fixed: signing in quickly could put your password into the username box",
+  "Fixed: the More menu on phones was taller than the screen and couldn't scroll, so its first pages were out of reach. Swiping on it no longer moves the page behind it",
+  "Calendar: long event names no longer push Coming up off the screen (phones and tablets)",
+  "Notes: the list on phones shows more than one note at a time",
+  "Pop-ups no longer move your cursor after you've started typing",
+  "Called Leads: long business and owner names wrap inside their card instead of being cut off",
+  "Profile cards and other pop-ups no longer slide sideways on phones",
+  "Profits: big amounts and long client names stay inside their boxes, on phones and PC"]},
  {v:"12.0.1",t:"Fixed: Leafline stopping for everyone",items:[
   "Leafline stopped working because it used up the shared database's free monthly download allowance. Every open copy re-downloaded everyone's profile pictures and banners every minute, the Team page reloaded every 8 seconds, and the PC app checked for changes every 4 seconds all day and night.",
   "Now pictures and banners are downloaded at most every 30 minutes and kept on your device, the Team page refreshes every 45 seconds, the app checks for changes every 10 seconds while you use it (every 90 seconds when it's minimized or nobody's using it), and the full 'anything deleted?' check runs every 15 minutes. Same features, a small fraction of the data.",
@@ -6151,7 +6189,7 @@ function mxPeoplePicker(ov,{multi,exclude=[],onChange}){
       :`<div class="mx-empty" style="padding:20px">Nobody matches.</div>`;
     hydrateIcons(box);$$("[data-p]",box).forEach(b=>b.onclick=()=>{const id=b.dataset.p;if(!multi){onChange([id]);return}sel.has(id)?sel.delete(id):sel.add(id);draw();onChange([...sel])});
     if(chips)chips.innerHTML=[...sel].map(id=>`<span>${mxPAv(id,"xs")}${esc(personById(id).name)}</span>`).join("")};
-  q.oninput=draw;draw();setTimeout(()=>q.focus(),120);return sel}
+  q.oninput=draw;draw();softFocus(q,q.closest(".ov"),120);return sel}
 function mxNewChat(mode){
   openModal(`<h2>New conversation</h2><div class="mx-seg"><button data-m="direct" class="${mode==="direct"?"on":""}">Direct message</button><button data-m="group" class="${mode==="group"?"on":""}">Group chat</button></div>
    <div data-g style="display:${mode==="group"?"block":"none"}"><div class="fg" style="margin-top:6px"><div style="grid-column:1/3"><label class="l" for="mxNg">Group name</label><input class="inp" id="mxNg" maxlength="80" placeholder="e.g. Sales floor"></div>
@@ -6838,7 +6876,7 @@ function remSet(l,existing){
       delete REM.seen[res.data.id];remSeenSave();close();await loadRem(true);
       toast(`Reminder set for ${remWhen(res.data.remind_at)}`);logNote(`Reminder: ${r.company} (${remWhen(res.data.remind_at)})`);
       const btn=$("#remBtn");if(btn&&!REDUCE)btn.animate([{transform:"scale(1)"},{transform:"scale(1.18)"},{transform:"scale(1)"}],{duration:520,easing:EASE.spring||"ease"})};
-    setTimeout(()=>$("#rmAt",ov).focus(),140)});
+    softFocus($("#rmAt",ov),ov,140)});
 }
 /* the lead the reminder is about, wherever it is now */
 function remLead(r){return r.lead_id&&((S.find||[]).find(x=>x.id===r.lead_id)||(S.called||[]).find(x=>x.id===r.lead_id))}
@@ -7972,7 +8010,7 @@ function cliEdit(c,from){
       await cliLoad(true);
       if(isNew&&from&&from._deals&&from._deals.length){for(const rid of from._deals)await cliRpc("cli_link",{p_client:r.data.id,p_deal:rid,p_on:true});await cliLoad(true)}
       if(isNew)cliOpen(r.data.id,isNew&&!(from&&from._deals&&from._deals.length)?"svc":"over");else cliChanged(r.data.id)};
-    setTimeout(()=>$("#ceName",ov).focus(),140)});
+    softFocus($("#ceName",ov),ov,140)});
 }
 /* a client from a lead (Pipeline "Won", Called Leads) */
 function cliFromLead(l){

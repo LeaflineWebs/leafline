@@ -158,7 +158,7 @@ function remSet(l,existing){
       delete REM.seen[res.data.id];remSeenSave();close();await loadRem(true);
       toast(`Reminder set for ${remWhen(res.data.remind_at)}`);logNote(`Reminder: ${r.company} (${remWhen(res.data.remind_at)})`);
       const btn=$("#remBtn");if(btn&&!REDUCE)btn.animate([{transform:"scale(1)"},{transform:"scale(1.18)"},{transform:"scale(1)"}],{duration:520,easing:EASE.spring||"ease"})};
-    setTimeout(()=>$("#rmAt",ov).focus(),140)});
+    softFocus($("#rmAt",ov),ov,140)});
 }
 /* the lead the reminder is about, wherever it is now */
 function remLead(r){return r.lead_id&&((S.find||[]).find(x=>x.id===r.lead_id)||(S.called||[]).find(x=>x.id===r.lead_id))}

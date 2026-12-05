@@ -3569,7 +3569,7 @@ function openModal(html,mount){
   const close=()=>{ov.classList.remove("on");setTimeout(()=>ov.remove(),300);document.removeEventListener("keydown",key)};
   const key=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",key);
   ov.addEventListener("mousedown",e=>{if(e.target===ov)close()});
-  mount&&mount(ov,close);const f=$("input,textarea,button.btn",ov);f&&setTimeout(()=>f.focus(),120);return close;
+  mount&&mount(ov,close);const f=$("input,textarea,button.btn",ov);softFocus(f,ov,120);return close;
 }
 function alertBox(title,msg){openModal(`<h2>${esc(title)}</h2><p class="muted" style="margin:10px 0 20px;line-height:1.55;white-space:pre-wrap">${esc(msg)}</p><div style="text-align:right"><button class="btn pri" data-x>OK</button></div>`,(ov,close)=>$("[data-x]",ov).onclick=close)}
 /* Phone numbers as tap-to-call links. On a phone (iPhone included) tapping one offers to call the number.
@@ -4203,7 +4203,7 @@ function costModal(){
       const r=await api("sb_rpc","exp_add",{p_label:label,p_amount:amt,p_on:day,p_to:$("#cxP",ov).value}).catch(x=>({ok:false,error:x.message}));
       if(!r||!r.ok){b.disabled=false;b.innerHTML=ic("plus")+"Add cost";return e.textContent=(r&&r.missing)?"Company costs need the 11th database update. Run RUN_IN_SUPABASE.sql in Supabase first.":(r&&r.error)||"Couldn't add it."}
       close();toast(`Added ${label}: ${usd(amt)}`);logNote(`Company cost added: ${label} (${usd(amt)})`);await loadCosts(true);costsChanged()};
-    $("[data-ok]",ov).onclick=save;$$("input",ov).forEach(i=>i.onkeydown=k=>{if(k.key==="Enter")save()});setTimeout(()=>$("#cxL",ov).focus(),120)});
+    $("[data-ok]",ov).onclick=save;$$("input",ov).forEach(i=>i.onkeydown=k=>{if(k.key==="Enter")save()});softFocus($("#cxL",ov),ov,120)});
 }
 function removeCost(c){
   if(!isAdmin())return;
@@ -5361,9 +5361,12 @@ setInterval(()=>{if(S.ready&&S.page==="posts"&&!document.hidden)loadPosts(false)
 
 /* ---------------- accounts + sync ---------------- */
 let loginWait=null;
-function showLogin(msg){dropLens();$("#pwForm").style.display="none";$("#lgForm").style.display="";$("#lgErr").textContent=msg||"";$("#login").classList.add("on");setTimeout(()=>$("#lgUser").focus(),60)}
+/* 12.0.2: puts the cursor in the first box a moment after a screen opens, but never takes it away from a box you're already in
+   (signing in quickly could drop your password into the username box, in plain view) */
+function softFocus(el,box,ms){if(el)setTimeout(()=>{const a=document.activeElement;if(!el.isConnected||(a&&a!==document.body&&a!==el&&box&&box.contains(a)&&a.matches("input,textarea,select,[contenteditable=true]")))return;el.focus()},ms)}
+function showLogin(msg){dropLens();$("#pwForm").style.display="none";$("#lgForm").style.display="";$("#lgErr").textContent=msg||"";$("#login").classList.add("on");softFocus($("#lgUser"),$("#login"),60)}
 function needLogin(msg){showLogin(msg);return new Promise(r=>{loginWait=r})}
-function needPw(){dropLens();$("#lgForm").style.display="none";$("#pwForm").style.display="";$("#pwErr").textContent="";$("#login").classList.add("on");setTimeout(()=>$("#pwNew").focus(),60);return new Promise(r=>{loginWait=r})}
+function needPw(){dropLens();$("#lgForm").style.display="none";$("#pwForm").style.display="";$("#pwErr").textContent="";$("#login").classList.add("on");softFocus($("#pwNew"),$("#login"),60);return new Promise(r=>{loginWait=r})}
 function applyMe(){if(!S.me)return;const adm=S.me.role==="admin";["navAdmin","fnAdmin"].forEach(i=>{const e=$("#"+i);if(e)e.style.display=adm?"":"none"});setTimeout(movePills,30);S.profile=S.profile||{};S.profile.name=S.me.display_name;S.profile.role=S.me.role==="admin"?"Administrator":"Employee";profileUI();if(S.page==="account")renderAccount()}
 /* 12.0.1: tell the PC app when nobody is using it (window hidden, or nothing typed or clicked for 3 minutes): it then checks
    the shared database every 90 s instead of every 10 s. The website's engine does this itself. */
@@ -5496,11 +5499,18 @@ function openSheet(){
   const have=PAGES.filter(p=>(p[0]!=="admin"||adm)&&document.getElementById("pg-"+p[0])),byK=Object.fromEntries(have.map(p=>[p[0],p])),used=new Set();
   $("#sheetGrid").innerHTML=PAGE_GROUPS.map(([g,ks])=>{const ts=ks.filter(k=>byK[k]).map(k=>{used.add(k);return tile(byK[k])}).join("");return ts?(g?`<div class="sgh">${esc(g)}</div>`:"")+ts:""}).join("")
     +have.filter(p=>!used.has(p[0])).map(tile).join("");
-  sh.classList.add("on");sh.setAttribute("aria-hidden","false");paintLgt();requestAnimationFrame(()=>requestAnimationFrame(()=>{sh.classList.add("show");paintLgt()}));
+  sh.classList.add("on");document.body.classList.add("sheeton");$("#sheetGrid").scrollTop=0;sh.setAttribute("aria-hidden","false");paintLgt();requestAnimationFrame(()=>requestAnimationFrame(()=>{sh.classList.add("show");paintLgt()}));
 }
-function closeSheet(){const sh=$("#msheet");if(!sh.classList.contains("on"))return;sh.classList.remove("show");sh.setAttribute("aria-hidden","true");setTimeout(()=>{if(!sh.classList.contains("show"))sh.classList.remove("on")},460)}
+function closeSheet(){const sh=$("#msheet");if(!sh.classList.contains("on"))return;sh.classList.remove("show");document.body.classList.remove("sheeton");sh.setAttribute("aria-hidden","true");setTimeout(()=>{if(!sh.classList.contains("show"))sh.classList.remove("on")},460)}
 $("#fmore").onclick=e=>{e.stopPropagation();openSheet()};
 $("#msheet").addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeSheet()});
+/* phones (iPhone most of all): a swipe on the More menu must never move the page behind it. Only the list of pages
+   scrolls, and only while it has somewhere to go; every other swipe on the menu is stopped here. */
+{let ly=0;const sh=$("#msheet"),g=()=>$("#sheetGrid");
+ sh.addEventListener("touchstart",e=>{ly=e.touches[0].clientY},{passive:true});
+ sh.addEventListener("touchmove",e=>{const y=e.touches[0].clientY,dy=y-ly,el=g();ly=y;
+   const inList=el.contains(e.target),room=el.scrollHeight-el.clientHeight>1;
+   if(!inList||!room||(dy>0&&el.scrollTop<=0)||(dy<0&&el.scrollTop>=el.scrollHeight-el.clientHeight-1)){if(e.cancelable)e.preventDefault()}},{passive:false})}
 $("#sheetBell").onclick=()=>{closeSheet();setTimeout(()=>{const b=$("#bell");b.classList.add("on");S.unread=0;renderBell()},200)};
 $("#sheetOut").onclick=()=>{closeSheet();$("#outBtn").click()};
 $("#mAvBtn").onclick=()=>go("account");
@@ -6099,6 +6109,15 @@ function openFindForm(focus){
 
 /* ---------- "What's new": shown once after each update. Newest first; the first entry is this build's version. ---------- */
 const PATCH_NOTES=[
+ {v:"12.0.2",t:"Sign-in and layout fixes",items:[
+  "Fixed: signing in quickly could put your password into the username box",
+  "Fixed: the More menu on phones was taller than the screen and couldn't scroll, so its first pages were out of reach. Swiping on it no longer moves the page behind it",
+  "Calendar: long event names no longer push Coming up off the screen (phones and tablets)",
+  "Notes: the list on phones shows more than one note at a time",
+  "Pop-ups no longer move your cursor after you've started typing",
+  "Called Leads: long business and owner names wrap inside their card instead of being cut off",
+  "Profile cards and other pop-ups no longer slide sideways on phones",
+  "Profits: big amounts and long client names stay inside their boxes, on phones and PC"]},
  {v:"12.0.1",t:"Fixed: Leafline stopping for everyone",items:[
   "Leafline stopped working because it used up the shared database's free monthly download allowance. Every open copy re-downloaded everyone's profile pictures and banners every minute, the Team page reloaded every 8 seconds, and the PC app checked for changes every 4 seconds all day and night.",
   "Now pictures and banners are downloaded at most every 30 minutes and kept on your device, the Team page refreshes every 45 seconds, the app checks for changes every 10 seconds while you use it (every 90 seconds when it's minimized or nobody's using it), and the full 'anything deleted?' check runs every 15 minutes. Same features, a small fraction of the data.",

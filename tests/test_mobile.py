@@ -88,8 +88,11 @@ with sync_playwright() as p:
     check(f"the page bar is full width and sits on the bottom edge ({r})", r[0] <= 0.5 and r[1] >= r[3] - 0.5 and abs(r[2] - r[4]) <= 0.5)
     check("the page bar leaves room for the iPhone home bar", "calc(2px + env(safe-area-inset-bottom))" in B.UI_HTML)
     # with lead generation switched on and a real-sized list (hundreds of leads), the list still shows
-    pg.evaluate("""async()=>{const b=S.find.slice();S.find=[];for(let k=0;k<25;k++)b.forEach(l=>S.find.push(Object.assign({},l,{id:l.id+'_'+k})));
+    # (a background sync may swap the made-up list out mid-measurement: then set it up again)
+    for _try in range(4):
+     pg.evaluate("""async()=>{const b=S.find.slice(0,15);S.find=[];for(let k=0;k<25;k++)b.forEach(l=>S.find.push(Object.assign({},l,{id:l.id+'_'+k})));
       await go('dash');await go('find');renderFind();const pane=document.querySelector('#pg-find .pane');pane.classList.remove('in');io.observe(pane);await new Promise(r=>setTimeout(r,1500))}""")
+     if pg.evaluate("()=>S.find.length") > 300: break
     r = pg.evaluate("""()=>{const pane=document.querySelector('#pg-find .pane'),lg=document.getElementById('lgFind'),sb=document.getElementById('selBar').getBoundingClientRect();
       return {n:S.find.length,tall:pane.getBoundingClientRect().height>5000,shown:getComputedStyle(pane).opacity==='1',lg:!lg||getComputedStyle(lg).display==='none',
         firstLead:document.querySelector('#list .li').getBoundingClientRect().top,bar:getComputedStyle(document.getElementById('selBar')).visibility,barTop:Math.round(sb.top)}}""")

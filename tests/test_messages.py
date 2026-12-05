@@ -239,6 +239,7 @@ with sync_playwright() as p:
     check("phone shows the list first, no chat panel", J(M, "return getComputedStyle(document.querySelector('#mxChat')).display==='none'"))
     M.tap(f".mx-c[data-cid='{dm}']")
     check("tapping a chat goes full screen and hides the tab bar", until(lambda: J(M, "return document.querySelector('#mx').classList.contains('chat')&&document.body.classList.contains('msg-chat')&&getComputedStyle(document.querySelector('.mx-list')).display==='none'"), 5))
+    until(lambda: J(M, "return getComputedStyle(document.querySelector('#mxChat')).transform==='none'"), 3)   # the 0.2 s slide-in has finished
     check("nothing wider than the phone screen", J(M, "return document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#mxComp').getBoundingClientRect().right<=innerWidth"))
     check("message box is 16px so iPhones don't zoom", J(M, "return getComputedStyle(document.querySelector('#mxTa')).fontSize") == "16px")
     D.click(f".mx-c[data-cid='{dm}']"); type_send(D, "hello phone")

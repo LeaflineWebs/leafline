@@ -8,6 +8,25 @@ The rules (who can see, add, archive, delete) live in the database: supabase/mig
 CLI_CSS = r'''
 /* ================= Clients ================= */
 @media (min-width:861px){#pg-clients{padding-bottom:40px}}
+/* 12.0.2: long names, web addresses and big amounts wrap inside their box instead of being cut off or pushing it sideways */
+.dlg{overflow-x:hidden;overflow-wrap:anywhere}
+.dlg select,.dlg input{max-width:100%}.dlg div:has(>select){min-width:0}
+.kc{min-width:0}.kc *{overflow-wrap:anywhere}.kc .m>span{min-width:0}
+.board .gb>*{grid-template-columns:minmax(0,1fr)}
+.stat{min-width:0}.stat .vl{overflow-wrap:anywhere}
+.kc .m>span:empty{display:none}.toast button{flex:none;white-space:nowrap}.toast>span{min-width:0;overflow-wrap:anywhere}
+@media (max-width:860px){#pg-admin .tbl td:first-child{max-width:40vw;white-space:normal;overflow-wrap:anywhere}}
+.cal-wrap:not(.v-week)>.cside{grid-template-columns:minmax(0,1fr)}.cside,.cside>.card{min-width:0}
+@media (max-width:860px){.nt-list{max-height:min(56vh,440px)}}
+/* the More menu is never taller than the screen: its list scrolls, the bell / theme / sign-out row stays in view */
+.sheet .sp{display:flex;flex-direction:column;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.sheet .sp>.grab,.sheet .sp>.sx{flex:none}
+.sheet .sp>.sg{flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;align-content:start;margin:0 -6px;padding:2px 6px}
+.sheet .sg button{flex:none}
+body.sheeton .page,body.sheeton .main{overflow:hidden!important}.sheet .sbk,.sheet .grab,.sheet .sx{touch-action:none}.sheet .sp{overscroll-behavior:contain}
+.two>.card{min-width:0}.prow>div:first-child{min-width:0;overflow-wrap:anywhere}
+@media (max-width:860px){.pcard .pban{margin:-22px -18px 0}}
+@media (min-width:861px){#pg-profits .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .cl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:4px}
 .cl-head h3{font-size:20px;font-weight:800}.cl-head .muted{font-size:13px;margin-top:2px;max-width:620px;line-height:1.45}
 .cl-head .acts{display:flex;gap:8px;flex-wrap:wrap}
@@ -494,7 +513,7 @@ function cliEdit(c,from){
       await cliLoad(true);
       if(isNew&&from&&from._deals&&from._deals.length){for(const rid of from._deals)await cliRpc("cli_link",{p_client:r.data.id,p_deal:rid,p_on:true});await cliLoad(true)}
       if(isNew)cliOpen(r.data.id,isNew&&!(from&&from._deals&&from._deals.length)?"svc":"over");else cliChanged(r.data.id)};
-    setTimeout(()=>$("#ceName",ov).focus(),140)});
+    softFocus($("#ceName",ov),ov,140)});
 }
 /* a client from a lead (Pipeline "Won", Called Leads) */
 function cliFromLead(l){

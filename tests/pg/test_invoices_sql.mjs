@@ -45,18 +45,18 @@ check("numbers count up, issued straight away, untaxed items pay no tax", r.numb
 const inv2 = r;
 r = await save("gio", { client_name: "Cedar", due_date: "2026-11-01", issue_date: "2026-11-05", items });
 check("the due date can't be before the invoice date", r.ok === false && /due date/.test(r.error), r);
-r = await save("gio", { client_name: "Cedar", due_date: "2026-12-01", items: [] });
+r = await save("gio", { client_name: "Cedar", due_date: "2099-12-01", items: [] });
 check("an invoice needs at least one item", r.ok === false && /item/.test(r.error), r);
-r = await save("gio", { client_name: "Cedar", due_date: "2026-12-01", items: [{ qty: 1, unit_price: 50 }] });
+r = await save("gio", { client_name: "Cedar", due_date: "2099-12-01", items: [{ qty: 1, unit_price: 50 }] });
 check("every priced item needs a description", r.ok === false && /description/.test(r.error), r);
-r = await save("gio", { client_name: "Cedar", due_date: "2026-12-01", items: [{ description: "X", qty: "abc", unit_price: 5 }] });
+r = await save("gio", { client_name: "Cedar", due_date: "2099-12-01", items: [{ description: "X", qty: "abc", unit_price: 5 }] });
 check("a quantity that isn't a number is refused", r.ok === false && /numbers/.test(r.error), r);
-r = await save("gio", { client_name: "", due_date: "2026-12-01", items });
+r = await save("gio", { client_name: "", due_date: "2099-12-01", items });
 check("a client name is required", r.ok === false && /client/.test(r.error), r);
-r = await save("gio", { client_name: "Cedar", due_date: "2026-12-01", items, discount_kind: "amount", discount_value: 99999 });
+r = await save("gio", { client_name: "Cedar", due_date: "2099-12-01", items, discount_kind: "amount", discount_value: 99999 });
 check("an amount discount can't go below zero", +r.discount_total === 1506 && +r.total === 0, [r.discount_total, r.total]);
 await v("gio", "select public.inv_delete($1) as v", [r.id]);
-r = await save("gone", { client_name: "Cedar", due_date: "2026-12-01", items });
+r = await save("gone", { client_name: "Cedar", due_date: "2099-12-01", items });
 check("a deactivated person can't create invoices", r.ok === false, r);
 
 // ---------- who sees what
@@ -130,7 +130,7 @@ check("an admin makes a template", r && r.id, r);
 const tid = r.id;
 r = await v("gio", "select public.inv_tpl_list() as v");
 check("everyone can use the templates", r.length === 1 && r[0].name === "Website development" && r[0].payment_terms === "50% deposit" && r[0].due_days === 7, r);
-r = await save("gio", { client_name: "Birch", due_date: "2026-12-01", items: tpl.items, template_id: tid, payment_terms: tpl.payment_terms, terms: tpl.terms });
+r = await save("gio", { client_name: "Birch", due_date: "2099-12-01", items: tpl.items, template_id: tid, payment_terms: tpl.payment_terms, terms: tpl.terms });
 check("an invoice remembers its template", r.template_name === "Website development" && r.terms === "Terms text", r);
 r = await v("omar", "select public.inv_tpl_archive($1, true) as v", [tid]);
 r = await v("gio", "select public.inv_tpl_list() as v");

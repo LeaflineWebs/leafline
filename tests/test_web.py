@@ -25,7 +25,7 @@ def lead(i, status="none", hours="", **kw):
 alld = json.dumps({d: "9 am-5 pm" for d in ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]})
 for i in range(1, 7): lead(i, hours=alld if i < 4 else "")
 lead(7, "yellow", called_at="2026-11-06T15:00:00+00:00", btype="Plumbing"); lead(8, "green", called_at="2026-11-06T16:00:00+00:00", meeting_at="2026-11-12T19:00:00+00:00", btype="Plumbing")
-F.t["deals"].append(dict(id="d0000000-0000-4000-8000-000000000001", client="Old Client", upfront=500, monthly=100, months=6, closed_at="2026-11-01", first_bill="2026-12-01", notes="", owner_id=ids["james"], version=1, updated_at=F.now(), created_at=F.now()))
+F.t["deals"].append(dict(id="d0000000-0000-4000-8000-000000000001", client="Old Client", upfront=500, monthly=100, months=6, closed_at="2026-11-01", first_bill="2099-12-01", notes="", owner_id=ids["james"], version=1, updated_at=F.now(), created_at=F.now()))
 F.t["notes"].append(dict(id="a0000000-0000-4000-8000-000000000001", kind="script", scope="shared", owner_id=ids["james"], title="Team opener", folder="", body="<p>Hello <b>there</b></p>", version=1, updated_at=F.now(), created_at=F.now()))
 F.t["notes"].append(dict(id="a0000000-0000-4000-8000-000000000002", kind="note", scope="personal", owner_id=ids["james"], title="James private", folder="", body="secret", version=1, updated_at=F.now(), created_at=F.now()))
 F.t["settings"].append(dict(key="daily_targets", value={"calls": 100, "connections": 20, "meetings": 3, "sales": 1}))

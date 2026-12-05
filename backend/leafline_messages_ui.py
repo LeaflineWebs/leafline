@@ -981,7 +981,7 @@ function mxPeoplePicker(ov,{multi,exclude=[],onChange}){
       :`<div class="mx-empty" style="padding:20px">Nobody matches.</div>`;
     hydrateIcons(box);$$("[data-p]",box).forEach(b=>b.onclick=()=>{const id=b.dataset.p;if(!multi){onChange([id]);return}sel.has(id)?sel.delete(id):sel.add(id);draw();onChange([...sel])});
     if(chips)chips.innerHTML=[...sel].map(id=>`<span>${mxPAv(id,"xs")}${esc(personById(id).name)}</span>`).join("")};
-  q.oninput=draw;draw();setTimeout(()=>q.focus(),120);return sel}
+  q.oninput=draw;draw();softFocus(q,q.closest(".ov"),120);return sel}
 function mxNewChat(mode){
   openModal(`<h2>New conversation</h2><div class="mx-seg"><button data-m="direct" class="${mode==="direct"?"on":""}">Direct message</button><button data-m="group" class="${mode==="group"?"on":""}">Group chat</button></div>
    <div data-g style="display:${mode==="group"?"block":"none"}"><div class="fg" style="margin-top:6px"><div style="grid-column:1/3"><label class="l" for="mxNg">Group name</label><input class="inp" id="mxNg" maxlength="80" placeholder="e.g. Sales floor"></div>
