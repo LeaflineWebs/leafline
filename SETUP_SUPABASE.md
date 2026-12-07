@@ -57,7 +57,7 @@ Until then calendar ticks stay on the computer that made them; afterwards they u
 ## Adding people later
 Double-click `ADMIN_TOOLS.bat` on the admin computer. Deactivating is done inside the app (Admin page).
 
-**Kyle and Mubaraq (11.15):** `ADMIN_TOOLS.bat` > option 6 (or `python tools/seed_users.py starters`). They are
+**Kyle and Mubaraq (11.15, deactivated 2026-12-06; their history is kept):** they were added with `seed_users.py starters`. They are
 created the same way as everyone else: a sign-in plus a team profile, role **employee** (not admin), a random temporary
 password printed once, and a forced password change at first sign-in. Anyone who already exists is skipped. Then
 option 5 (`verify_db.py`) checks their role and that every sign-in has a team profile (and the other way round).
@@ -253,3 +253,19 @@ Supabase > SQL Editor > New query > paste `supabase/migrations/20261108000011_co
 - Everyone on the team can read it. Only administrators can add or remove costs, through `exp_add` and `exp_delete`,
   which check the caller is an active admin. There are no direct write rules, and every change goes into the audit log.
 - Each cost is taken off the money made in its month (Profits, Dashboard) and off that person's leaderboard money.
+
+## Account manager (12.1): add people from the Admin page
+
+The Admin page's **Add a person**, **New password** and the on/off switch use the Supabase Edge Function
+`admin-users` (`supabase/functions/admin-users/index.ts`). It runs with Supabase's own secret key, which Supabase
+gives every Edge Function automatically, so there is nothing to paste and the key never reaches the app. Only an
+active administrator gets anything done; everyone else is refused.
+
+Deploy it once (either way):
+
+- **Dashboard:** Edge Functions > **Deploy a new function** > **Via editor**, name it exactly `admin-users`, replace
+  the example with the contents of `supabase/functions/admin-users/index.ts`, **Deploy**.
+- **CLI:** `npx supabase functions deploy admin-users --project-ref yvpmgmuthrmzievgdifw`
+
+Until it is deployed, the Admin page says so and switching people off still works (data access only), and
+`ADMIN_TOOLS.bat` keeps working for adding people and resetting passwords.

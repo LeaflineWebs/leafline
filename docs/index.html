@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<script src="config.js?v=12.0.2"></script>
-<script src="engine.js?v=12.0.2"></script>
+<script src="config.js?v=12.1.0"></script>
+<script src="engine.js?v=12.1.0"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -670,6 +670,13 @@ mark.hit{background:#FFD60A;color:#111;border-radius:3px}
 .ad .card{padding:18px 20px}.ad h3{margin-bottom:10px}
 .ad-t{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:10px 0 14px}
 .ad-t .inp{width:100%}
+.ad-n{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.9fr) auto;gap:12px;align-items:end;margin:12px 0 4px}.ad-n .inp{width:100%}
+.ad-pw{margin-top:14px;padding:14px 16px;border-radius:16px;background:var(--accent-soft);border:1px solid var(--accent-line);display:grid;gap:12px}
+.ad-cr{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;font-size:13px}.ad-cr span{color:var(--muted)}
+.ad-cr code{font:600 15px/1.3 ui-monospace,Consolas,monospace;user-select:all;overflow-wrap:anywhere}
+.ad-pwb{display:flex;gap:8px;flex-wrap:wrap}
+.ad .tbl tr.ad-off td{opacity:.55}
+.ad .lnk{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;padding:0}.ad .lnk:hover{color:var(--text)}
 .tg{position:relative;width:46px;height:26px;border-radius:13px;background:#44574c;transition:background .25s;flex:none}
 .tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .3s var(--spring)}
 .tg.on{background:var(--accent)}.tg.on::after{transform:translateX(20px)}
@@ -777,7 +784,7 @@ textarea.inp{height:auto;padding:10px 14px;line-height:1.45;resize:vertical;font
   .nt{flex:none;min-height:auto}.nt-ed{height:auto;min-height:0;overflow:visible}
   .ed-head{flex-wrap:wrap}.ed-title{flex:1 1 100%}
   .nt-ed .paper,.nt-ed .ntxt{flex:none;min-height:55dvh}
-  .ad-t{grid-template-columns:1fr 1fr}
+  .ad-t{grid-template-columns:1fr 1fr}.ad-n{grid-template-columns:1fr 1fr}.ad-n .btn{grid-column:1/-1}
   .tm-tiles{grid-template-columns:1fr 1fr}.tm-people{grid-template-columns:minmax(0,1fr)}
   .ad-t,.stats,.cstats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cl-f .inp,.cl-f select{width:100%}
   .tm-p .nums{grid-template-columns:repeat(3,1fr)}
@@ -4117,6 +4124,32 @@ function logCallModal(lead){
 setInterval(()=>{if(S.ready&&S.page==="calls"&&!document.hidden&&!$(".ov.on"))renderCalls(true)},60000);
 
 /* ---------------- admin ---------------- */
+let AD_SHOW_OFF=false;
+const adLogin=v=>String(v||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9._-]/g,"").slice(0,30);
+/* the account manager: Supabase Edge Function "admin-users", called with this administrator's own sign-in.
+   It holds the server key; this app never does. */
+async function adminFn(payload){
+  let s;try{s=await api("sb_session")}catch(e){s=null}
+  if(!s||!s.ok||!s.url||!s.token)return {ok:false,code:"offline",error:"You're offline or signed out."};
+  let r;try{r=await fetch(s.url.replace(/\/+$/,"")+"/functions/v1/admin-users",{method:"POST",
+    headers:{"Content-Type":"application/json",apikey:s.key||"",Authorization:"Bearer "+s.token},body:JSON.stringify(payload)})}
+  catch(e){return {ok:false,code:"offline",error:"Couldn't reach the account manager. Check your internet."}}
+  if(r.status===404)return {ok:false,code:"no_fn",error:"The account manager isn't set up yet."};
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!j||typeof j!=="object")return {ok:false,error:"The account manager didn't answer properly. Try again."};
+  return j;
+}
+function adFnErr(x){return x.code==="no_fn"||x.code==="no_key"?"The account manager isn't switched on in Supabase yet. Until it is, use ADMIN_TOOLS.bat.":(x.error||"That didn't work. Try again.")}
+function adShowPw(x,lead){
+  const out=$("#anOut");if(!out)return;
+  out.innerHTML=`<div class="ad-pw" role="status"><div><b>${esc(lead)} ${esc(x.display_name||x.username)}</b>
+    <div class="muted" style="font-size:13px;margin-top:2px">Send them these. The password works once: they choose their own when they sign in.</div></div>
+   <div class="ad-cr"><span>Login</span><code>${esc(x.username)}</code><span>Password</span><code>${esc(x.password)}</code></div>
+   <div class="ad-pwb"><button class="btn sm pri" id="anCopy">Copy both</button><button class="btn sm" id="anHide">Done</button></div></div>`;
+  $("#anCopy").onclick=()=>copyText(`Leafline sign-in\nLogin: ${x.username}\nTemporary password: ${x.password}\n(You'll choose your own password when you sign in.)`);
+  $("#anHide").onclick=()=>{out.innerHTML=""};
+  out.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
 async function renderAdmin(){
   const pg=$("#pg-admin");
   if(!S.me||S.me.role!=="admin"){pg.innerHTML=`<div class="card empty" style="margin-top:40px"><b>Administrators only</b>This page is for James, Omar and Akbar.</div>`;return}
@@ -4133,13 +4166,21 @@ async function renderAdmin(){
    <div class="card"><h3>Daily targets</h3><div class="muted" style="font-size:13px">These are what the progress bars on the Team page measure against, for every employee.</div>
     <div class="ad-t">${[["calls","Calls"],["connections","Connections"],["meetings","Meetings"],["sales","Sales"]].map(([k,l])=>`<div><label class="l" for="tg_${k}">${l} per day</label><input class="inp" type="number" min="0" max="9999" id="tg_${k}" value="${+T[k]||0}"></div>`).join("")}</div>
     <button class="btn pri" id="tgSave">Save targets</button></div>
+   <div class="card" id="adNew"><h3>Add a person</h3>
+    <div class="muted" style="font-size:13px">They get a temporary password to sign in with once, then choose their own.</div>
+    <div class="ad-n"><div><label class="l" for="anName">Name</label><input class="inp" id="anName" maxlength="60" placeholder="e.g. Sarah Lee" autocomplete="off"></div>
+     <div><label class="l" for="anLogin">Login name</label><input class="inp" id="anLogin" maxlength="30" placeholder="sarahlee" autocomplete="off" spellcheck="false" autocapitalize="none"></div>
+     <div><label class="l" for="anRole">Role</label><select class="inp" id="anRole"><option value="employee">Employee</option><option value="admin">Administrator</option></select></div>
+     <button class="btn pri" id="anGo">${ic("plus")}<span>Create account</span></button></div>
+    <div id="anOut"></div></div>
    <div class="card"><h3>People</h3>
-    <table class="tbl"><tr><th>Name</th><th>Login</th><th>Role</th><th>Last seen</th><th>Active</th></tr>
-    ${r.people.map(p=>{const me=S.me.id===p.id;return `<tr><td><b class="plink" data-au="${esc(p.id)}" tabindex="0" role="button">${esc(p.display_name)}</b>${me?" (you)":""}${p.must_change_password?`<br><span class="tag scr">Has not changed the starter password</span>`:""}</td><td>${esc(p.username)}</td>
+    <table class="tbl"><tr><th>Name</th><th>Login</th><th>Role</th><th>Last seen</th><th>Active</th><th></th></tr>
+    ${r.people.filter(p=>p.active||AD_SHOW_OFF).map(p=>{const me=S.me.id===p.id;return `<tr${p.active?"":` class="ad-off"`}><td><b class="plink" data-au="${esc(p.id)}" tabindex="0" role="button">${esc(p.display_name)}</b>${me?" (you)":""}${p.must_change_password?`<br><span class="tag scr">Has not changed the starter password</span>`:""}</td><td>${esc(p.username)}</td>
      <td><select data-role="${esc(p.id)}"${me?" disabled":""}><option value="employee"${p.role==="employee"?" selected":""}>Employee</option><option value="admin"${p.role==="admin"?" selected":""}>Administrator</option></select></td>
-     <td>${esc(ago(p.last_seen))}</td><td><button class="tg${p.active?" on":""}" data-act="${esc(p.id)}"${me?" disabled":""} aria-label="${p.active?"Deactivate":"Activate"} ${esc(p.display_name)}" aria-pressed="${p.active}"></button></td></tr>`}).join("")}</table>
-    <div class="muted" style="font-size:13px;line-height:1.55;margin-top:12px">A deactivated person is signed out within about a minute and cannot sign back in. Their calls, leads and notes stay in the shared database.<br>
-    <b>To add an employee or reset a password:</b> double-click <b>ADMIN_TOOLS.bat</b> in the Leafline folder on your computer. It needs the private server key, which is deliberately never inside this app.</div></div>
+     <td>${esc(ago(p.last_seen))}</td><td><button class="tg${p.active?" on":""}" data-act="${esc(p.id)}"${me?" disabled":""} aria-label="${p.active?"Deactivate":"Activate"} ${esc(p.display_name)}" aria-pressed="${p.active}"></button></td>
+     <td>${me||!p.active?"":`<button class="btn sm" data-reset="${esc(p.id)}" data-nm="${esc(p.display_name)}">New password</button>`}</td></tr>`}).join("")}</table>
+    ${r.people.some(p=>!p.active)?`<button class="lnk" id="adOff" style="margin-top:10px">${AD_SHOW_OFF?"Hide":"Show"} deactivated people (${r.people.filter(p=>!p.active).length})</button>`:""}
+    <div class="muted" style="font-size:13px;line-height:1.55;margin-top:12px">A deactivated person is signed out within about a minute and cannot sign back in. Their calls, leads and notes stay in the shared database, and you can switch them back on any time.</div></div>
    <div class="card"><h3>Everyone's numbers · last ${(t&&t.series?t.series.length:14)} days</h3>
     <table class="tbl"><tr><th>Name</th><th>Calls</th><th>Connected</th><th>Prospects</th><th>Meetings</th><th>Sales</th></tr>
     ${(t&&t.people||[]).map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${p.period.calls}</td><td>${p.period.connections}</td><td>${p.period.prospects}</td><td>${p.period.meetings}</td><td>${p.period.sales}</td></tr>`).join("")||`<tr><td colspan="6" class="muted">No numbers yet.</td></tr>`}</table></div>
@@ -4151,7 +4192,29 @@ async function renderAdmin(){
   $$("[data-role]",pg).forEach(s=>s.onchange=async()=>{const x=await api("admin_update",s.dataset.role,s.value,null);x.ok?toast("Role updated"):(toast(x.error||"Couldn't update.",{bad:1}),renderAdmin())});
   $$("[data-act]",pg).forEach(b=>b.onclick=async()=>{const on=!b.classList.contains("on");
     if(!on&&!confirm("Deactivate this person? They will be signed out and unable to sign in."))return;
-    const x=await api("admin_update",b.dataset.act,null,on);x.ok?(toast(on?"Reactivated":"Deactivated"),renderAdmin()):toast(x.error||"Couldn't update.",{bad:1})});
+    b.disabled=true;
+    let x=await adminFn({action:"set_active",id:b.dataset.act,active:on});
+    if(x.code==="no_fn"||x.code==="no_key")x=await api("admin_update",b.dataset.act,null,on);   // account manager not set up yet: data switch only
+    b.disabled=false;x.ok?(toast(on?"Switched back on":"Deactivated"),renderAdmin()):toast(x.error||"Couldn't update.",{bad:1})});
+  const off=$("#adOff");if(off)off.onclick=()=>{AD_SHOW_OFF=!AD_SHOW_OFF;renderAdmin()};
+  $$("[data-reset]",pg).forEach(b=>b.onclick=async()=>{
+    if(!confirm(`Give ${b.dataset.nm} a new temporary password? Their current password stops working.`))return;
+    b.disabled=true;const x=await adminFn({action:"reset",id:b.dataset.reset});b.disabled=false;
+    x.ok?adShowPw(x,"New password for"):toast(adFnErr(x),{bad:1,ms:7000})});
+  const nm=$("#anName"),lg=$("#anLogin");let lgTouched=false;
+  nm.oninput=()=>{if(!lgTouched)lg.value=adLogin(nm.value)};
+  lg.oninput=()=>{lgTouched=!!lg.value;lg.value=adLogin(lg.value)};
+  [nm,lg].forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")$("#anGo").click()});
+  $("#anGo").onclick=async()=>{
+    const name=nm.value.replace(/\s+/g," ").trim(),login=adLogin(lg.value||name),go=$("#anGo"),lbl=go.querySelector("span");
+    if(name.length<2){toast("Type the person's name.",{bad:1});nm.focus();return}
+    if(login.length<2){toast("The login name needs at least 2 letters or numbers.",{bad:1});lg.focus();return}
+    go.disabled=true;lbl.textContent="Creating…";
+    const x=await adminFn({action:"create",display_name:name,username:login,role:$("#anRole").value});
+    go.disabled=false;lbl.textContent="Create account";
+    if(!x.ok){toast(adFnErr(x),{bad:1,ms:7000});return}
+    nm.value="";lg.value="";lgTouched=false;await renderAdmin();adShowPw(x,"Account created for");
+  };
   $("#adExport").onclick=async()=>{
     let path="";try{if(window.leafline&&window.leafline.saveCsv){path=await window.leafline.saveCsv("leafline_company_"+isoDay(new Date())+".csv");if(!path)return}}catch(e){}
     toast("Exporting…",{ms:1500});const x=await api("admin_export",path);
@@ -5310,6 +5373,11 @@ function openFindForm(focus){
 
 /* ---------- "What's new": shown once after each update. Newest first; the first entry is this build's version. ---------- */
 const PATCH_NOTES=[
+ {v:"12.1.0",t:"Add people from the Admin page",items:[
+  "Admin page: Add a person. Type their name, pick Employee or Administrator, and you get a login and a temporary password to send them. They choose their own password the first time they sign in",
+  "Admin page: New password gives someone a fresh temporary password",
+  "Switching someone off now also blocks their sign-in, not just their data. Switched-off people are tucked under Show deactivated people, and can be switched back on any time",
+  "Kyle and Mubaraq have been switched off. Their calls, leads and notes are kept"]},
  {v:"12.0.2",t:"Sign-in and layout fixes",items:[
   "Fixed: signing in quickly could put your password into the username box",
   "Fixed: the More menu on phones was taller than the screen and couldn't scroll, so its first pages were out of reach. Swiping on it no longer moves the page behind it",

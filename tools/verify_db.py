@@ -13,7 +13,8 @@ URL = os.environ["SUPABASE_URL"].rstrip("/"); SECRET = os.environ["SUPABASE_SERV
 PUB = os.environ.get("SUPABASE_PUBLISHABLE_KEY") or "sb_publishable_6ssgQB4Z9D3lYtBtL3m8uA_B4w0fFiQ"
 DOM = os.environ.get("LEAFLINE_EMAIL_DOMAIN") or "leaflineweb.com"
 TABLES = ["profiles", "leads", "call_log", "deals", "events", "notes", "activity", "settings", "audit_log", "import_batches", "legacy_duplicates", "invoices", "invoice_templates", "deal_splits", "lead_stages", "app_status", "email_drafts"]
-ROLES = {"james": "admin", "omar": "admin", "akbar": "admin", "gio": "employee", "jaylen": "employee", "tim": "employee", "kyle": "employee", "mubaraq": "employee"}
+ROLES = {"james": "admin", "omar": "admin", "akbar": "admin", "gio": "employee", "jaylen": "employee", "tim": "employee", "carter": "employee"}
+GONE = {"kyle", "mubaraq"}   # deactivated on 2026-12-06 (12.1): must stay switched off; their history is kept
 bad = 0
 
 
@@ -58,7 +59,10 @@ prof = {p["username"]: p for p in get("profiles", SECRET, params="select=*").jso
 for u, role in ROLES.items():
     p = prof.get(u)
     say(p is not None and p["role"] == role and p["active"], f"{u}: " + ("missing (run seed_users.py seed)" if not p else f"role={p['role']} active={p['active']} must_change_password={p['must_change_password']}"))
-extra = sorted(set(prof) - set(ROLES))
+for u in sorted(GONE):
+    p = prof.get(u)
+    if p is not None: say(not p["active"], f"{u}: deactivated (history kept)" if not p["active"] else f"{u}: should be deactivated but is active")
+extra = sorted(set(prof) - set(ROLES) - GONE)
 if extra: print("  note  other accounts:", ", ".join(extra))
 # every sign-in has a team profile, and every team profile has a sign-in (otherwise someone is missing from the app)
 au = requests.get(f"{URL}/auth/v1/admin/users", headers={"apikey": SECRET, "Authorization": "Bearer " + SECRET}, params={"per_page": 1000}, timeout=30)

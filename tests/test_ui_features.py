@@ -193,6 +193,10 @@ with sync_playwright() as p:
     pg.click("#nav [data-go=admin]"); pg.wait_for_selector("#tgSave")
     pg.click('[data-act="%s"]' % ids["gio"]); pg.wait_for_timeout(1500)
     check("admin can deactivate a person", next(x for x in F.t["profiles"] if x["id"] == ids["gio"])["active"] is False)
+    try: pg.wait_for_selector('[data-act="%s"]' % ids["gio"], state="detached", timeout=8000); gone = True
+    except Exception: gone = False; print("   debug:", pg.evaluate("()=>[AD_SHOW_OFF, document.querySelectorAll('#pg-admin tr').length, !!document.querySelector('#adOff')]"))
+    check("12.1: switched-off people are tucked away until 'Show deactivated people'", gone)
+    pg.click("#adOff"); pg.wait_for_selector('[data-act="%s"]' % ids["gio"])
     pg.click('[data-act="%s"]' % ids["gio"]); pg.wait_for_timeout(1500)
     check("and reactivate them", next(x for x in F.t["profiles"] if x["id"] == ids["gio"])["active"] is True)
     pg.select_option('[data-role="%s"]' % ids["gio"], "admin"); pg.wait_for_timeout(1200); check("admin can change a role", next(x for x in F.t["profiles"] if x["id"] == ids["gio"])["role"] == "admin")

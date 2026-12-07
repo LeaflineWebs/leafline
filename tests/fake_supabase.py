@@ -18,6 +18,7 @@ class Fake:
         self.lead = dict(key="", cap=900, used=0); self.lead_cap = True; self.google_calls = 0
         self.files = {}; self.media_cap = True; self.posts_cap = True; self.credit_cap = True; self.paid_cap = True
         self.msg_url = None; self._msg_sig = None     # Messages: forwarded to tests/pg/server.mjs (real Postgres) when set
+        self.admin_fn = "on"; self.banned = set(); self.admin_reqs = []   # 12.1 account manager stand-in
         self.down = False; self.done_cap = True; self.avatar_cap = True; self.pext_cap = True; self.drop_next_write = False; self.expire_tokens = False; self.n = 0; self.reqlog = []; self.paused = False; self.sig_cap = True
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
         self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}"
@@ -74,6 +75,7 @@ class Fake:
                     uid = "service" if bearer == "sb_secret_test" else F.tokens.get(bearer)
                     if not uid or F.expire_tokens: return s.reply(401, {"message": "JWT expired"})
                     if u.path == "/functions/v1/email-draft" and method == "POST": return s.email_draft(body, uid)
+                    if u.path == "/functions/v1/admin-users" and method == "POST": return s.admin_users(body or {}, uid)
                     if u.path == "/auth/v1/user":
                         for v in F.users.values():
                             if v["uid"] == uid: v["pw"] = body["password"]
@@ -139,12 +141,45 @@ class Fake:
                     u = F.users.get(body["email"])
                     if not u or u["pw"] != body["password"]: return s.reply(400, {"error": "invalid_credentials"})
                     uid = u["uid"]
+                    if uid in F.banned: return s.reply(400, {"error": "user_banned", "error_description": "User is banned"})
                 else:
                     uid = F.refresh.get(body["refresh_token"])
                     if not uid: return s.reply(400, {"error": "invalid_grant"})
                 F.n += 1; at, rt = f"at-{uid}-{F.n}", f"rt-{uid}-{F.n}"; F.tokens[at] = uid; F.refresh[rt] = uid
                 F.expire_tokens = False
                 s.reply(200, {"access_token": at, "refresh_token": rt, "expires_in": 3600, "user": {"id": uid}})
+
+            def admin_users(s, b, uid):
+                """Stand-in for supabase/functions/admin-users (its real request handling is tested in tests/fn/test_admin_users.mjs)."""
+                if F.admin_fn == "none": return s.reply(404, {"code": "NOT_FOUND", "message": "Requested function was not found"})
+                F.admin_reqs.append(dict(uid=uid, body=b))
+                me = next((p for p in F.t["profiles"] if p["id"] == uid), None)
+                if not me or not me["active"] or me["role"] != "admin": return s.reply(403, {"ok": False, "code": "not_admin", "error": "Only an administrator can manage accounts."})
+                import re as _re, secrets as _sec
+                pw = "-".join(_sec.token_hex(2) for _ in range(3))
+                if b.get("action") == "create":
+                    name = " ".join(str(b.get("display_name") or "").split())[:60]
+                    login = _re.sub(r"[^a-z0-9._-]", "", str(b.get("username") or name).lower())[:30]
+                    if len(name) < 2 or len(login) < 2: return s.reply(400, {"ok": False, "error": "Type the person's name."})
+                    hit = next((p for p in F.t["profiles"] if p["username"] == login), None)
+                    if hit: return s.reply(409, {"ok": False, "code": "taken", "error": f'The login "{login}" is already taken. Pick another login name.' if hit["active"] else f'"{login}" already exists but is deactivated. Switch them back on in the People list instead.'})
+                    nid = F.add_user(login, pw, "admin" if b.get("role") == "admin" else "employee")
+                    prof = next(p for p in F.t["profiles"] if p["id"] == nid); prof["display_name"] = name
+                    return s.reply(200, {"ok": True, "id": nid, "username": login, "display_name": name, "role": prof["role"], "password": pw})
+                tid = str(b.get("id") or ""); who = next((p for p in F.t["profiles"] if p["id"] == tid), None)
+                if tid == uid: return s.reply(400, {"ok": False, "error": "You can't change your own account here."})
+                if not who: return s.reply(404, {"ok": False, "error": "That person wasn't found."})
+                if b.get("action") == "reset":
+                    for v in F.users.values():
+                        if v["uid"] == tid: v["pw"] = pw
+                    who["must_change_password"] = True
+                    return s.reply(200, {"ok": True, "username": who["username"], "display_name": who["display_name"], "password": pw})
+                if b.get("action") == "set_active":
+                    who["active"] = bool(b.get("active"))
+                    (F.banned.discard if who["active"] else F.banned.add)(tid)
+                    if not who["active"]: F.tokens = {k: v for k, v in F.tokens.items() if v != tid}
+                    return s.reply(200, {"ok": True, "active": who["active"], "signin_blocked": not who["active"]})
+                return s.reply(400, {"ok": False, "error": "Unknown action."})
 
             def email_draft(s, body, uid):
                 """Stand-in for supabase/functions/email-draft (its real request handling is tested in tests/fn/test_email_draft.mjs)."""
