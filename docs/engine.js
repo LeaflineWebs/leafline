@@ -178,10 +178,11 @@
     return j;
   }
   const rest = (method, table, o) => call(method, "/rest/v1/" + table, o);
-  async function allPages(table, params, page = 1000) {
+  async function allPages(table, params, page = 1000, max = Infinity) {
     const out = []; let off = 0;
-    for (;;) { const rows = await rest("GET", table, { params: { ...params, limit: page, offset: off } }); out.push(...rows); if (rows.length < page) return out; off += page; }
+    for (;;) { const rows = await rest("GET", table, { params: { ...params, limit: page, offset: off } }); out.push(...rows); if (rows.length < page || out.length >= max) return out; off += page; }
   }
+  const CALLS_MAX = 5000;
 
   // ------------------------------------------------------------------ remote row <-> local row
   const leadIn = (R) => ({
@@ -1011,14 +1012,15 @@
     // ----- shared call log
     async get_calls(f) {
       f = f && typeof f === "object" ? f : {};
-      const nm = names(), params = { select: "*", order: "started_at.desc" }, and = [];
+      // 12.1.1: every matching call (up to 5,000), so "All time" and the outcome counts are right; it used to stop at the newest 400
+      const nm = names(), params = { select: "id,started_at,employee_id,lead_id,phone,outcome,notes,source", order: "started_at.desc" }, and = [];
       if (f.employee) params.employee_id = f.employee === "none" ? "is.null" : "eq." + f.employee;
       if (OUTCOMES.includes(f.outcome)) params.outcome = "eq." + f.outcome;
       if (/^\d{4}-\d{2}-\d{2}$/.test(f.from || "")) and.push("started_at.gte." + localToISO(f.from + " 00:00"));
       if (/^\d{4}-\d{2}-\d{2}$/.test(f.to || "")) and.push("started_at.lt." + localToISO(dayStr(addDays(parseDay(f.to), 1)) + " 00:00"));
       if (and.length) params.and = "(" + and.join(",") + ")";
       let rows, stale = false;
-      try { rows = f.q ? await allPages("call_log", params) : await rest("GET", "call_log", { params: { ...params, limit: 400 } }); LS.set("lf_calls", rows.slice(0, 400)); }
+      try { rows = await allPages("call_log", params, 1000, CALLS_MAX); LS.set("lf_calls", rows.slice(0, 400)); }
       catch (e) { if (e instanceof Offline) { rows = LS.get("lf_calls", []); stale = true; } else if (e instanceof AuthLost) return fail("Signed out."); else return fail("Couldn't load the call log: " + String(e.message).slice(0, 140)); }
       let out = rows.map((r) => { const l = st.leads.get(r.lead_id) || {}; return { id: r.id, at: r.started_at, who_id: r.employee_id, who: nm[r.employee_id] || "Unassigned", business: l.name || "", phone: r.phone || l.phone || "", outcome: r.outcome, notes: r.notes || "", legacy: r.source === "legacy_status" || r.source === "backfill", pending: false }; });
       const have = new Set(out.map((o) => o.id));
@@ -1032,7 +1034,8 @@
         out = out.filter((o) => o.business.toLowerCase().includes(qq) || (o.notes || "").toLowerCase().includes(qq) || (dq && String(o.phone || "").replace(/\D/g, "").includes(dq)));
       }
       out.sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
-      return { ok: true, rows: out.slice(0, 1000), stale, capped: out.length > 1000 };
+      const counts = {}; out.forEach((o) => (counts[o.outcome] = (counts[o.outcome] || 0) + 1));
+      return { ok: true, rows: out.slice(0, 1000), total: out.length, counts, stale, capped: out.length > 1000, more: rows.length >= CALLS_MAX };
     },
     async log_call(d) {
       d = d && typeof d === "object" ? d : {};

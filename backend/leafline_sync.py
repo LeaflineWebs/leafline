@@ -344,12 +344,12 @@ class Remote:
         try: self.call("DELETE", "/storage/v1/object/" + path)
         except (Http, Offline): pass
 
-    def all_pages(self, table, params, page=1000):
+    def all_pages(self, table, params, page=1000, max_rows=None):
         out, off = [], 0
         while True:
             rows = self.rest("GET", table, params={**params, "limit": page, "offset": off})
             out += rows
-            if len(rows) < page: return out
+            if len(rows) < page or (max_rows and len(out) >= max_rows): return out
             off += page
 
 
@@ -951,6 +951,7 @@ class Sync:
 
     # ---- shared call log
     OUTCOMES = ("no_answer", "voicemail", "interested", "not_interested", "follow_up", "meeting_booked", "sale_completed")
+    CALLS_MAX = 5000
 
     def calls(self, f):
         """Shared call log. Filters: employee, outcome, from, to (YYYY-MM-DD, local day), q (business / phone / notes)."""
@@ -959,7 +960,8 @@ class Sync:
         with self.lock:
             lead = {r[0]: (r[1], r[2]) for r in self.db.execute("SELECT id,name,phone FROM leads")}
             queued = [json.loads(r[0]) for r in self.db.execute("SELECT payload FROM call_queue")]
-        params = {"select": "*", "order": "started_at.desc"}
+        # 12.1.1: every matching call (up to 5,000), so "All time" and the outcome counts are right; it used to stop at the newest 400
+        params = {"select": "id,started_at,employee_id,lead_id,phone,outcome,notes,source", "order": "started_at.desc"}
         and_ = []
         if f.get("employee"): params["employee_id"] = "is.null" if f["employee"] == "none" else "eq." + str(f["employee"])
         if f.get("outcome") in self.OUTCOMES: params["outcome"] = "eq." + f["outcome"]
@@ -970,7 +972,7 @@ class Sync:
         if and_: params["and"] = "(" + ",".join(and_) + ")"
         stale = False
         try:
-            rows = self.remote.all_pages("call_log", params, page=1000) if f.get("q") else self.remote.rest("GET", "call_log", params={**params, "limit": 400})
+            rows = self.remote.all_pages("call_log", params, page=1000, max_rows=self.CALLS_MAX)
         except Offline:
             c = self._kv("calls_cache"); rows = json.loads(c) if c else []; stale = True
         else:
@@ -993,7 +995,9 @@ class Sync:
             qq = f["q"].strip().lower(); dq = "" if re.search(r"[a-z]", qq) else re.sub(r"\D", "", qq)   # digits only match phone numbers
             out = [o for o in out if qq in o["business"].lower() or qq in (o["notes"] or "").lower() or (dq and dq in re.sub(r"\D", "", o["phone"] or ""))]
         out.sort(key=lambda o: o["at"] or "", reverse=True)
-        return dict(ok=True, rows=out[:1000], stale=stale, capped=len(out) > 1000)
+        counts = {}
+        for o in out: counts[o["outcome"]] = counts.get(o["outcome"], 0) + 1
+        return dict(ok=True, rows=out[:1000], total=len(out), counts=counts, stale=stale, capped=len(out) > 1000, more=len(rows) >= self.CALLS_MAX)
 
     # ---- administrator tools (all enforced again by row level security on the server)
     def admin_people(self):

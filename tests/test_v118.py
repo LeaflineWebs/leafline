@@ -62,7 +62,8 @@ with sync_playwright() as p:
     # leaderboard: plain positions even when everyone is tied
     pg.evaluate("async()=>{await go('board');await new Promise(r=>setTimeout(r,1200));setP('lbMetric','money');drawRanks(true)}"); pg.wait_for_timeout(600)
     rk = pg.evaluate("()=>[...document.querySelectorAll('#lbBody .pod .rk, #lbBody .lbr .rk')].map(e=>e.textContent.trim())")
-    check(f"positions count up instead of all reading #2 ({rk})", rk == ["#2", "#3", "#4"])
+    # 12.1.1: while everyone is on $0 there are no positions at all (no podium, no crown), just the list
+    check(f"everyone tied on 0: no positions, nobody crowned, nobody reads #2 ({rk})", rk and all(x == "–" for x in rk) and pg.locator("#lbBody .crown").count() == 0)
 
     # theme buttons centred, nothing spilling out
     r = pg.evaluate("""()=>{const t=document.querySelector('.top .lgt .thb'),tr=t.getBoundingClientRect(),d=t.querySelector('.ths').getBoundingClientRect();

@@ -3578,7 +3578,7 @@ function openModal(html,mount){
   ov.addEventListener("mousedown",e=>{if(e.target===ov)close()});
   mount&&mount(ov,close);const f=$("input,textarea,button.btn",ov);softFocus(f,ov,120);return close;
 }
-function alertBox(title,msg){openModal(`<h2>${esc(title)}</h2><p class="muted" style="margin:10px 0 20px;line-height:1.55;white-space:pre-wrap">${esc(msg)}</p><div style="text-align:right"><button class="btn pri" data-x>OK</button></div>`,(ov,close)=>$("[data-x]",ov).onclick=close)}
+function alertBox(title,msg){openModal(`<h2>${esc(title)}</h2><p class="muted" style="margin:10px 0 20px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere">${esc(msg)}</p><div style="text-align:right"><button class="btn pri" data-x>OK</button></div>`,(ov,close)=>$("[data-x]",ov).onclick=close)}
 /* Phone numbers as tap-to-call links. On a phone (iPhone included) tapping one offers to call the number.
    On a computer, and in the desktop app (which can't place calls), the same tap copies the number instead. */
 function telHref(ph){const d=String(ph||"").replace(/[^\d+]/g,"");if(!d)return "";const n=d.replace(/\D/g,"");
@@ -3843,8 +3843,25 @@ function wireQueue(pg){
   $$(".hz-call",pg).forEach(b=>b.addEventListener("click",e=>e.stopPropagation()));
   $$(".hz-more",pg).forEach(b=>b.onclick=()=>go("called"));
 }
+/* 12.1.1: "Meetings set up" and "Meeting rate" count meetings BOOKED (calls logged as "Meeting booked", everyone's,
+   from the leaderboard data), the same numbers as the Team page and the Leaderboard. They used to count only businesses
+   that are on Meeting (green) right now, so a meeting that later went "Not interested" vanished and the box read 0. */
+function dashStats(st){
+  const d=B.data;if(!st||!d||!Array.isArray(d.stats)||!d.today)return st;
+  const keys=[];for(let i=6;i>=0;i--){const t=new Date(d.today+"T12:00:00Z");t.setUTCDate(t.getUTCDate()-i);keys.push(t.toISOString().slice(0,10))}
+  const per={};let all=0;
+  for(const r of d.stats){const m=+r.meetings||0;if(!m||String(r.day)>d.today)continue;all+=m;per[r.day]=(per[r.day]||0)+m}
+  const meets=keys.map(k=>per[k]||0),calls=st.series.calls,after=i=>calls.slice(i+1).reduce((a,b)=>a+b,0);
+  const upto=i=>{let n=0;for(const r of d.stats)if(String(r.day)<=keys[i])n+=+r.meetings||0;return n};
+  const rate=(m,c)=>c?Math.round(1000*m/c)/10:0;
+  const conv=keys.map((k,i)=>rate(upto(i),Math.max(0,st.called-after(i))));
+  return Object.assign({},st,{meetings:all,conversion:rate(all,st.called),series:Object.assign({},st.series,{meets,conv}),
+    week:Object.assign({},st.week,{meets:meets.reduce((a,b)=>a+b,0),conv:Math.round((conv[6]-conv[0])*10)/10})});
+}
+function upcomingMeetings(){const now=nowLocalStr();return (S.called||[]).filter(l=>l.meeting_at&&l.meeting_at>=now&&l.status!=="red").length}
+function nowLocalStr(){const d=new Date(),z=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`}
 function renderDash(q){
-  const st=S.stats;if(!st)return;const p=S.profile,pg=$("#pg-dash"),sig=JSON.stringify([st,p.name,p.goal,COSTS.list]);
+  const st=dashStats(S.stats);if(!st)return;const p=S.profile,pg=$("#pg-dash"),up=upcomingMeetings(),sig=JSON.stringify([st,p.name,p.goal,COSTS.list,up]);
   if(q&&S.lastSig.dash===sig)return;S.lastSig.dash=sig;
   const w=st.week,sg=st.series,pct=Math.min(100,Math.round(100*st.today_calls/Math.max(1,st.goal)));
   const mxT=Math.max(...st.types.map(t=>t.count),1),totT=st.types.reduce((a,t)=>a+t.count,0)||1;
@@ -3856,7 +3873,7 @@ function renderDash(q){
   pg.innerHTML=`
   <div class="banner hero pop"><div class="hz-g">
     <h2>${greet()}${p.name?", "+esc(p.name.split(" ")[0]):""}!</h2>
-    <p>${st.uncalled?`You have <b>${num(st.uncalled)}</b> business${st.uncalled===1?"":"es"} ready to call`:"Nothing on your call list yet"}${st.meetings?` and <b>${num(st.meetings)}</b> meeting${st.meetings===1?"":"s"} set up`:""}.</p>
+    <p>${st.uncalled?`You have <b>${num(st.uncalled)}</b> business${st.uncalled===1?"":"es"} ready to call`:"Nothing on your call list yet"}${up?` and <b>${num(up)}</b> meeting${up===1?"":"s"} coming up`:""}.</p>
     ${S.me?`<div class="hz-stk tm-stkc" data-stk="${esc(S.me.id)}"></div>`:`<div class="goal"><span>Today's calls: ${st.today_calls} of ${st.goal}</span><div class="tr"><div class="fl" data-w="${pct}"></div></div><span>${pct}%</span></div>`}
     <button class="btn pri" data-go="find"><i class="ic">${svg(window.LF_API?"phone":"plus")}</i>${window.LF_API?"Start calling":"Find new leads"}</button></div>
    ${callbackQueue()}${moneyTile(st.money,340)}</div>
@@ -3865,7 +3882,7 @@ function renderDash(q){
     ${barChart({labels:st.labels,hi:6,aria:"Calls and meetings per day for the last 7 days",series:[{v:sg.calls,c:"b0",name:"Calls"},{v:sg.meets,c:"b1",name:"Meetings"}],tips:sg.calls.map((v,k)=>`${num(v)} call${v===1?"":"s"} · ${num(sg.meets[k])} meeting${sg.meets[k]===1?"":"s"}`)})}</div>
    <div class="card types pop"><div class="hd"><h3>Lead types</h3><span class="muted" style="font-size:12.5px;font-weight:600">${num(st.total)} total</span></div>
     ${st.types.length?st.types.map((t,i)=>`<div class="trow"><div class="tt"><span>${esc(t.name)}</span><span>${num(t.count)} · ${Math.round(100*t.count/totT)}%</span></div><div class="bt"><div class="bf" data-w="${Math.round(100*t.count/mxT)}" style="background:${hue(t.name)}"></div></div></div>`).join(""):`<div class="empty"><div class="bub">${ic("search")}</div><b>No leads yet</b>Run a search on Find Leads.</div>`}</div></div>`;
-  hydrateIcons(pg);wireQueue(pg);paintStreaks();ensureBoard().then(()=>{if(S.page==="dash")paintStreaks()});
+  hydrateIcons(pg);wireQueue(pg);paintStreaks();const had=!!B.data;ensureBoard().then(()=>{if(S.page!=="dash")return;paintStreaks();if(!had&&B.data)renderDash(true)});
   const fire=()=>{$$("[data-w]",pg).forEach(e=>e.style.width=e.dataset.w+"%");$$(".vl",pg).forEach(e=>{if(q)e.dataset.q=1;countTo(e,+e.dataset.n,+e.dataset.d,e.dataset.s)})};
   if(q){quiet(pg);fire()}else setTimeout(fire,350);
 }
@@ -4255,7 +4272,8 @@ function renderProfits(q){
   <div class="pg-head pop"><div><h3 style="font-size:20px;font-weight:800">Money tracker</h3><div class="muted" style="font-size:13px;margin-top:2px;max-width:640px">Every number here comes from the deals you type in. A payment only counts as made after you press <b>Confirm</b> on it, once the money is really in. Weeks run Monday to Sunday.</div></div><button class="btn pri" data-add>${ic("plus")}Add deal</button></div>
   <div class="stats">${cards.map(c=>`<div class="stat ${c.c} pop"><div class="ico ${c.tone||"tone-g"}"><i class="ic">${svg(c.ico)}</i></div><div class="lb">${c.lb}</div><div class="vl"><small style="font-size:.62em;margin-right:2px;color:var(--hi2)">${c.v<0?"\u2212$":"$"}</small><span data-n="${Math.abs(c.v)}" data-d="${Number.isInteger(c.v)?0:2}">0</span></div><div class="dl">${esc(c.dl)}</div></div>`).join("")}</div>
   <div class="two"><div class="card chart-c pop"><div class="hd"><h3>This week, day by day</h3><span class="muted" style="font-size:12.5px;font-weight:600">${esc(dayFmt(wk.start))} – ${esc(dayFmt(wk.end))} · ${num(wk.closed)} deal${wk.closed===1?"":"s"} closed</span></div>
-    ${barChart({labels:wk.days.map(d=>d.label),hi:wk.days.findIndex(d=>d.date===m.today),money:true,future:wk.days.map(d=>d.future),aria:"Money scheduled for each day of this week",series:[{v:wk.days.map(d=>d.amount),c:"b0",name:"Scheduled"}],tips:wk.days.map(d=>`${dayFmt(d.date)}: ${usd(d.amount)}${d.future?" due":d.amount?" received":""}`)})}</div>
+    ${barChart({labels:wk.days.map(d=>d.label),hi:wk.days.findIndex(d=>d.date===m.today),money:true,future:wk.days.map(d=>d.future),aria:"Money scheduled for each day of this week",series:[{v:wk.days.map(d=>d.amount),c:"b0",name:"Scheduled"}],tips:wk.days.map(d=>{const got=wk.payments.filter(x=>x.date===d.date&&x.paid).reduce((a,x)=>a+x.amount,0),open=Math.max(0,d.amount-got);
+      return d.future?`${dayFmt(d.date)}: ${usd(d.amount)} due`:!d.amount?`${dayFmt(d.date)}: nothing due`:`${dayFmt(d.date)}: ${got?usd(got)+" received":""}${got&&open?" · ":""}${open?usd(open)+" not confirmed yet":""}`})})}</div>
    <div class="card types pop"><div class="hd"><h3>Payments this week</h3><span class="muted" style="font-size:12.5px;font-weight:600">${usd(wk.projected)} total</span></div><div class="plist">${plist}</div></div></div>
   ${todo.length?`<div class="card tocf pop"><div class="hd"><div><h3>Waiting for confirmation</h3><div class="muted" style="font-size:12.5px;margin-top:2px">These payment dates have passed. Confirm each one once the money is really in; until then it doesn't count as made.</div></div><span class="pill" style="background:rgba(255,214,10,.16);color:#FFE36B">${usd(al.unconfirmed)}</span></div>
    <div class="plist">${todo.slice().reverse().map(p=>`<div class="prow"><div style="min-width:0;flex:1"><b>${esc(p.client)}</b><span class="sub">${esc(dayFmt(p.date))} · ${KIND[p.kind]||p.kind}</span></div><b class="num">${usd(p.amount)}</b>${payBtn(Object.assign({paid:false,due:true},p))}</div>`).join("")}</div></div>`:""}
@@ -4315,6 +4333,10 @@ function dealModal(d){
     hint();
     const save=async()=>{
       const body={id:d.id,client:g("dClient").value,upfront:g("dUp").value,monthly:g("dMo").value,months:g("dN").value,closed_at:g("dClosed").value,first_bill:g("dFirst").value,notes:g("dNotes").value};
+      /* 12.1.1: a typo like 2031 instead of 2026 hid a deal's money for years; ask before saving a far-off date */
+      const far=v=>{const t=Date.parse(v+"T12:00:00");return t&&t-Date.now()>120*864e5},yr=v=>String(v||"").slice(0,4);
+      const odd=[["Date closed",body.closed_at],["First monthly payment",body.first_bill]].filter(([,v])=>v&&far(v));
+      if(odd.length&&!confirm(`${odd.map(([l,v])=>`${l} is ${dayFmt(v)}, ${yr(v)}`).join(" and ")}. That's more than 4 months away. Is the year right?\n\nOK saves it as it is. Cancel lets you fix it.`))return;
       try{const r=await api("save_deal",body);if(!r.ok)return toast(r.error||"Couldn't save.",{bad:1});
         close();toast(isNew?"Deal added":"Deal saved");logNote((isNew?"Added":"Updated")+" deal: "+body.client.trim());await reload()}
       catch(e){toast("Couldn't save: "+e.message,{bad:1})}
@@ -4880,19 +4902,20 @@ async function renderCalls(soft){
   if(my!==clTok||S.page!=="calls")return;
   const body=$("#clBody"),sum=$("#clSum");body.classList.remove("busy");
   if(!r.ok){body.innerHTML=`<div class="empty" style="padding:40px 10px"><b>The call log isn't available</b>${esc(r.error||"")}</div>`;sum.innerHTML="";return}
-  const rows=r.rows,cnt={};rows.forEach(x=>cnt[x.outcome]=(cnt[x.outcome]||0)+1);
+  const rows=r.rows,cnt=r.counts&&typeof r.counts==="object"?{...r.counts}:{},total=typeof r.total==="number"?r.total:rows.length;if(!r.counts)rows.forEach(x=>cnt[x.outcome]=(cnt[x.outcome]||0)+1);
   /* a new filter (or opening the page) replays the whole cascade; the 20-second refresh only animates calls that just came in */
   const fsig=JSON.stringify([CF.employee,CF.outcome,CF.from,CF.to,CF.q]),full=!soft||body.dataset.f!==fsig,rk=x=>[x.at,x.who,x.phone,x.outcome,x.business].join("|");
   const seen=new Set((body.dataset.k||"").split("\n"));body.dataset.f=fsig;body.dataset.k=rows.slice(0,300).map(rk).join("\n");
-  const chipC=full?" cin":"",prevN=JSON.parse(sum.dataset.n||"{}"),nowN={_:rows.length,...cnt};sum.dataset.n=JSON.stringify(nowN);
+  const chipC=full?" cin":"",prevN=JSON.parse(sum.dataset.n||"{}"),nowN={_:total,...cnt};sum.dataset.n=JSON.stringify(nowN);
   let ci=0;const cn=(k,v)=>`<b data-cn="${v}" data-from="${full?0:(prevN[k]||0)}">${full?0:v}</b>`;
-  sum.innerHTML=`<button class="${CF.outcome?"":"on"}${chipC}" style="--i:${ci++}" data-o="">${cn("_",rows.length)} ${rows.length===1?"call":"calls"}</button>`+Object.keys(OUT).filter(k=>cnt[k]).map(k=>`<button class="${CF.outcome===k?"on":""}${chipC}" style="--i:${ci++}" data-o="${k}">${opill(k)}${cn(k,cnt[k])}</button>`).join("")+(r.stale?`<span class="muted" style="align-self:center;font-size:12.5px">Offline: showing the last list loaded.</span>`:"")+(r.capped?`<span class="muted" style="align-self:center;font-size:12.5px">Showing the newest 1000. Narrow the dates to see others.</span>`:"");
+  sum.innerHTML=`<button class="${CF.outcome?"":"on"}${chipC}" style="--i:${ci++}" data-o="">${cn("_",total)} ${total===1?"call":"calls"}</button>`+Object.keys(OUT).filter(k=>cnt[k]).map(k=>`<button class="${CF.outcome===k?"on":""}${chipC}" style="--i:${ci++}" data-o="${k}">${opill(k)}${cn(k,cnt[k])}</button>`).join("")+(r.stale?`<span class="muted" style="align-self:center;font-size:12.5px">Offline: showing the last list loaded.</span>`:"")+(r.capped?`<span class="muted" style="align-self:center;font-size:12.5px">Showing the newest 1000. Narrow the dates to see others.</span>`:"");
   $$("[data-o]",sum).forEach(b=>b.onclick=()=>{CF.outcome=b.dataset.o;$("#clOut").value=CF.outcome;renderCalls(true)});
   $$("[data-cn]",sum).forEach(e=>{const to=+e.dataset.cn,fr=+e.dataset.from;if(fr===to){e.textContent=num(to);return}
     if(REDUCE){e.textContent=num(to);return}const t0=performance.now(),ms=full?700:500;(function f(t){const k=Math.min(1,(t-t0)/ms),v=fr+(to-fr)*(1-Math.pow(1-k,3));e.textContent=num(Math.round(v));if(k<1)requestAnimationFrame(f)})(t0)});
   const rowCls=(x,i)=>full?(i<40?` class="rin" style="--i:${i}"`:""):seen.has(rk(x))?"":` class="rin fresh"`;
   body.innerHTML=rows.length?`<table class="tbl"><tr><th>When</th><th>Who</th><th>Business</th><th>Phone</th><th>Outcome</th><th>Notes</th></tr>${rows.map((x,i)=>`<tr${rowCls(x,i)}><td>${esc(clTime(x.at))}</td><td>${esc(x.who)}</td><td><b>${esc(x.business||"—")}</b>${x.legacy?`<br><span class="tag">From older records</span>`:""}${x.pending?`<br><span class="tag scr">Waiting to sync</span>`:""}</td><td>${esc(x.phone||"")}</td><td>${opill(x.outcome)}</td><td class="nt2">${esc(x.notes||"")}</td></tr>`).join("")}</table>`
     :`<div class="empty" style="padding:50px 10px"><b>No calls match</b>Change the filters, or press Log a call to add one.</div>`;
+  if(rows.length&&(r.capped||r.more))body.insertAdjacentHTML("beforeend",`<div class="muted" style="font-size:12.5px;margin:10px 4px 0">Showing the newest ${num(rows.length)} of ${r.more?"more than ":""}${num(total)} calls. Pick fewer days or one person to see the rest.</div>`);
 }
 function paintRange(){$$("#clRange [data-r]").forEach(b=>b.classList.toggle("on",b.dataset.r===CF.range))}
 function logCallModal(lead){
@@ -5785,8 +5808,8 @@ function drawRanks(anim){
      ${avHTML(r.p.name,r.p.avatar,r.p.media)}<h4>${esc(r.p.name)}</h4><div class="v">${metric==="money"?(r.v<0?"\u2212$":"$"):""}<span class="vl" data-n="${metric==="money"?Math.abs(r.v):r.v}" data-d="${metric==="money"&&!Number.isInteger(r.v)?2:0}" data-s="">${metric==="money"?fmt(Math.abs(r.v)).slice(1):fmt(r.v)}</span></div><div class="u">${def[3]}</div>${bdgSlot(r.p.id,4)}<div class="base"></div></div>`:"<div></div>";
   body.innerHTML=`${d.stale?`<div class="tm stale" style="padding:0;margin-bottom:10px"><div class="stale">You're offline. Showing the numbers from ${esc(d.fetched||"earlier")}.</div></div>`:""}
     ${any?"":`<div class="lb-note" style="margin:6px 0 14px">No ${def[3]} recorded ${per==="all"?"yet":"in this period yet"}. Rankings fill in as the team works.</div>`}
-    <div class="pods">${pod(top[1],"p2")}${pod(top[0],"p1")}${pod(top[2],"p3")}</div>
-    <div class="lbl" style="margin-top:18px">${rest.map(r=>`<div class="lbr${r.p.id===me?" me":""}" data-lbid="${esc(r.p.id)}" data-pid="${esc(r.p.id)}" tabindex="0" role="button"><span class="rk">#${r.rank}</span>${avHTML(r.p.name,r.p.avatar,r.p.media)}
+    ${any?`<div class="pods">${pod(top[1],"p2")}${pod(top[0],"p1")}${pod(top[2],"p3")}</div>`:""}
+    <div class="lbl" style="margin-top:${any?18:4}px">${(any?rest:rows).map(r=>`<div class="lbr${r.p.id===me?" me":""}" data-lbid="${esc(r.p.id)}" data-pid="${esc(r.p.id)}" tabindex="0" role="button"><span class="rk">${any?"#"+r.rank:"–"}</span>${avHTML(r.p.name,r.p.avatar,r.p.media)}
       <div class="nm"><b>${esc(r.p.name)}</b>${bdgSlot(r.p.id,5)}</div><div class="lbar"><i data-w="${Math.round(100*r.v/mx)}"></i></div><span class="v">${fmt(r.v)}</span></div>`).join("")}</div>
     <div class="lb-note" style="margin-top:12px">${metric==="money"?"Money = each person's share of the payments collected on their deals (a deal can be split by percent when a payment is confirmed) (upfront + monthly payments that are due), minus company costs charged to them. ":metric==="meetings"?"Meetings = calls logged with the result “Meeting booked”. ":"Calls = every call logged in the app. "}Updated ${esc(d.fetched||"just now")}.</div>
     <div class="card lb-badges pop" style="margin-top:18px"><h3>Badges</h3><div class="note">Earned automatically from the team's real numbers. They update every few minutes.</div>
@@ -6172,6 +6195,13 @@ function openFindForm(focus){
 
 /* ---------- "What's new": shown once after each update. Newest first; the first entry is this build's version. ---------- */
 const PATCH_NOTES=[
+ {v:"12.1.1",t:"Numbers check",items:[
+  "Dashboard: Meetings set up and Meeting rate now count every meeting booked, the same numbers as the Team page and the Leaderboard. They used to count only businesses on Meeting right now, so they read 0 once a meeting turned into Not interested",
+  "Dashboard: the greeting counts meetings still coming up",
+  "Call Log: All time shows every call and the right count for each outcome. It used to stop at the newest 400",
+  "Profits: the week chart only says received for money you confirmed, and shows the rest as not confirmed yet",
+  "Leaderboard: nobody gets the crown while everyone is still on 0",
+  "Deals: a date more than 4 months away asks if the year is right before saving"]},
  {v:"12.1.0",t:"Add people from the Admin page",items:[
   "Admin page: Add a person. Type their name, pick Employee or Administrator, and you get a login and a temporary password to send them. They choose their own password the first time they sign in",
   "Admin page: New password gives someone a fresh temporary password",

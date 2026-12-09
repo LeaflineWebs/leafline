@@ -154,6 +154,8 @@ with sync_playwright() as p:
     check("...filled in with that business's owner and notes", pg.input_value("#rmOwner") == "Dana" and pg.input_value("#rmNotes") == "Wants a quote")
     check("nothing sticks out sideways on the phone", pg.evaluate("()=>{const d=document.querySelector('.ov.on .dlg').getBoundingClientRect();return d.left>=0&&d.right<=innerWidth+1}"))
     pg.tap(".ov.on [data-q='1h']"); pg.tap(".ov.on [data-ok]"); pg.wait_for_function("!document.querySelector('.ov.on')", timeout=15000)
+    try: pg.wait_for_function("()=>REM.list&&REM.list.length>0", timeout=10000)   # the save lands just after the pop-up closes
+    except Exception: pass
     check("Tim's reminder is saved, just for him", [r["company"] for r in pg.evaluate("()=>REM.list")] == ["Oak Plumbing"])
     check("no page errors (phone)", not errs3 or print(errs3))
     ctx.close()

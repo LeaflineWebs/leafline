@@ -80,15 +80,15 @@ with sync_playwright() as p:
     check("a website search without an area is refused with a helpful message", "at least a country" in A(pg, "search", "", "", "", "Roofing")["error"])
     print("3. deals, calendar, events")
     check("deal without client refused", not A(pg, "save_deal", {"client": "", "upfront": 5, "closed_at": "2026-11-07"})["ok"])
-    check("deal saved", A(pg, "save_deal", {"client": "Acme Roofing", "upfront": "1,200", "monthly": 99, "months": 12, "closed_at": "2026-11-07", "first_bill": "2026-12-07"})["ok"]); time.sleep(1)
+    check("deal saved", A(pg, "save_deal", {"client": "Acme Roofing", "upfront": "1,200", "monthly": 99, "months": 12, "closed_at": "2026-11-07", "first_bill": "2099-12-07"})["ok"]); time.sleep(1)
     D = [d for d in F.t["deals"] if d["client"] == "Acme Roofing"]
     check("deal reached the database with owner stamped", len(D) == 1 and D[0]["owner_id"] == ids["gio"] and float(D[0]["upfront"]) == 1200 and D[0]["months"] == 12)
     deals = A(pg, "get_deals"); acme = [d for d in deals if d["client"] == "Acme Roofing"][0]
-    check("deal summary: nothing counts as collected until it is confirmed; 12 x 99 still to come", acme["collected"] == 0 and acme["unconfirmed"] == 1200 and acme["unconfirmed_count"] == 1 and acme["remaining"] == 1188 and acme["next_date"] == "2026-12-07")
+    check("deal summary: nothing counts as collected until it is confirmed; 12 x 99 still to come", acme["collected"] == 0 and acme["unconfirmed"] == 1200 and acme["unconfirmed_count"] == 1 and acme["remaining"] == 1188 and acme["next_date"] == "2099-12-07")
     old = [d for d in deals if d["client"] == "Old Client"][0]; check("teammate's deal is visible", old["remaining"] == 600 and isinstance(old["id"], int))
     mny = A(pg, "stats")["money"]
     check("unconfirmed payments wait in the confirmation list", mny["all"]["collected"] == 0 and mny["all"]["unconfirmed"] == 1700 and {(p["client"], p["kind"]) for p in mny["all"]["to_confirm"]} == {("Acme Roofing", "upfront"), ("Old Client", "upfront")})
-    check("a payment that isn't due yet can't be confirmed", not A(pg, "confirm_payment", acme["id"], "2026-12-07", "monthly", True)["ok"])
+    check("a payment that isn't due yet can't be confirmed", not A(pg, "confirm_payment", acme["id"], "2099-12-07", "monthly", True)["ok"])
     check("a payment that doesn't exist can't be confirmed", not A(pg, "confirm_payment", acme["id"], "2026-11-05", "upfront", True)["ok"])
     check("confirm both upfront payments", A(pg, "confirm_payment", acme["id"], "2026-11-07", "upfront", True)["ok"] and A(pg, "confirm_payment", old["id"], "2026-11-01", "upfront", True)["ok"]); time.sleep(1.2)
     check("confirmation reached the shared database", [d for d in F.t["deals"] if d["client"] == "Acme Roofing"][0].get("confirmed") == "2026-11-07:upfront")
