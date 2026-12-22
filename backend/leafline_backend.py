@@ -3271,6 +3271,7 @@ input,select,textarea{transition:border-color var(--d-hover) var(--e-out),box-sh
       <button class="nv" data-go="called"><i class="ic" data-ic="phone"></i>Called Leads<span class="badge" id="calledBadge">0</span></button>
       <button class="nv" data-go="pipeline"><i class="ic" data-ic="pipe"></i>Pipeline</button>
       <button class="nv" data-go="calls"><i class="ic" data-ic="log"></i>Call Log</button>
+      <button class="nv" data-go="niches"><i class="ic" data-ic="bulb"></i>Niche Ideas</button>
       <div class="ngrp" aria-hidden="true">Clients &amp; money</div>
       <button class="nv" data-go="clients"><i class="ic" data-ic="briefcase"></i>Clients</button>
       <button class="nv" data-go="profits"><i class="ic" data-ic="dollar"></i>Profits</button>
@@ -3370,6 +3371,7 @@ input,select,textarea{transition:border-color var(--d-hover) var(--e-out),box-sh
       <div class="page" id="pg-invoices"></div>
       <div class="page" id="pg-pipeline"></div>
       <div class="page" id="pg-clients"></div>
+      <div class="page" id="pg-niches"></div>
 
       <div class="page" id="pg-calls"></div>
       <div class="page flex" id="pg-notes"></div>
@@ -3769,7 +3771,7 @@ function movePills(){
     const fp=$("#fpill");if(fp.scrollWidth>fp.clientWidth+2)fp.scrollTo({left:Math.max(0,fb.offsetLeft-(fp.clientWidth-fb.offsetWidth)/2),behavior:"smooth"})}
 }
 const pageTitle=p=>p==="posts"&&matchMedia("(max-width:860px)").matches?"News":TITLES[p];
-const TITLES={dash:"Dashboard",team:"Team",board:"Leaderboard",posts:"Announcements",msgs:"Messages",find:"Find Leads",called:"Called Leads",pipeline:"Pipeline",calendar:"Calendar",calls:"Call Log",notes:"Notes & Scripts",clients:"Clients",profits:"Profits",invoices:"Invoices",admin:"Admin",account:"Settings"};
+const TITLES={dash:"Dashboard",team:"Team",board:"Leaderboard",posts:"Announcements",msgs:"Messages",find:"Find Leads",called:"Called Leads",pipeline:"Pipeline",calendar:"Calendar",calls:"Call Log",niches:"Niche Ideas",notes:"Notes & Scripts",clients:"Clients",profits:"Profits",invoices:"Invoices",admin:"Admin",account:"Settings"};
 let navToken=0;
 async function go(p,force){
   if(p===S.page&&!force){closeSheet();return}   /* tapping the page you're on in the More menu just closes the menu */
@@ -3783,7 +3785,7 @@ async function go(p,force){
   if(my!==navToken)return;
   if(old){old.getAnimations().forEach(a=>a.cancel());old.classList.remove("on")}
   S.lastSig={};
-  if(p==="dash")renderDash(false);if(p==="team")renderTeam();if(p==="called")renderBoard(false);if(p==="account")renderAccount();if(p==="profits")renderProfits(false);if(p==="invoices")renderInvoices(false);if(p==="pipeline")renderPipeline(false);if(p==="clients"&&typeof renderClients==="function")renderClients(false);if(p==="calendar")renderCalendar(false);if(p==="calls")renderCalls();if(p==="notes")renderNotes();if(p==="admin")renderAdmin();if(p==="find")renderFind();if(p==="board")renderRanks(false);if(p==="posts")renderPosts();if(p==="msgs")renderMsgs();else if(typeof mxLeave==="function")mxLeave();
+  if(p==="dash")renderDash(false);if(p==="team")renderTeam();if(p==="called")renderBoard(false);if(p==="account")renderAccount();if(p==="profits")renderProfits(false);if(p==="invoices")renderInvoices(false);if(p==="pipeline")renderPipeline(false);if(p==="clients"&&typeof renderClients==="function")renderClients(false);if(p==="niches"&&typeof renderNiches==="function")renderNiches(false);if(p==="calendar")renderCalendar(false);if(p==="calls")renderCalls();if(p==="notes")renderNotes();if(p==="admin")renderAdmin();if(p==="find")renderFind();if(p==="board")renderRanks(false);if(p==="posts")renderPosts();if(p==="msgs")renderMsgs();else if(typeof mxLeave==="function")mxLeave();
   arm(next);next.classList.add("on");applyDock();
   if(!REDUCE)next.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:480,easing:EASE.out});
   history.replaceState(null,"","#"+p);
@@ -5576,9 +5578,9 @@ function thPop(anchor){
 }
 
 /* ---------- phone: "More" sheet ---------- */
-const PAGES=[["dash","home","Home"],["find","search","Find Leads"],["called","phone","Called Leads"],["pipeline","pipe","Pipeline"],["calls","log","Call Log"],["clients","briefcase","Clients"],["profits","dollar","Profits"],["invoices","receipt","Invoices"],["calendar","cal","Calendar"],["notes","note","Notes"],["msgs","chat","Messages"],["posts","mega","Announcements"],["team","users","Team"],["board","trophy","Leaderboard"],["admin","shield","Admin"],["account","gear","Settings"]];
+const PAGES=[["dash","home","Home"],["find","search","Find Leads"],["called","phone","Called Leads"],["pipeline","pipe","Pipeline"],["calls","log","Call Log"],["niches","bulb","Niche Ideas"],["clients","briefcase","Clients"],["profits","dollar","Profits"],["invoices","receipt","Invoices"],["calendar","cal","Calendar"],["notes","note","Notes"],["msgs","chat","Messages"],["posts","mega","Announcements"],["team","users","Team"],["board","trophy","Leaderboard"],["admin","shield","Admin"],["account","gear","Settings"]];
 /* the More sheet uses the sidebar's groups */
-const PAGE_GROUPS=[["",["dash"]],["Selling",["find","called","pipeline","calls"]],["Clients & money",["clients","profits","invoices"]],["Organize",["calendar","notes"]],["Team",["msgs","posts","team","board"]],["",["admin","account"]]];
+const PAGE_GROUPS=[["",["dash"]],["Selling",["find","called","pipeline","calls","niches"]],["Clients & money",["clients","profits","invoices"]],["Organize",["calendar","notes"]],["Team",["msgs","posts","team","board"]],["",["admin","account"]]];
 function openSheet(){
   const sh=$("#msheet"),adm=S.me&&S.me.role==="admin";
   const tile=([k,i,n])=>`<button data-go="${k}" class="${S.page===k?"on":""}" aria-label="${n==="Announcements"?"News":n}">${ic(i)}${n==="Announcements"?`<span>News</span>`:`<span>${n}</span>`}${k==="posts"&&S.unreadPosts?`<span class="nb">${S.unreadPosts}</span>`:""}</button>`;
@@ -6195,6 +6197,13 @@ function openFindForm(focus){
 
 /* ---------- "What's new": shown once after each update. Newest first; the first entry is this build's version. ---------- */
 const PATCH_NOTES=[
+ {v:"12.2.0",t:"Niche Ideas",items:[
+  "New Niche Ideas page (under Selling): write down niches we could focus on, what we'd do for them, why it could work, and all the details",
+  "Each idea has a status (Idea, Researching, Testing, Focusing on it, Dropped), tags and the words to search for in Find Leads",
+  "Find leads on an idea opens Find Leads with its search words filled in",
+  "Everyone on the team can add ideas, edit them and comment. If two people edit the same idea at once, nobody's text gets overwritten",
+  "Closing an idea you're writing asks first, so you never lose what you typed",
+  "Needs the 21st database update (admins: RUN_IN_SUPABASE.sql)"]},
  {v:"12.1.1",t:"Numbers check",items:[
   "Dashboard: Meetings set up and Meeting rate now count every meeting booked, the same numbers as the Team page and the Leaderboard. They used to count only businesses on Meeting right now, so they read 0 once a meeting turned into Not interested",
   "Dashboard: the greeting counts meetings still coming up",
@@ -6421,6 +6430,8 @@ import leafline_email_ui as _emailui
 UI_HTML = _emailui.inject(UI_HTML)
 import leafline_clients_ui as _cliui
 UI_HTML = _cliui.inject(UI_HTML)          # 12.0: clients (their services are deals, their payments are those deals' confirmed payments)
+import leafline_niches_ui as _niui
+UI_HTML = _niui.inject(UI_HTML)           # 12.2: niche ideas (a shared board of niches the team could focus on)
         # 11.20: the AI email writer (Find Leads, Called Leads, after a call)         # 11.19: follow-ups, call guard, lead scores, saved searches, Pipeline, health        # Profit splits (11.18): who gets credit for each confirmed payment        # Liquid glass (11.17): optional look, switched in Settings > Appearance          # Call reminders (11.16): styles + page code live in leafline_reminders_ui.py          # Invoices (11.15): styles, page code and the PDF maker live in leafline_invoices_ui.py
 
 

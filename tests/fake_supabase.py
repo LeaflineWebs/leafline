@@ -12,7 +12,7 @@ from urllib.parse import urlparse, parse_qs
 class Fake:
     def __init__(self):
         self.lock = threading.RLock(); self.users = {}; self.tokens = {}; self.refresh = {}
-        self.t = {k: [] for k in ("profiles", "leads", "call_log", "deals", "events", "notes", "activity", "settings", "audit_log", "import_batches", "legacy_duplicates", "posts", "post_comments", "post_reactions", "user_settings", "expenses", "lead_requests", "meeting_checks", "deal_splits", "lead_stages", "app_status", "email_drafts", "clients", "client_deals", "client_events")}
+        self.t = {k: [] for k in ("profiles", "leads", "call_log", "deals", "events", "notes", "activity", "settings", "audit_log", "import_batches", "legacy_duplicates", "posts", "post_comments", "post_reactions", "user_settings", "expenses", "lead_requests", "meeting_checks", "deal_splits", "lead_stages", "app_status", "email_drafts", "clients", "client_deals", "client_events", "niches", "niche_comments")}
         self.mtg_cap = True; self.split_cap = True; self.p17_cap = True
         self.email_cap = True; self.email_fn = "ok"; self.email_reqs = []   # 18th update + the email-draft Edge Function ("ok" | "none" = not deployed | "nokey" | "busy")
         self.lead = dict(key="", cap=900, used=0); self.lead_cap = True; self.google_calls = 0
@@ -250,8 +250,8 @@ class Fake:
                     if tbl == "rpc/team_health":
                         if F.role(uid) != "admin": return s.reply(400, {"code": "P0001", "message": "Administrators only"})
                         st = {r["user_id"]: r for r in F.t["app_status"]}
-                        ups = {str(n): True for n in range(2, 21)}
-                        ups.update({"7": F.paid_cap, "13": F.mtg_cap, "16": F.split_cap, "18": F.email_cap, "19": getattr(F, "clients_cap", True), "20": F.sig_cap})
+                        ups = {str(n): True for n in range(2, 22)}
+                        ups.update({"7": F.paid_cap, "13": F.mtg_cap, "16": F.split_cap, "18": F.email_cap, "19": getattr(F, "clients_cap", True), "20": F.sig_cap, "21": getattr(F, "niches_cap", True)})
                         people = [dict(id=p["id"], name=p["display_name"], username=p["username"], role=p["role"], active=p["active"], last_seen=p.get("last_seen"),
                                        version=st.get(p["id"], {}).get("version"), platform=st.get(p["id"], {}).get("platform"), sync_state=st.get(p["id"], {}).get("sync_state"),
                                        pending=st.get(p["id"], {}).get("pending"), last_error=st.get(p["id"], {}).get("last_error"), reported_at=st.get(p["id"], {}).get("updated_at")) for p in F.t["profiles"]]
@@ -336,6 +336,57 @@ class Fake:
                         e = next((x for x in CE if x["id"] == body.get("p_id") and x["kind"] != "change" and (x["created_by"] == uid or F.role(uid) == "admin")), None)
                         if not e: return err("You can only remove your own notes")
                         CE.remove(e); return s.reply(200, {"ok": True})
+                    return s.reply(404, {"code": "PGRST202", "message": "Could not find the function public." + fn})
+                if tbl.startswith("rpc/niche_"):         # mirrors migration 21 (niche ideas); the real rules are tested in tests/pg/test_niches_sql.mjs
+                    if not getattr(F, "niches_cap", True): return s.reply(404, {"code": "PGRST202", "message": "Could not find the function public." + tbl[4:]})
+                    if not F.role(uid): return s.reply(400, {"code": "P0001", "message": "Sign in first"})
+                    err = lambda m: s.reply(400, {"code": "P0001", "message": m})
+                    prof = {p["id"]: p for p in F.t["profiles"]}; NS, NC = F.t["niches"], F.t["niche_comments"]
+                    nm_of = lambda i: prof.get(i, {}).get("display_name")
+                    def nj(n):
+                        cs = sorted((c for c in NC if c["niche_id"] == n["id"]), key=lambda c: c["created_at"])
+                        return dict(n, created_name=nm_of(n.get("created_by")), updated_name=nm_of(n.get("updated_by")),
+                                    comments=[dict(id=c["id"], body=c["body"], created_by=c["created_by"], created_at=c["created_at"], created_name=nm_of(c["created_by"])) for c in cs])
+                    find = lambda i: next((n for n in NS if n["id"] == i), None)
+                    fn = tbl[4:]
+                    if fn == "niche_list": return s.reply(200, dict(admin=F.role(uid) == "admin", me=uid, niches=[nj(n) for n in sorted(NS, key=lambda n: n["updated_at"], reverse=True)]))
+                    if fn == "niche_save":
+                        b = body.get("p") or {}; nm = (b.get("name") or "").strip(); st = b.get("status") or "idea"
+                        if not nm: return err("Type the niche's name")
+                        if len(nm) > 80: return err("Keep the name under 80 characters")
+                        if st not in ("idea", "researching", "testing", "active", "dropped"): return err("Pick a status")
+                        if len(b.get("plan") or "") > 8000 or len(b.get("details") or "") > 8000: return err("Keep the plan under 8000 characters")
+                        tags = sorted({(x or "").strip()[:30] for x in (b.get("tags") or []) if (x or "").strip()})
+                        if len(tags) > 12: return err("Up to 12 tags")
+                        vals = dict(name=nm, status=st, pitch=(b.get("pitch") or "").strip(), plan=b.get("plan") or "", details=b.get("details") or "",
+                                    search_terms=(b.get("search_terms") or "").strip(), tags=tags, updated_by=uid)
+                        if not b.get("id"):
+                            n = dict(vals, id=str(uuid.uuid4()), created_by=uid, created_at=F.now(), updated_at=F.now()); NS.append(n)
+                        else:
+                            n = find(b["id"])
+                            if not n: return err("That idea was deleted by someone else")
+                            if b.get("updated_at") and b["updated_at"] != n["updated_at"]:
+                                return err("Someone else changed this idea while you were editing. Copy your text, close this and open the idea again.")
+                            nu = F.now()
+                            if nu <= n["updated_at"]: time.sleep(0.002); nu = F.now()
+                            n.update(vals, updated_at=nu)
+                        return s.reply(200, nj(n))
+                    if fn == "niche_delete":
+                        n = find(body.get("p_id"))
+                        if not n: return err("That idea was already removed")
+                        if n["created_by"] != uid and F.role(uid) != "admin": return err("Only the person who added this idea or an admin can delete it")
+                        NS.remove(n); NC[:] = [c for c in NC if c["niche_id"] != n["id"]]; return s.reply(200, {"ok": True})
+                    if fn == "niche_comment":
+                        t = (body.get("p_body") or "").strip()
+                        if not t: return err("Write something first")
+                        if len(t) > 2000: return err("Keep comments under 2000 characters")
+                        n = find(body.get("p_niche"))
+                        if not n: return err("That idea was deleted by someone else")
+                        NC.append(dict(id=str(uuid.uuid4()), niche_id=n["id"], body=t, created_by=uid, created_at=F.now())); return s.reply(200, nj(n))
+                    if fn == "niche_comment_delete":
+                        c = next((x for x in NC if x["id"] == body.get("p_id") and (x["created_by"] == uid or F.role(uid) == "admin")), None)
+                        if not c: return err("You can only remove your own comments")
+                        NC.remove(c); return s.reply(200, nj(find(c["niche_id"])))
                     return s.reply(404, {"code": "PGRST202", "message": "Could not find the function public." + fn})
                 if tbl.startswith("rpc/exp_"):           # mirrors migration 11 (company costs); the real rules are tested in tests/pg
                     if not getattr(F, "costs_cap", True): return s.reply(404, {"code": "PGRST202", "message": "Could not find the function public." + tbl[4:]})

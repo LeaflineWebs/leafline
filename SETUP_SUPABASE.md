@@ -130,6 +130,20 @@ Supabase > SQL Editor > New query > paste `supabase/migrations/20261108000010_ba
 - Supabase also has a project-wide upload limit: Storage > Settings > "Upload file size limit". On the Free plan it is
   50 MB and can't be raised, so banners over 50 MB need a paid plan with that limit set to at least 100 MB.
 
+## Twenty-first migration (Leafline 12.2: niche ideas)
+Supabase > SQL Editor > New query > paste `supabase/migrations/20261221000021_niches.sql` > Run
+(`RUN_IN_SUPABASE.sql` already contains it). Safe to run twice. Nothing existing is changed or removed.
+- `niches`: ideas for niches (kinds of businesses) the team could focus on: name, status (idea, researching, testing,
+  active, dropped), a one-line summary, the plan (what we'd do), details, Find Leads search words and tags.
+  `niche_comments`: teammates' comments under each idea.
+- Everyone on the team (active accounts) can see, add and edit ideas and comment. An idea can be deleted by the person
+  who added it or an admin; a comment by its writer or an admin. All writes go through checked functions (`niche_*`);
+  RLS stays on and nobody can write the tables directly.
+- Saving sends the version the person started from; if someone else saved the idea in the meantime, nothing is
+  overwritten and the person is asked to reopen it.
+- `team_health()` now also reports update 21. Until it is run, the Niche Ideas page says it needs this update and
+  everything else keeps working.
+
 ## Twentieth migration (Leafline 12.0.1: picture fingerprints, saves data)
 Supabase > SQL Editor > New query > paste `supabase/migrations/20261126000020_avatar_sig.sql` > Run
 (`RUN_IN_SUPABASE.sql` already contains it). Safe to run twice. Nothing existing is changed or removed.
