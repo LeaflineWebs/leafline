@@ -1,7 +1,7 @@
 {
   "name": "leafline-lead-finder",
   "productName": "Leafline Lead Finder",
-  "version": "12.3.1",
+  "version": "12.4.0",
   "description": "Leafline Web Services - Lead Finder",
   "author": "Leafline Web Services",
   "main": "main.js",

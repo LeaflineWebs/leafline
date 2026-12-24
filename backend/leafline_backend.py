@@ -6199,6 +6199,14 @@ function openFindForm(focus){
 
 /* ---------- "What's new": shown once after each update. Newest first; the first entry is this build's version. ---------- */
 const PATCH_NOTES=[
+ {v:"12.4.0",t:"Auto dial",items:[
+  "Find Leads has an Auto dial button. It goes down the list you're looking at (your search, filter and sort) and calls every business, one after another",
+  "Before each call you see the company, the owner's name, the phone number, rating, hours, website and your notes",
+  "After each call a card asks how it went, with the owner's name and notes. Mark it and the next business comes up and is called",
+  "No answer? It calls them a second time straight away. No answer again and they're marked No answer (with the usual follow-up reminder)",
+  "Interested or Meeting set up: set the reminder or the meeting time first, then tap Keep dialing",
+  "Phones only let the app start a call right after a tap. If yours doesn't allow it, tap the big Call button. On a computer, Call copies the number",
+  "Skip one, call one again, or stop any time. If the phone closes the app during a call, the result card opens when you come back"]},
  {v:"12.3.1",t:"Reminders button fix",items:[
   "The reminders button in the top bar no longer cuts off the number of reminders when one is due, on PC and phone",
   "The thin green bar that showed under the reminders button is gone"]},
@@ -6443,6 +6451,8 @@ import leafline_clients_ui as _cliui
 UI_HTML = _cliui.inject(UI_HTML)          # 12.0: clients (their services are deals, their payments are those deals' confirmed payments)
 import leafline_niches_ui as _niui
 UI_HTML = _niui.inject(UI_HTML)           # 12.2: niche ideas (a shared board of niches the team could focus on)
+import leafline_autodial_ui as _adui
+UI_HTML = _adui.inject(UI_HTML)           # 12.4: auto dialer (Find Leads: call the whole list, one after another)
         # 11.20: the AI email writer (Find Leads, Called Leads, after a call)         # 11.19: follow-ups, call guard, lead scores, saved searches, Pipeline, health        # Profit splits (11.18): who gets credit for each confirmed payment        # Liquid glass (11.17): optional look, switched in Settings > Appearance          # Call reminders (11.16): styles + page code live in leafline_reminders_ui.py          # Invoices (11.15): styles, page code and the PDF maker live in leafline_invoices_ui.py
 
 
