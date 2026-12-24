@@ -6199,6 +6199,9 @@ function openFindForm(focus){
 
 /* ---------- "What's new": shown once after each update. Newest first; the first entry is this build's version. ---------- */
 const PATCH_NOTES=[
+ {v:"12.3.1",t:"Reminders button fix",items:[
+  "The reminders button in the top bar no longer cuts off the number of reminders when one is due, on PC and phone",
+  "The thin green bar that showed under the reminders button is gone"]},
  {v:"12.3.0",t:"Who's on each client",items:[
   "Open anyone's profile to see the clients they're connected to, and what they do for each one. Tap a client to open it",
   "Adding or editing a client: pick who's connected to it and write what each person does. People you pick come first, and with a big team you can search by name",

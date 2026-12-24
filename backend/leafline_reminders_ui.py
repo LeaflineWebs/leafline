@@ -6,7 +6,9 @@ the database (supabase/migrations/20261112000015_reminders.sql)."""
 
 REM_CSS = r'''
 /* ================= Call reminders ================= */
-#remBtn.due{animation:remPulse 2.4s var(--e-out,ease) infinite}
+/* "rem-due", not "due": the plain .due rule (the due-meetings list) gave this button overflow:auto + a top margin,
+   which cut the count badge to the circle and drew a green scrollbar under it */
+#remBtn.rem-due{animation:remPulse 2.4s var(--e-out,ease) infinite}
 /* the count badge sits above the next button instead of under it */
 #remBtn,#bellBtn{z-index:2}#remBtn .cnt,#bellBtn .cnt{z-index:3}
 @keyframes remPulse{0%,70%,100%{box-shadow:var(--hi),0 6px 14px rgba(0,0,0,.25),0 0 0 1px var(--line)}35%{box-shadow:var(--hi),0 6px 14px rgba(0,0,0,.25),0 0 0 4px var(--accent-soft),0 0 22px var(--glow)}}
@@ -104,7 +106,7 @@ const remOver=r=>!r.done_at&&new Date(r.remind_at).getTime()<=Date.now();
 function remWhen(iso){const d=new Date(iso),t=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}),day=isoDay(d),td=isoDay(new Date()),tm=isoDay(new Date(Date.now()+864e5)),yd=isoDay(new Date(Date.now()-864e5));
   return (day===td?"Today":day===tm?"Tomorrow":day===yd?"Yesterday":d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}))+" · "+t}
 function paintRem(){const n=remToday().length,c=$("#remCnt"),b=$("#remBtn");if(!c||!b)return;if(c.textContent!==String(n)){c.textContent=n;if(n)bump(c)}c.classList.toggle("on",n>0);
-  b.classList.toggle("due",remOpen().some(remOver));b.setAttribute("aria-label",n?`Reminders: ${n} for today`:"Reminders");
+  b.classList.toggle("rem-due",remOpen().some(remOver));b.setAttribute("aria-label",n?`Reminders: ${n} for today`:"Reminders");
   const p=$("#remPanel");if(p&&p.classList.contains("on"))remPanelDraw()}
 const remRowHTML=r=>`<button type="button" class="remr${remOver(r)?" rem-od":""}${r.done_at?" done":""}" data-rem="${esc(r.id)}"><span class="rem-ri">${ic(r.done_at?"check":"clock")}</span><b>${esc(r.company)}</b>
    <small>${esc([r.owner_name,r.notes&&r.notes.split("\n")[0]].filter(Boolean).join(" · ")||r.phone||r.btype||"")}</small><span class="rem-tm">${esc(remWhen(r.remind_at))}</span></button>`;

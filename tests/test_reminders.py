@@ -89,6 +89,9 @@ with sync_playwright() as p:
     pg.wait_for_timeout(16000)
     check("it doesn't repeat", pg.locator(".remn").count() == 1)
     check("the top-bar button shows one for today", pg.inner_text("#remCnt") == "1" and pg.evaluate("()=>document.querySelector('#remCnt').classList.contains('on')"))
+    # 12.3.1: the plain .due rule (due-meetings list: overflow:auto, margin-top) once hit this button, cutting the badge to the circle and drawing a scrollbar under it
+    st = pg.evaluate("()=>{const b=document.querySelector('#remBtn'),s=getComputedStyle(b),c=document.querySelector('#remCnt').getBoundingClientRect(),r=b.getBoundingClientRect();return [b.classList.contains('rem-due'),b.classList.contains('due'),s.overflow,s.marginTop,c.top<r.top,b.scrollHeight<=b.clientHeight+1]}")
+    check("a due reminder pulses the button without cutting off its count or adding a scrollbar", st == [True, False, "visible", "0px", True, True] or print(st))
     pg.click(".remn [data-n=done]"); pg.wait_for_timeout(1200)
     check("Done ticks it off and closes the notification", pg.locator(".remn").count() == 0 and any(r["company"] == "Cedar Dental" and r["done_at"] for r in pg.evaluate("()=>REM.list")))
     # with the list open, a reminder coming due shows in the list, not as a notification on top of it
