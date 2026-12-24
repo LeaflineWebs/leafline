@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<script src="config.js?v=12.2.0"></script>
-<script src="engine.js?v=12.2.0"></script>
+<script src="config.js?v=12.3.0"></script>
+<script src="engine.js?v=12.3.0"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2422,6 +2422,22 @@ body.sheeton .page,body.sheeton .main{overflow:hidden!important}.sheet .sbk,.she
 .ce-team label{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;align-items:center;font-size:13.5px}
 .ce-team label .inp{height:34px;font-size:13px}
 .ce-team label .cl-av{width:28px;height:28px;border-radius:50%;font-size:11px}
+/* 12.3: who's connected - search the team, count, former teammates kept */
+.ce-tmh{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:6px}
+.ce-tmh .l{margin:0}.ce-tmh .cnt{font-size:12px;font-weight:700;color:var(--muted)}.ce-tmh .cnt.full{color:#FFB070}
+.ce-tmq{height:34px;font-size:13px;margin-bottom:6px}
+.ce-team label.gone>span:last-child>span:first-child{color:var(--muted);font-style:italic}
+.ce-team .none{font-size:12.5px;color:var(--muted);padding:6px 2px}.ce-team label[hidden],.ce-team .none[hidden]{display:none}
+/* 12.3: a person's profile lists the clients they're connected to */
+.pcli h5{display:flex;justify-content:space-between;align-items:center;gap:8px}.pcli h5 span{font-weight:700;letter-spacing:0;text-transform:none}
+.pcli-l{display:flex;flex-direction:column;gap:4px}
+.pcli-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;padding:7px 8px;margin:0 -8px;width:calc(100% + 16px);border-radius:12px;transition:background-color var(--d-hover,.15s) var(--e-out,ease)}
+.pcli-r:hover,.pcli-r:focus-visible{background:rgba(255,255,255,.05);outline:none}
+.pcli-r .cl-av{width:32px;height:32px;border-radius:11px;font-size:12px}
+.pcli-r b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcli-r small{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcli-r.arch{opacity:.6}
+.pcli .more{margin-top:6px}
 .cg-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.14);border:1px solid var(--line)}
 .cg-row .inp{height:36px}
 .cg-row small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
@@ -4525,10 +4541,12 @@ function personModal(p){
    ${freshThought(ext)?`<div class="pth">“${esc(ext.thought)}”<small>Thought of the day</small></div>`:""}
    <div class="mini pcalls" id="pCalls">${pcallsHTML(p)}</div>
    <div class="pinfo" id="pInfo">${pinfoHTML(p.id)}</div>
+   <div class="pinfo pcli" id="pClients"></div>
    <div class="pacts">${mine||isAdmin()?`<button class="btn" data-edcard>${ic("edit")}${mine?"Edit my card":"Edit card"}</button>`:""}<button class="btn pri" data-x>Close</button></div></div>`,(ov,close)=>{
     $("[data-x]",ov).onclick=close;
     const ed=$("[data-edcard]",ov);if(ed)ed.onclick=()=>{close();setTimeout(()=>teamCardModal(p.id),200)};
     if(!TEAMC.at||Date.now()-TEAMC.at>60000)loadTeamCards(true).then(()=>{const el=$("#pInfo",ov);if(el){const h=pinfoHTML(p.id);if(el.innerHTML!==h){el.innerHTML=h;hydrateIcons(el)}}});
+    if(typeof cliPersonFill==="function")cliPersonFill(ov,p.id,close);   /* 12.3: the clients this person is connected to (leafline_clients_ui.py) */
     ensureBoard().then(()=>{const el=$("#pCalls",ov);if(el){const h=pcallsHTML(p);if(el.innerHTML!==h)el.innerHTML=h}});
     if(!mine&&!bn.src)api("get_person",p.id).then(r=>{if(!r||!r.ok||!r.person)return;const q=r.person,b2=bannerOf({ext:{banner:q.banner},media:{banner_url:q.banner_url,banner_pos:q.banner_pos}});
       if(b2.src){const el=$("#pBan",ov);el.style.setProperty("--bp",b2.pos+"%");el.innerHTML=imgTag(b2.src,b2.still)}}).catch(()=>{})});
@@ -5459,6 +5477,12 @@ function openFindForm(focus){
 
 /* ---------- "What's new": shown once after each update. Newest first; the first entry is this build's version. ---------- */
 const PATCH_NOTES=[
+ {v:"12.3.0",t:"Who's on each client",items:[
+  "Open anyone's profile to see the clients they're connected to, and what they do for each one. Tap a client to open it",
+  "Adding or editing a client: pick who's connected to it and write what each person does. People you pick come first, and with a big team you can search by name",
+  "The form shows how many people are picked and stops at 8, the most a client can have",
+  "Editing a client no longer takes off someone whose account was deactivated. They stay on it until you untick them",
+  "No database update needed"]},
  {v:"12.2.0",t:"Niche Ideas",items:[
   "New Niche Ideas page (under Selling): write down niches we could focus on, what we'd do for them, why it could work, and all the details",
   "Each idea has a status (Idea, Researching, Testing, Focusing on it, Dropped), tags and the words to search for in Find Leads",
@@ -8140,10 +8164,38 @@ function cliActTab(c,tl){
     ${tl.length?`<div class="cp-tl">${tl.map(cliEvHTML).join("")}</div>`:'<div class="muted" style="font-size:13px">Nothing yet.</div>'}</div>`;
 }
 
+/* ---------- 12.3: a person's clients (on their profile) ----------
+   A client's team (clients.team: [{id, role}]) is the one place this is stored. The profile just looks the person up in
+   the client list the app already has, so nothing is copied and changing a client's team shows on every profile at once.
+   The list is only fetched again when it's more than 5 minutes old (the data diet after the egress lock). */
+function cliOfPerson(pid){
+  return (CLI.list||[]).map(c=>({c,t:(c.team||[]).find(t=>t.id===pid)})).filter(x=>x.t)
+    .sort((a,b)=>(!!a.c.archived_at-!!b.c.archived_at)||a.c.name.localeCompare(b.c.name));
+}
+function cliPersonHTML(pid,all){
+  if(!Array.isArray(CLI.list)||CLI.missing)return "";
+  const xs=cliOfPerson(pid),cur=xs.filter(x=>!x.c.archived_at).length,mine=S.me&&S.me.id===pid,show=all?xs:xs.slice(0,6);
+  return `<div class="psec"><h5>Clients<span>${xs.length?`${num(cur)} current${xs.length>cur?` · ${num(xs.length-cur)} archived`:""}`:""}</span></h5>
+   ${xs.length?`<div class="pcli-l">${show.map(({c,t})=>`<button type="button" class="pcli-r${c.archived_at?" arch":""}" data-pcl="${esc(c.id)}" title="Open ${esc(c.name)}">${cliAv(c.name)}<span style="min-width:0"><b>${esc(c.name)}</b><small>${esc(t.role||c.company||"Connected")}</small></span>${c.archived_at?'<span class="cl-st f-arch">Archived</span>':cliStChip(c)}</button>`).join("")}</div>
+     ${xs.length>show.length?`<button type="button" class="btn sm more" data-pcall>Show all ${num(xs.length)}</button>`:""}`
+   :`<p class="muted">${mine?"You're not":"Not"} connected to any clients yet. People are picked on a client's Add or Edit form.</p>`}</div>`;
+}
+function cliPersonFill(ov,pid,close){
+  const el=$("#pClients",ov);if(!el)return;let all=false;
+  const draw=()=>{if(!el.isConnected)return;const h=cliPersonHTML(pid,all);if(el.innerHTML===h)return;el.innerHTML=h;hydrateIcons(el);
+    $$("[data-pcl]",el).forEach(b=>b.onclick=()=>{close();setTimeout(()=>cliOpen(b.dataset.pcl),200)});
+    const m=$("[data-pcall]",el);if(m)m.onclick=()=>{all=true;draw()}};
+  draw();
+  if(!Array.isArray(CLI.list)||Date.now()-CLI.at>300000)cliLoad(true).then(draw).catch(()=>{});
+}
+
 /* ---------- add / edit ---------- */
 function cliEdit(c,from){
   const isNew=!c;c=c||Object.assign({name:"",company:"",contact:"",phone:"",email:"",address:"",website:"",status:"active",priority:"normal",tags:[],team:S.me?[{id:S.me.id,role:""}]:[],notes:"",start_date:cliToday(),next_date:"",next_label:"",lead_id:null},from||{});
-  const ppl=teamList(),onT=new Map((c.team||[]).map(t=>[t.id,t.role||""]));
+  const onT=new Map((c.team||[]).map(t=>[t.id,t.role||""])),known=new Set(teamList().map(x=>x[0]));
+  /* 12.3: people already on the client who aren't in the team list any more (deactivated) stay on it unless someone unticks them */
+  const gone=(c.team||[]).filter(t=>!known.has(t.id)).map(t=>{const q=(S.people||[]).find(x=>x.id===t.id);return [t.id,(q&&(q.display_name||q.username))||"Former teammate",1]});
+  const ppl=[...teamList(),...gone].sort((a,b)=>(onT.has(b[0])-onT.has(a[0]))||a[1].localeCompare(b[1]));
   openModal(`<h2>${isNew?"Add a client":"Edit "+esc(c.name)}</h2><p class="muted" style="margin:6px 0 0;font-size:13px">Only the name is needed. Add services (what they pay) after saving.</p>
    <div class="fg">
     <div style="grid-column:1/3"><label class="l" for="ceName">Client name</label><input class="inp" id="ceName" maxlength="120" value="${esc(c.name)}" placeholder="e.g. Maple Roofing"></div>
@@ -8159,12 +8211,20 @@ function cliEdit(c,from){
     <div><label class="l" for="ceStart">Client since</label><input class="inp" id="ceStart" type="date" value="${esc(c.start_date||"")}"></div>
     <div><label class="l" for="ceNext">Next important date</label><input class="inp" id="ceNext" type="date" value="${esc(c.next_date||"")}"></div>
     <div style="grid-column:1/3"><label class="l" for="ceNextL">What's on that date</label><input class="inp" id="ceNextL" maxlength="80" value="${esc(c.next_label)}" placeholder="e.g. Monthly check-in, renewal, site launch"></div>
-    <div style="grid-column:1/3"><div class="l">Team on this client <span class="muted">(and what each one does)</span></div><div class="ce-team">${ppl.map(([id,n])=>`<label><input type="checkbox" data-tm="${esc(id)}"${onT.has(id)?" checked":""}>${cliAv(n)}<span style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</span><input class="inp" data-tr="${esc(id)}" maxlength="80" value="${esc(onT.get(id)||"")}" placeholder="Responsibility"></span></label>`).join("")}</div></div>
+    <div style="grid-column:1/3"><div class="ce-tmh"><div class="l" id="ceTmL">Who's connected to this client <span class="muted">(and what each one does)</span></div><span class="cnt" id="ceTmN" aria-live="polite"></span></div>
+     ${ppl.length>6?`<input class="inp ce-tmq" id="ceTmQ" type="search" placeholder="Find a teammate" aria-label="Find a teammate">`:""}
+     <div class="ce-team" role="group" aria-labelledby="ceTmL">${ppl.map(([id,n,g])=>`<label data-tn="${esc(n.toLowerCase())}"${g?' class="gone" title="No longer on the active team"':""}><input type="checkbox" data-tm="${esc(id)}"${onT.has(id)?" checked":""}>${cliAv(n)}<span style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</span><input class="inp" data-tr="${esc(id)}" maxlength="80" value="${esc(onT.get(id)||"")}" placeholder="Responsibility"></span></label>`).join("")}<div class="none" id="ceTmNone" hidden>Nobody by that name.</div></div></div>
     <div style="grid-column:1/3"><label class="l" for="ceNotes">Internal notes</label><textarea class="inp" id="ceNotes" rows="3" maxlength="4000" placeholder="Only your team sees these">${esc(c.notes)}</textarea></div>
    </div><div id="ceErr" role="alert" style="color:#FF9AA0;font-size:13px;min-height:18px"></div>
    <div class="rem-acts"><span class="rem-sp"></span><button class="btn" data-x>Cancel</button><button class="btn pri" data-ok>${ic("check")}${isNew?"Add client":"Save"}</button></div>`,(ov,close)=>{
     $("[data-x]",ov).onclick=close;
-    $$("[data-tr]",ov).forEach(i=>i.oninput=()=>{const cb=$(`[data-tm="${CSS.escape(i.dataset.tr)}"]`,ov);if(i.value.trim()&&cb)cb.checked=true});
+    /* the database allows up to 8 people on a client: say how many are picked and stop at 8 */
+    const tmN=()=>$$("[data-tm]",ov).filter(x=>x.checked).length,tmCount=()=>{const n=tmN(),el=$("#ceTmN",ov);el.textContent=n?`${n} connected · up to 8`:"Nobody yet";el.classList.toggle("full",n>=8)};
+    const tmFull=cb=>{if(cb.checked&&tmN()>8){cb.checked=false;$("#ceErr",ov).textContent="Up to 8 people per client. Untick someone first.";return true}$("#ceErr",ov).textContent="";return false};
+    $$("[data-tm]",ov).forEach(cb=>cb.onchange=()=>{tmFull(cb);tmCount()});
+    $$("[data-tr]",ov).forEach(i=>i.oninput=()=>{const cb=$(`[data-tm="${CSS.escape(i.dataset.tr)}"]`,ov);if(i.value.trim()&&cb&&!cb.checked){cb.checked=true;tmFull(cb);tmCount()}});
+    const tq=$("#ceTmQ",ov);if(tq)tq.oninput=()=>{const w=tq.value.trim().toLowerCase();let any=0;$$("[data-tn]",ov).forEach(l=>{const on=!w||l.dataset.tn.includes(w)||$("[data-tm]",l).checked;l.hidden=!on;any+=on});$("#ceTmNone",ov).hidden=!!any};
+    tmCount();
     $("[data-ok]",ov).onclick=async()=>{const e=$("#ceErr",ov),b=$("[data-ok]",ov),v=s=>$(s,ov).value.trim();e.textContent="";
       if(!v("#ceName")){e.textContent="Type the client's name.";return $("#ceName",ov).focus()}
       const em=v("#ceEm");if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){e.textContent="That email doesn't look right.";return $("#ceEm",ov).focus()}

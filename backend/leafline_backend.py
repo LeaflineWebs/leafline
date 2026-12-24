@@ -5263,10 +5263,12 @@ function personModal(p){
    ${freshThought(ext)?`<div class="pth">“${esc(ext.thought)}”<small>Thought of the day</small></div>`:""}
    <div class="mini pcalls" id="pCalls">${pcallsHTML(p)}</div>
    <div class="pinfo" id="pInfo">${pinfoHTML(p.id)}</div>
+   <div class="pinfo pcli" id="pClients"></div>
    <div class="pacts">${mine||isAdmin()?`<button class="btn" data-edcard>${ic("edit")}${mine?"Edit my card":"Edit card"}</button>`:""}<button class="btn pri" data-x>Close</button></div></div>`,(ov,close)=>{
     $("[data-x]",ov).onclick=close;
     const ed=$("[data-edcard]",ov);if(ed)ed.onclick=()=>{close();setTimeout(()=>teamCardModal(p.id),200)};
     if(!TEAMC.at||Date.now()-TEAMC.at>60000)loadTeamCards(true).then(()=>{const el=$("#pInfo",ov);if(el){const h=pinfoHTML(p.id);if(el.innerHTML!==h){el.innerHTML=h;hydrateIcons(el)}}});
+    if(typeof cliPersonFill==="function")cliPersonFill(ov,p.id,close);   /* 12.3: the clients this person is connected to (leafline_clients_ui.py) */
     ensureBoard().then(()=>{const el=$("#pCalls",ov);if(el){const h=pcallsHTML(p);if(el.innerHTML!==h)el.innerHTML=h}});
     if(!mine&&!bn.src)api("get_person",p.id).then(r=>{if(!r||!r.ok||!r.person)return;const q=r.person,b2=bannerOf({ext:{banner:q.banner},media:{banner_url:q.banner_url,banner_pos:q.banner_pos}});
       if(b2.src){const el=$("#pBan",ov);el.style.setProperty("--bp",b2.pos+"%");el.innerHTML=imgTag(b2.src,b2.still)}}).catch(()=>{})});
@@ -6197,6 +6199,12 @@ function openFindForm(focus){
 
 /* ---------- "What's new": shown once after each update. Newest first; the first entry is this build's version. ---------- */
 const PATCH_NOTES=[
+ {v:"12.3.0",t:"Who's on each client",items:[
+  "Open anyone's profile to see the clients they're connected to, and what they do for each one. Tap a client to open it",
+  "Adding or editing a client: pick who's connected to it and write what each person does. People you pick come first, and with a big team you can search by name",
+  "The form shows how many people are picked and stops at 8, the most a client can have",
+  "Editing a client no longer takes off someone whose account was deactivated. They stay on it until you untick them",
+  "No database update needed"]},
  {v:"12.2.0",t:"Niche Ideas",items:[
   "New Niche Ideas page (under Selling): write down niches we could focus on, what we'd do for them, why it could work, and all the details",
   "Each idea has a status (Idea, Researching, Testing, Focusing on it, Dropped), tags and the words to search for in Find Leads",
