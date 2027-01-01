@@ -10,14 +10,14 @@ REM_CSS = r'''
    which cut the count badge to the circle and drew a green scrollbar under it */
 #remBtn.rem-due{animation:remPulse 2.4s var(--e-out,ease) infinite}
 /* the count badge sits above the next button instead of under it */
-#remBtn,#bellBtn{z-index:2}#remBtn .cnt,#bellBtn .cnt{z-index:3}
+#remBtn{z-index:2}#remBtn .cnt{z-index:3}
 @keyframes remPulse{0%,70%,100%{box-shadow:var(--hi),0 6px 14px rgba(0,0,0,.25),0 0 0 1px var(--line)}35%{box-shadow:var(--hi),0 6px 14px rgba(0,0,0,.25),0 0 0 4px var(--accent-soft),0 0 22px var(--glow)}}
 .remp{position:absolute;top:76px;right:28px;z-index:41;width:380px;max-height:min(70vh,560px);overflow:auto;padding:14px;border-radius:26px;background:var(--glass,var(--card2));
   -webkit-backdrop-filter:var(--blur,none);backdrop-filter:var(--blur,none);border:1px solid var(--line2,var(--line));box-shadow:var(--sh-lg,0 24px 50px rgba(0,0,0,.5)),var(--hi);
   transform-origin:top right;transform:translateY(-8px) scale(.96);opacity:0;pointer-events:none;transition:transform var(--d-pop,.25s) var(--e-spring,ease),opacity var(--d-pop,.25s) var(--e-out,ease)}
 .remp.on{transform:none;opacity:1;pointer-events:auto}
 /* readable even where the blur behind it doesn't draw (it went see-through on some phones) */
-.remp,.bell{background:linear-gradient(180deg,color-mix(in srgb,var(--card2) 94%,transparent),color-mix(in srgb,var(--card) 94%,transparent))}
+.remp{background:linear-gradient(180deg,color-mix(in srgb,var(--card2) 94%,transparent),color-mix(in srgb,var(--card) 94%,transparent))}
 .remp .rem-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 4px 10px}
 .remp h4{font-size:15px;font-weight:800}
 .remp .rem-sec{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:12px 6px 6px}
@@ -128,7 +128,7 @@ function remPanelDraw(){
   const dt=p.querySelector("details");if(dt&&wasOpen)dt.open=true;p.scrollTop=top;
   $$("[data-rem]",p).forEach(b=>b.onclick=()=>{const r=(REM.list||[]).find(x=>x.id===b.dataset.rem);p.classList.remove("on");r&&remDetail(r)});
 }
-function remToggle(){const p=$("#remPanel");$("#bell")&&$("#bell").classList.remove("on");const on=!p.classList.contains("on");if(on){remPanelDraw();loadRem(true);$$(".remn").forEach(n=>n.remove())/* the same reminders are in the list: don't cover it */}p.classList.toggle("on",on)}
+function remToggle(){const p=$("#remPanel");const on=!p.classList.contains("on");if(on){remPanelDraw();loadRem(true);$$(".remn").forEach(n=>n.remove())/* the same reminders are in the list: don't cover it */}p.classList.toggle("on",on)}
 document.addEventListener("click",e=>{const p=$("#remPanel");if(p&&p.classList.contains("on")&&!e.target.closest("#remPanel")&&!e.target.closest("#remBtn"))p.classList.remove("on")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const p=$("#remPanel");if(p)p.classList.remove("on")}});
 
@@ -158,7 +158,7 @@ function remSet(l,existing){
       b.disabled=false;b.innerHTML=ic("clock")+(existing?"Save reminder":"Set reminder");
       if(!res.ok)return e.textContent=remErr(res);
       delete REM.seen[res.data.id];remSeenSave();close();await loadRem(true);
-      toast(`Reminder set for ${remWhen(res.data.remind_at)}`);logNote(`Reminder: ${r.company} (${remWhen(res.data.remind_at)})`);
+      toast(`Reminder set for ${remWhen(res.data.remind_at)}`);
       const btn=$("#remBtn");if(btn&&!REDUCE)btn.animate([{transform:"scale(1)"},{transform:"scale(1.18)"},{transform:"scale(1)"}],{duration:520,easing:EASE.spring||"ease"})};
     softFocus($("#rmAt",ov),ov,140)});
 }
@@ -237,7 +237,7 @@ function remNotify(r){
   el.addEventListener("click",async e=>{const b=e.target.closest("[data-n]");if(!b)return;const a=b.dataset.n;
     if(a==="x")gone();else if(a==="open"){gone();remDetail(r)}else if(a==="done"){if(await remDone(r,true))gone()}else if(a==="snz"){if(await remSnooze(r,6e5))gone()}});
   if(document.hidden&&"Notification" in window&&Notification.permission==="granted"){try{const n=new Notification("Leafline reminder: "+r.company,{body:[r.owner_name?"Ask for "+r.owner_name:"",r.notes].filter(Boolean).join(" · ").slice(0,180),tag:"lf-rem-"+r.id});n.onclick=()=>{window.focus();remDetail(r);n.close()}}catch(e){}}
-  logNote(`Reminder: ${r.company}`);
+  
 }
 function remTick(){
   if(!S.me||!REM.list)return;if(!REM.primed)remPrime();

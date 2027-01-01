@@ -1786,8 +1786,6 @@ button{cursor:pointer;border:0;background:none}
 .pill-bg{position:absolute;left:0;right:0;border-radius:16px;background:var(--nav-pill);box-shadow:0 8px 18px rgba(0,0,0,.25);transition:top .55s var(--spring),height .3s;z-index:0}
 .nv{position:relative;z-index:1;display:flex;align-items:center;gap:12px;height:46px;padding:0 16px;border-radius:16px;color:var(--nav-text);font-weight:600;font-size:14.5px;text-align:left;transition:color .3s,transform .4s var(--spring)}
 .nv:hover{transform:translateX(4px);color:#fff}
-.ngrp{font-size:10.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:12px 16px 4px;opacity:.85}
-.ngrp-end{padding:6px 0 0;margin:0 12px 4px;border-top:1px solid var(--line)}
 @media (min-width:861px){.fnav{display:none !important}}.nv:active{transform:scale(.96)}
 .nv.on{color:var(--nav-on)}.nv.on:hover{transform:none}
 .nv .badge{margin-left:auto;min-width:22px;height:22px;border-radius:11px;padding:0 6px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.22);color:#fff;transition:background .3s,color .3s}
@@ -1952,6 +1950,8 @@ svg text{font-family:var(--font)}
 .duef{display:flex;justify-content:flex-end;margin-top:16px}
 @media (max-width:860px){.drow .dbtn{flex:1 1 100%}.drow .dbtn .btn{flex:1;height:44px}.mcf,.mdone{height:32px}}
 .fltn{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--accent-text);font-size:11px;font-weight:800;display:inline-grid;place-items:center}.fltn:empty{display:none}
+/* short windows: with the filter open, the whole list card scrolls, so its last buttons can always be reached */
+@media (min-width:861px){.pane:has(.flt:not([hidden])){overflow-y:auto}.pane:has(.flt:not([hidden]))>.ph{flex:none}.pane:has(.flt:not([hidden]))>.list{flex:1 0 220px}}
 .flt{margin-top:12px;padding:14px;border-radius:18px;background:rgba(0,0,0,.16);border:1px solid var(--line)}
 .flt[hidden],.fltchips[hidden]{display:none}
 .fltrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fltrow .inp{width:100%}
@@ -2085,9 +2085,6 @@ button.grp[aria-expanded="false"]{color:var(--muted)}button.grp[aria-expanded="f
 .toast{position:fixed;right:30px;bottom:30px;z-index:80;display:flex;align-items:center;gap:14px;max-width:440px;padding:12px 14px 12px 20px;border-radius:24px;background:var(--card2);border:1px solid rgba(var(--accent-rgb),.45);box-shadow:0 18px 40px rgba(0,0,0,.5);font-weight:600;font-size:14px;transform:translateY(30px) scale(.9);opacity:0;pointer-events:none;transition:transform .55s var(--spring),opacity .3s}
 .toast.on{transform:none;opacity:1;pointer-events:auto}.toast.bad{border-color:rgba(255,138,143,.6)}
 .toast button{height:32px;padding:0 14px;border-radius:16px;background:var(--accent);color:var(--accent-text);font-weight:700;font-size:13px;transition:transform .4s var(--spring)}.toast button:hover{transform:scale(1.08)}
-.bell{position:absolute;top:76px;right:28px;z-index:40;width:340px;max-height:380px;overflow:auto;padding:14px;border-radius:26px;background:var(--card2);box-shadow:0 24px 50px rgba(0,0,0,.5),var(--hi);border:1px solid var(--line);transform-origin:top right;transform:scale(.85) translateY(-8px);opacity:0;pointer-events:none;transition:transform .5s var(--spring),opacity .25s}
-.bell.on{transform:none;opacity:1;pointer-events:auto}
-.bell h4{font-size:15px;margin:2px 6px 8px}.bell .it{padding:10px 12px;border-radius:16px;font-size:13.5px;background:rgba(0,0,0,.2);margin-bottom:6px}.bell .it small{display:block;color:var(--muted);margin-top:2px;font-size:12px}
 .spin{width:18px;height:18px;border-radius:50%;border:3px solid rgba(var(--accent-rgb),.25);border-top-color:var(--accent);animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 /* money: hero tile + profits page */
 .mtile{position:relative;z-index:1;display:block;width:100%;max-width:420px;text-align:left;border-radius:24px;padding:14px 18px 12px;background:rgba(5,30,16,.38);box-shadow:var(--hi),0 10px 24px rgba(0,0,0,.25);transition:transform .5s var(--spring),background .3s}
@@ -2425,7 +2422,7 @@ textarea.inp{height:auto;padding:10px 14px;line-height:1.45;resize:vertical;font
   .main{border-radius:0;height:100dvh;padding-top:env(safe-area-inset-top)}
   .top{padding:10px 12px 4px;gap:8px}
   .top h1{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
-  .srch,#userBtn,#scriptBtn{display:none}
+  .srch,#scriptBtn{display:none}
   .sync{height:34px;padding:0 10px;font-size:12px}.sync span{max-width:92px;overflow:hidden;text-overflow:ellipsis}
   .page{padding:8px 12px calc(92px + env(safe-area-inset-bottom))}
   .fnav{left:0;right:0;width:auto;max-width:none;margin:0;bottom:0;transform:none;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(12,22,17,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -8px 24px rgba(0,0,0,.35)}
@@ -2546,7 +2543,6 @@ img.fade{opacity:0;transition:opacity var(--d-card) var(--e-out)}img.fade.ok{opa
 .ov{z-index:var(--z-modal);background:rgba(4,10,7,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity var(--d-pop) var(--e-out)}
 .dlg{border:1px solid var(--line);box-shadow:var(--sh-lg),0 0 0 1px rgba(255,255,255,.02),0 0 60px var(--glow-soft),var(--hi);transition:transform var(--d-card) var(--e-spring),opacity var(--d-pop) var(--e-out);opacity:0}
 .ov.on .dlg{opacity:1}
-.bell{background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border-color:var(--line2);box-shadow:var(--sh-lg),0 0 30px var(--glow-soft);transition:transform var(--d-pop) var(--e-spring),opacity var(--d-pop) var(--e-out)}
 /* top bar round buttons: glass, not solid green */
 .rb{background:linear-gradient(160deg,var(--card3),var(--card2));color:var(--accent-hi);box-shadow:var(--hi),0 6px 14px rgba(0,0,0,.25),0 0 0 1px var(--line)}
 .rb:hover{transform:translateY(-2px);background:linear-gradient(160deg,var(--card3),var(--card3));color:#fff;box-shadow:var(--hi),0 10px 20px rgba(0,0,0,.3),0 0 0 1px var(--accent-line),0 0 22px var(--glow)}
@@ -2565,13 +2561,23 @@ img.fade{opacity:0;transition:opacity var(--d-card) var(--e-out)}img.fade.ok{opa
 .nv{height:40px;font-size:14px;color:var(--text2);border-radius:14px;transition:color var(--d-hover) var(--e-out),transform var(--d-card) var(--e-spring),background-color var(--d-hover) var(--e-out)}
 .nv:hover{background:rgba(255,255,255,.04);color:#fff;transform:translateX(3px)}
 .nv.on{color:#fff}
+.nsep{height:1px;margin:8px 12px;background:var(--line);flex:none}
+.hub{display:flex;gap:4px;margin:10px 28px 0;padding:4px;width:max-content;max-width:calc(100% - 56px);border-radius:16px;background:rgba(0,0,0,.18);border:1px solid var(--line)}
+.hub[hidden]{display:none}
+.hub button{height:36px;padding:0 18px;border-radius:12px;font-weight:700;font-size:13.5px;color:var(--text2);white-space:nowrap;transition:color var(--d-hover) var(--e-out),background-color var(--d-hover) var(--e-out)}
+.hub button:hover{color:var(--text)}.hub button.on{background:var(--accent-soft);color:var(--text);box-shadow:inset 0 0 0 1px var(--accent-line)}
+.hub b{margin-left:7px;padding:1px 7px;border-radius:9px;font-size:11.5px;background:var(--accent);color:var(--accent-text)}
+.xtra{display:contents}.xtra-w:not(.open) .xtra{display:none}.xtra-b{height:40px}
+.fcard:not(.run) .pbar,.fcard .sline:has(#sText:empty){display:none}
+@media (min-width:861px){.sync.synced span{display:none}.sync.synced{width:38px;padding:0;justify-content:center}#pg-called .cstats{display:none}}
+@media (max-width:860px){.hub{margin:8px 12px 0;width:auto;max-width:none}.hub button{flex:1 1 auto;height:40px;padding:0 8px}}
 .nv.on .ic{color:var(--accent-hi);filter:drop-shadow(0 0 6px var(--glow))}
 .pill-bg{background:linear-gradient(90deg,var(--accent-soft),rgba(255,255,255,.035));border:1px solid var(--accent-line);border-radius:14px;box-shadow:0 0 24px var(--glow-soft),inset 0 1px 0 rgba(255,255,255,.06);transition:top var(--d-page) var(--e-spring),height var(--d-card) var(--e-out)}
 .pill-bg:before{content:"";position:absolute;left:-1px;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--accent);box-shadow:0 0 12px var(--glow),0 0 4px var(--accent)}
 .nv .badge{background:var(--accent-soft);color:var(--accent-hi);box-shadow:inset 0 0 0 1px var(--accent-line)}
 .nv.on .badge{background:var(--accent);color:var(--accent-text)}
 .side .foot{color:var(--muted)}
-.side .foot .lgt{display:flex;width:max-content;margin:10px auto 0}
+.side .foot{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}.side .foot .lgt{display:flex;width:max-content}
 /* company logo: always the Leafline mark, never a person's picture */
 .bmk{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:11.5px;background:linear-gradient(160deg,var(--card3),var(--side2));box-shadow:0 0 0 1px var(--accent-line),0 6px 16px rgba(0,0,0,.28),0 0 22px var(--glow-soft)}
 .bmk svg{width:21px;height:21px;filter:drop-shadow(0 0 6px var(--glow))}
@@ -2897,7 +2903,6 @@ html.theming *,html.theming *:before,html.theming *:after{transition:background-
 .sheet .sg button .ic{width:24px;height:24px;color:var(--accent-hi)}
 .sheet .sg button.on{background:var(--accent-soft);border-color:var(--accent-line);color:#fff}
 .sheet .sg button:active{transform:scale(.94)}
-.sg .sgh{grid-column:1/-1;font-size:10.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:8px 4px -2px}
 .sheet .sx{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px;margin-top:14px;padding:12px 2px 0;border-top:1px solid var(--line)}
 .sheet .sx .btn{height:40px;padding:0 10px;white-space:nowrap;min-width:0}
 .sheet .nb{position:absolute;top:8px;right:16px;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:var(--accent-text);font-size:10.5px;font-weight:800;display:grid;place-items:center;padding:0 5px}
@@ -2919,8 +2924,7 @@ html.theming *,html.theming *:before,html.theming *:after{transition:background-
   .mav{order:8;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;padding:2px;flex:none;background:conic-gradient(from 200deg,var(--accent),var(--accent-hi),var(--accent));box-shadow:0 0 16px var(--glow-soft)}
   .mav .in-av{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--av-bg);color:#fff}
   .top h1{font-size:21px;letter-spacing:-.3px}
-  .top .lgt,#bellBtn{display:none}
-  #outBtn{display:none}
+  .sync.synced{display:none}
   .rb{width:42px;height:42px}
   .sync{height:36px;padding:0 12px;font-size:12px}.sync span{display:none}.sync{width:36px;padding:0;justify-content:center}
   body.p-find .srch,body.p-called .srch{display:block}
@@ -2933,7 +2937,6 @@ html.theming *,html.theming *:before,html.theming *:after{transition:background-
   .fnav{left:10px;right:10px;width:auto;max-width:none;margin:0;bottom:calc(10px + env(safe-area-inset-bottom));padding:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;transform:none}
   .fpill{width:100%;overflow:visible;justify-content:space-around;padding:6px 6px;border-radius:28px}
   .fpill button{flex:1 1 0;min-width:0;height:56px;padding:0 2px;font-size:11px}
-  .fpill button.fx{display:none}
   .fmore{display:flex}
   .fplus{display:none}
   /* dashboard */
@@ -3001,7 +3004,6 @@ html.theming *,html.theming *:before,html.theming *:after{transition:background-
   .chip{height:38px}
   .ib{width:38px;height:38px}
   .toast{left:14px;right:14px;max-width:none;bottom:calc(96px + env(safe-area-inset-bottom))}
-  .bell{left:12px;right:12px;width:auto;top:72px}
 }
 /* ---------- phone audit (11.3): no zoom-on-tap, bigger tap targets, nothing running off the screen ---------- */
 .tocf{padding:18px 20px}
@@ -3106,10 +3108,6 @@ html.theming *,html.theming *:before,html.theming *:after{transition:background-
 .nv .badge,.fpill .nb,.sheet .nb{animation:badgeIn var(--d-card) var(--e-bounce)}
 @keyframes badgeIn{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 /* activity list: rows slide in one after another when the bell opens */
-.bell.on .it{animation:fadeup var(--d-card) var(--e-out) both}
-.bell.on .it:nth-child(2){animation-delay:calc(var(--stagger)*1)}.bell.on .it:nth-child(3){animation-delay:calc(var(--stagger)*2)}
-.bell.on .it:nth-child(4){animation-delay:calc(var(--stagger)*3)}.bell.on .it:nth-child(5){animation-delay:calc(var(--stagger)*4)}
-.bell.on .it:nth-child(6){animation-delay:calc(var(--stagger)*5)}.bell.on .it:nth-child(n+7){animation-delay:calc(var(--stagger)*6)}
 /* form errors arrive with a small nudge so they are noticed */
 #lgErr:not(:empty),#pwErr:not(:empty),.ferr:not(:empty){animation:errIn var(--d-card) var(--e-spring)}
 @keyframes errIn{0%{opacity:0;transform:translateX(-6px)}40%{opacity:1;transform:translateX(4px)}70%{transform:translateX(-2px)}100%{transform:none}}
@@ -3127,8 +3125,6 @@ input,select,textarea{transition:border-color var(--d-hover) var(--e-out),box-sh
 @media (max-width:860px){.skr{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 /* floating page bar on mid-size screens: the full bar (~940px) is wider than the content area there, so it ran under
    the sidebar and off the window. The sidebar already lists every page, so the bar keeps only the main shortcuts. */
-@media (min-width:861px) and (max-width:1365px){.fpill button.fx{display:none}}
-@media (min-width:861px) and (max-width:1745px){.main.hasdock .fpill button.fx{display:none}}
 /* Shapes never change with the window: pictures, logos and round buttons keep their exact proportions.
    (On short windows the sidebar squeezed its contents, turning your picture into an oval.) */
 .ring,.in-av,.tav,.bmk,.mav,.mxav,.rb,.ths,.lcall,.chk,.av,.hz-dot,.gav,.cstat .ico,.stat .ico{flex-shrink:0;aspect-ratio:1/1}
@@ -3143,11 +3139,10 @@ input,select,textarea{transition:border-color var(--d-hover) var(--e-out),box-sh
 @media (min-width:861px) and (max-height:700px){.side{padding-top:14px;padding-bottom:12px}.side .nv{height:32px;font-size:13px}.side .foot{padding-top:6px}}
 /* 12.0: the grouped sidebar fits every page down to 1280 x 720: tighter rows as the window gets shorter, and below 940 px
    your picture gets smaller and the greeting steps aside (your picture always stays) */
-@media (min-width:861px) and (max-height:1040px){.ngrp{padding:8px 16px 2px}.side .nv{height:34px}}
 @media (min-width:861px) and (max-height:940px){.side .hi{display:none}.side .ring{width:48px;height:48px;margin-bottom:8px}.side .ring .in-av{font-size:17px}.side .ring .dot{width:12px;height:12px;right:0;bottom:1px}.brand{margin-bottom:10px}}
 @media (min-width:861px) and (max-height:800px){.side .ring{width:36px;height:36px;margin-bottom:4px}.side .ring .in-av{font-size:14px}.side .ring .dot{width:10px;height:10px;border-width:2px}.brand{margin-bottom:6px}
-  .side{padding-top:14px;padding-bottom:12px}.side .nv{height:28px;font-size:13px}.ngrp{padding:6px 16px 1px;font-size:10px}.ngrp-end{padding-top:4px;margin-bottom:2px}
-  .side .foot{padding-top:4px;font-size:0}.side .foot .lgt{margin-top:0}}
+  .side{padding-top:14px;padding-bottom:12px}.side .nv{height:34px;font-size:13.5px}
+  .side .foot{padding-top:4px}}
 .lcall{display:none}
 /* company costs */
 .card.costs{padding:18px 20px 12px}
@@ -3226,7 +3221,7 @@ input,select,textarea{transition:border-color var(--d-hover) var(--e-out),box-sh
   /* with a business open, messages show at the top so they never cover its buttons */
   body.dopen .toast{bottom:auto;top:calc(10px + env(safe-area-inset-top))}
   /* Called Leads: compact header, result tabs, one full-width list (no sideways columns) */
-  #pg-called .cdesc,#cExport{display:none}
+  #cExport{display:none}
   #pg-called .two{margin-bottom:8px!important}
   #pg-called .cflt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;overflow:visible;margin:8px 0 0;padding:0}
   #pg-called .cflt #cExport{grid-column:1/-1;height:38px;justify-content:center}
@@ -3266,29 +3261,18 @@ input,select,textarea{transition:border-color var(--d-hover) var(--e-out),box-sh
     <nav class="nav pop" id="nav" aria-label="Main">
       <div class="pill-bg" id="navPill"></div>
       <button class="nv" data-go="dash"><i class="ic" data-ic="home"></i>Dashboard</button>
-      <div class="ngrp" aria-hidden="true">Selling</div>
       <button class="nv" data-go="find"><i class="ic" data-ic="search"></i>Find Leads</button>
       <button class="nv" data-go="called"><i class="ic" data-ic="phone"></i>Called Leads<span class="badge" id="calledBadge">0</span></button>
-      <button class="nv" data-go="pipeline"><i class="ic" data-ic="pipe"></i>Pipeline</button>
-      <button class="nv" data-go="calls"><i class="ic" data-ic="log"></i>Call Log</button>
-      <button class="nv" data-go="niches"><i class="ic" data-ic="bulb"></i>Niche Ideas</button>
-      <div class="ngrp" aria-hidden="true">Clients &amp; money</div>
-      <button class="nv" data-go="clients"><i class="ic" data-ic="briefcase"></i>Clients</button>
-      <button class="nv" data-go="profits"><i class="ic" data-ic="dollar"></i>Profits</button>
-      <button class="nv" data-go="invoices"><i class="ic" data-ic="receipt"></i>Invoices</button>
-      <div class="ngrp" aria-hidden="true">Organize</div>
+      <button class="nv" data-go="clients"><i class="ic" data-ic="briefcase"></i>Clients &amp; Money</button>
       <button class="nv" data-go="calendar"><i class="ic" data-ic="cal"></i>Calendar</button>
       <button class="nv" data-go="notes"><i class="ic" data-ic="note"></i>Notes</button>
-      <div class="ngrp" aria-hidden="true">Team</div>
       <button class="nv" data-go="msgs"><i class="ic" data-ic="chat"></i>Messages<span class="badge" id="msgBadge" style="display:none">0</span></button>
-      <button class="nv" data-go="posts"><i class="ic" data-ic="mega"></i>Announcements<span class="badge" id="postsBadge" style="display:none">0</span></button>
-      <button class="nv" data-go="team"><i class="ic" data-ic="users"></i>Team</button>
-      <button class="nv" data-go="board"><i class="ic" data-ic="trophy"></i>Leaderboard</button>
-      <div class="ngrp ngrp-end" aria-hidden="true"></div>
+      <button class="nv" data-go="team"><i class="ic" data-ic="users"></i>Team<span class="badge" id="postsBadge" style="display:none">0</span></button>
+      <div class="nsep" aria-hidden="true"></div>
       <button class="nv" data-go="admin" id="navAdmin" style="display:none"><i class="ic" data-ic="shield"></i>Admin</button>
       <button class="nv" data-go="account"><i class="ic" data-ic="gear"></i>Settings</button>
     </nav>
-    <div class="foot pop">Leafline Web Services<div class="lgt" data-lgt aria-label="Theme" role="radiogroup"></div></div>
+    <div class="foot pop"><div class="lgt" data-lgt aria-label="Theme" role="radiogroup"></div><button class="btn sm" id="outBtn"><i class="ic" data-ic="logout"></i>Sign out</button></div>
   </aside>
 
   <section class="main" id="main">
@@ -3297,17 +3281,13 @@ input,select,textarea{transition:border-color var(--d-hover) var(--e-out),box-sh
       <h1 id="title" class="pop">Dashboard</h1>
       <button class="mav" id="mAvBtn" aria-label="Open settings"><span class="in-av" id="mAv">LF</span></button>
       <div class="srch pop"><i class="ic" data-ic="search"></i><input id="gq" placeholder="Search businesses, owners, phone numbers..." autocomplete="off" aria-label="Search"><kbd>/</kbd></div>
-      <div class="lgt pop" data-lgt aria-label="Theme" role="radiogroup"></div>
       <button class="sync pop" id="syncBtn" aria-live="polite"><i></i><span id="syncTx">Sync</span></button>
-      <button class="rb pop" id="bellBtn" aria-label="Activity"><i class="ic" data-ic="bell"></i><span class="cnt" id="bellCnt">0</span></button>
       <button class="rb pop" id="scriptBtn" aria-label="Show my script" title="Show my script beside the page (Ctrl+J)"><i class="ic" data-ic="script"></i></button>
       <button class="rb pop" id="remBtn" aria-label="Reminders" title="Reminders"><i class="ic" data-ic="clock"></i><span class="cnt" id="remCnt">0</span></button>
-      <button class="rb pop" id="userBtn" aria-label="Account"><i class="ic" data-ic="user"></i></button>
-      <button class="rb pop" id="outBtn" aria-label="Sign out" title="Sign out"><i class="ic" data-ic="logout"></i></button>
     </header>
-    <div class="bell" id="bell"><h4>Recent activity</h4><div id="bellList"></div></div>
     <div class="remp" id="remPanel" role="dialog" aria-label="Reminders"></div>
 
+    <div class="hub" id="hub" role="tablist" aria-label="Pages in this section" hidden></div>
     <div class="pages">
       <!-- DASHBOARD -->
       <div class="page on" id="pg-dash"><div class="empty" style="margin-top:90px"><div class="spin"></div><b>Starting up...</b></div></div>
@@ -3323,7 +3303,7 @@ input,select,textarea{transition:border-color var(--d-hover) var(--e-out),box-sh
             <div><label class="l" for="fType">Business type</label><input class="inp" id="fType" placeholder="e.g. Home Renovation"></div>
             <button class="btn pri" id="goBtn"><i class="ic" data-ic="search"></i><span>Search</span></button>
           </div>
-          <div class="sline"><span id="sText">Enter an area and a business type, then press Search. Businesses you mark move to Called Leads.</span></div>
+          <div class="sline"><span id="sText"></span></div>
           <div class="pbar" id="pbar"><i id="pfill"></i></div>
         </div>
         <div class="split">
@@ -3333,14 +3313,14 @@ input,select,textarea{transition:border-color var(--d-hover) var(--e-out),box-sh
               <div class="tools">
                 <select id="scope" aria-label="Which searches"><option value="current">Current search</option><option value="all">All saved searches</option></select>
                 <select id="sort" aria-label="Sort"><option value="reviews">Most reviews</option><option value="open">Open now first</option><option value="name">Name A-Z</option></select>
-                <button class="chip" id="fltBtn" aria-expanded="false" aria-controls="fltBox"><i class="ic" data-ic="filter"></i><span>Filter</span><b class="fltn" id="fltN"></b></button><button class="chip" id="openOnly">Open now only</button><button class="chip" id="fExport" title="Save these businesses as a CSV file">Export CSV</button>
+                <button class="chip" id="fltBtn" aria-expanded="false" aria-controls="fltBox"><i class="ic" data-ic="filter"></i><span>Filter</span><b class="fltn" id="fltN"></b></button>
                 <label class="all"><span>Select all</span><button class="chk" id="allChk" aria-label="Select all"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5"/></svg></button></label>
               </div>
               <div class="fltchips" id="fltChips" hidden></div>
               <div class="flt" id="fltBox" hidden role="region" aria-label="Filter businesses">
                 <div class="fltrow"><div><label class="l" for="ff_country">Country</label><input class="inp" id="ff_country" list="ffl_country" placeholder="Any country" autocomplete="off" spellcheck="false" maxlength="200"><datalist id="ffl_country"></datalist></div><div><label class="l" for="ff_state">State / Province</label><input class="inp" id="ff_state" list="ffl_state" placeholder="Any" autocomplete="off" spellcheck="false" maxlength="200"><datalist id="ffl_state"></datalist></div><div><label class="l" for="ff_city">City</label><input class="inp" id="ff_city" list="ffl_city" placeholder="Any city" autocomplete="off" spellcheck="false" maxlength="200"><datalist id="ffl_city"></datalist></div><div><label class="l" for="ff_type">Business type</label><input class="inp" id="ff_type" list="ffl_type" placeholder="Any type, e.g. Roofing" autocomplete="off" spellcheck="false" maxlength="200"><datalist id="ffl_type"></datalist></div></div>
                 <div class="fltniche" id="fltNiche"></div>
-                <div class="fltfoot"><span class="note">Several at once? Separate them with commas. The filter looks through all your saved searches.</span><button type="button" class="btn sm" id="fltClearB">Clear</button><button type="button" class="btn sm pri" id="fltDone">Done</button></div>
+                <div class="fltfoot"><button type="button" class="chip" id="openOnly">Open now only</button><button type="button" class="chip" id="fExport" title="Save these businesses as a CSV file">Export CSV</button><span class="note">Several at once? Separate them with commas.</span><button type="button" class="btn sm" id="fltClearB">Clear</button><button type="button" class="btn sm pri" id="fltDone">Done</button></div>
               </div>
             </div>
             <div class="list" id="list" role="listbox" aria-label="Businesses"></div>
@@ -3369,7 +3349,6 @@ input,select,textarea{transition:border-color var(--d-hover) var(--e-out),box-sh
       <!-- PROFITS -->
       <div class="page" id="pg-profits"></div>
       <div class="page" id="pg-invoices"></div>
-      <div class="page" id="pg-pipeline"></div>
       <div class="page" id="pg-clients"></div>
       <div class="page" id="pg-niches"></div>
 
@@ -3388,7 +3367,7 @@ input,select,textarea{transition:border-color var(--d-hover) var(--e-out),box-sh
 
     <div class="fnav pop" id="fnav">
       <div class="fpill" id="fpill"><div class="flamp" id="flamp"></div><div class="fbg" id="fbg"></div><div class="fthumb" id="fthumb"></div>
-        <button data-go="dash"><i class="ic" data-ic="home"></i><span>Home</span></button><button data-go="team" class="fx"><i class="ic" data-ic="users"></i><span>Team</span></button><button data-go="board" class="fx"><i class="ic" data-ic="trophy"></i><span>Ranks</span></button><button data-go="posts" class="fx"><i class="ic" data-ic="mega"></i><span>News</span></button><button data-go="msgs" class="fmsg"><i class="ic" data-ic="chat"></i><span>Messages</span><i class="ndot" id="fnMsgDot"></i></button><button data-go="find"><i class="ic" data-ic="search"></i><span>Leads</span></button><button data-go="called"><i class="ic" data-ic="phone"></i><span>Called</span></button><button data-go="calendar"><i class="ic" data-ic="cal"></i><span>Calendar</span></button><button data-go="calls" class="fx"><i class="ic" data-ic="log"></i><span>Calls</span></button><button data-go="notes" class="fx"><i class="ic" data-ic="note"></i><span>Notes</span></button><button data-go="profits" class="fx"><i class="ic" data-ic="dollar"></i><span>Profits</span></button><button data-go="invoices" class="fx"><i class="ic" data-ic="receipt"></i><span>Invoices</span></button><button data-go="admin" class="fx" id="fnAdmin" style="display:none"><i class="ic" data-ic="shield"></i><span>Admin</span></button><button data-go="account" class="fx"><i class="ic" data-ic="gear"></i><span>Settings</span></button><button class="fmore" id="fmore" aria-label="More pages"><i class="ic" data-ic="grid"></i><span>More</span><i class="ndot" id="moreDot"></i></button>
+        <button data-go="dash"><i class="ic" data-ic="home"></i><span>Home</span></button><button data-go="msgs" class="fmsg"><i class="ic" data-ic="chat"></i><span>Messages</span><i class="ndot" id="fnMsgDot"></i></button><button data-go="find"><i class="ic" data-ic="search"></i><span>Leads</span></button><button data-go="called"><i class="ic" data-ic="phone"></i><span>Called</span></button><button data-go="calendar"><i class="ic" data-ic="cal"></i><span>Calendar</span></button><button class="fmore" id="fmore" aria-label="More pages"><i class="ic" data-ic="grid"></i><span>More</span><i class="ndot" id="moreDot"></i></button>
       </div>
       <button class="fplus" id="fplus" aria-label="New search"><i class="ic" data-ic="plus"></i></button>
     </div>
@@ -3396,7 +3375,7 @@ input,select,textarea{transition:border-color var(--d-hover) var(--e-out),box-sh
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="tMsg"></span></div>
 <div class="sheet" id="msheet" aria-hidden="true"><div class="sbk" data-close></div><div class="sp" role="dialog" aria-label="All pages"><div class="grab"></div><div class="sg" id="sheetGrid"></div>
-  <div class="sx"><div class="lgt" data-lgt aria-label="Theme" role="radiogroup"></div><button class="btn sm" id="sheetBell"><i class="ic" data-ic="bell"></i>Activity</button><button class="btn sm" id="sheetOut"><i class="ic" data-ic="logout"></i>Sign out</button></div></div></div>
+  <div class="sx"><div class="lgt" data-lgt aria-label="Theme" role="radiogroup"></div><button class="btn sm" id="sheetOut"><i class="ic" data-ic="logout"></i>Sign out</button></div></div></div>
 <div id="login" role="dialog" aria-modal="true" aria-label="Sign in">
   <div class="card lg">
     <div class="mark" id="lgMark"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--logo1)"/><stop offset=".55" style="stop-color:var(--logo2)"/><stop offset="1" style="stop-color:var(--logo3)"/></linearGradient></defs><path d="M51 9C30 9 13 20 13 39c0 6 2 11 5 15 2-12 9-22 21-29-9 8-15 18-17 30 4 2 8 3 12 3 19 0 26-19 26-37 0-5-1-9-9-12z" fill="url(#lgB)"/><path d="M22 55c3-13 10-23 21-30" fill="none" stroke="rgba(4,33,15,.45)" stroke-width="2.2" stroke-linecap="round"/></svg></div>
@@ -3552,7 +3531,7 @@ function countTo(el,to,dec=0,suffix="",ms=1000){
 
 /* ---------------- state + python bridge ---------------- */
 const S={page:"dash",deals:[],profile:{},stats:null,find:[],called:[],scope:"all",sort:"reviews",openOnly:false,q:"",sel:new Set(),active:null,
- running:false,current:null,notes:[],unread:0,ready:false,type:"all",dirty:false,lastSig:{}};
+ running:false,current:null,ready:false,type:"all",dirty:false,lastSig:{}};
 const TOKEN=new URLSearchParams(location.search).get("t")||"";
 const api=window.LF_API||(async(n,...a)=>{const r=await fetch("/api/"+n+"?t="+encodeURIComponent(TOKEN),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(a)});
   let d=null;try{d=await r.json()}catch(e){}
@@ -3567,11 +3546,6 @@ function toast(msg,o={}){
   t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(hideToast,o.ms||(o.action?6000:2800));
 }
 const hideToast=()=>$("#toast").classList.remove("on");
-function logNote(text){S.notes.unshift({text,t:new Date()});S.notes=S.notes.slice(0,20);S.unread++;renderBell()}
-function renderBell(){
-  const c=$("#bellCnt");c.textContent=S.unread;c.classList.toggle("on",S.unread>0);
-  $("#bellList").innerHTML=S.notes.length?S.notes.map(n=>`<div class="it">${esc(n.text)}<small>${n.t.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}</small></div>`).join(""):'<div class="muted" style="padding:8px 6px">No activity yet. Searches and calls you log will show up here.</div>';
-}
 function openModal(html,mount){
   const ov=document.createElement("div");ov.className="ov";ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${html}</div>`;
   document.body.appendChild(ov);hydrateIcons(ov);requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add("on")));
@@ -3676,7 +3650,7 @@ function fltSuggest(){
 }
 function paintFlt(fill){
   const f=S.flt||fltEmpty(),on=fltOn(f),n=FLT_KEYS.filter(k=>fltTerms(f[k]).length).length,box=$("#fltBox"),btn=$("#fltBtn");if(!box||!btn)return;
-  btn.classList.toggle("on",on||!box.hidden);btn.setAttribute("aria-expanded",String(!box.hidden));$("#fltN").textContent=n?String(n):"";
+  btn.classList.toggle("on",on||S.openOnly||!box.hidden);btn.setAttribute("aria-expanded",String(!box.hidden));$("#fltN").textContent=n+S.openOnly?String(n+S.openOnly):"";
   if(fill)FLT_KEYS.forEach(k=>{const i=$("#ff_"+k);if(i&&i.value!==f[k])i.value=f[k]});
   if(!box.hidden){
     const sg=fltSuggest();FLT_KEYS.forEach(k=>{const dl=$("#ffl_"+k);if(dl)dl.innerHTML=sg[k].map(v=>`<option value="${esc(v)}"></option>`).join("")});
@@ -3771,7 +3745,18 @@ function movePills(){
     const fp=$("#fpill");if(fp.scrollWidth>fp.clientWidth+2)fp.scrollTo({left:Math.max(0,fb.offsetLeft-(fp.clientWidth-fb.offsetWidth)/2),behavior:"smooth"})}
 }
 const pageTitle=p=>p==="posts"&&matchMedia("(max-width:860px)").matches?"News":TITLES[p];
-const TITLES={dash:"Dashboard",team:"Team",board:"Leaderboard",posts:"Announcements",msgs:"Messages",find:"Find Leads",called:"Called Leads",pipeline:"Pipeline",calendar:"Calendar",calls:"Call Log",niches:"Niche Ideas",notes:"Notes & Scripts",clients:"Clients",profits:"Profits",invoices:"Invoices",admin:"Admin",account:"Settings"};
+const TITLES={dash:"Dashboard",team:"Team",board:"Leaderboard",posts:"Announcements",msgs:"Messages",find:"Find Leads",called:"Called Leads",calendar:"Calendar",calls:"Call Log",niches:"Niche Ideas",notes:"Notes & Scripts",clients:"Clients",profits:"Profits",invoices:"Invoices",admin:"Admin",account:"Settings"};
+/* 12.5: pages that belong together are tabs of one sidebar entry (the first one listed) */
+const HUBS=[[["called","Results"],["calls","Call log"]],[["clients","Clients"],["profits","Profits"],["invoices","Invoices"]],[["notes","Notes & scripts"],["niches","Niche ideas"]],[["team","Team"],["board","Leaderboard"],["posts","Announcements"]]];
+const hubFor=p=>HUBS.find(h=>h.some(x=>x[0]===p)),hubOf=p=>{const h=hubFor(p);return h?h[0][0]:p};
+const unreadNews=()=>Math.max(S.unreadPosts||0,S.unreadMentions||0);
+function paintHub(){const el=$("#hub"),h=hubFor(S.page);el.hidden=!h;
+  const html=h?h.map(([k,n])=>`<button role="tab" data-go="${k}" class="${k===S.page?"on":""}" aria-selected="${k===S.page}">${esc(k==="posts"?pageTitle(k):n)}${k==="posts"&&unreadNews()?`<b>${unreadNews()}</b>`:""}</button>`).join(""):"";
+  if(el.dataset.v!==html){el.dataset.v=html;el.innerHTML=html}}
+/* "Filters" buttons: the choices people rarely touch stay folded away until asked for */
+const XTRA={};
+const xtraBtn=(k,n)=>`<button type="button" class="chip xtra-b${XTRA[k]||n?" on":""}" data-xtra="${k}" aria-expanded="${!!XTRA[k]}">${ic("filter")}<span>Filters</span>${n?`<b class="fltn">${n}</b>`:""}</button>`;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-xtra]");if(!b)return;const k=b.dataset.xtra,on=XTRA[k]=!XTRA[k];b.setAttribute("aria-expanded",String(on));b.classList.toggle("on",on||!!$(".fltn",b));b.closest(".xtra-w").classList.toggle("open",on)});
 let navToken=0;
 async function go(p,force){
   if(p===S.page&&!force){closeSheet();return}   /* tapping the page you're on in the More menu just closes the menu */
@@ -3779,13 +3764,13 @@ async function go(p,force){
   const my=++navToken,old=$(".page.on"),next=$("#pg-"+p);MOTION.navAt=performance.now();
   S.page=p;closeSheet();hideHover(true);if(document.body.classList.contains("dopen"))closeDetailSheet();
   document.body.className=document.body.className.replace(/\bp-\w+/g,"").trim()+" p-"+p;
-  $$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===p));movePills();
+  $$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===hubOf(p)));paintHub();movePills();
   const t=$("#title");t.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-8px)"}],{duration:140,easing:EASE.in,fill:"forwards"}).finished.then(()=>{if(my!==navToken)return;t.textContent=pageTitle(p);t.getAnimations().forEach(a=>a.cancel());t.animate([{opacity:0,transform:"translateY(10px)",filter:"blur(4px)"},{opacity:1,transform:"none",filter:"blur(0)"}],{duration:460,easing:EASE.out})}).catch(()=>{});
   if(old&&old!==next&&!REDUCE){try{await old.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(8px) scale(.99)"}],{duration:170,easing:EASE.in,fill:"forwards"}).finished}catch(e){}}
   if(my!==navToken)return;
   if(old){old.getAnimations().forEach(a=>a.cancel());old.classList.remove("on")}
   S.lastSig={};
-  if(p==="dash")renderDash(false);if(p==="team")renderTeam();if(p==="called")renderBoard(false);if(p==="account")renderAccount();if(p==="profits")renderProfits(false);if(p==="invoices")renderInvoices(false);if(p==="pipeline")renderPipeline(false);if(p==="clients"&&typeof renderClients==="function")renderClients(false);if(p==="niches"&&typeof renderNiches==="function")renderNiches(false);if(p==="calendar")renderCalendar(false);if(p==="calls")renderCalls();if(p==="notes")renderNotes();if(p==="admin")renderAdmin();if(p==="find")renderFind();if(p==="board")renderRanks(false);if(p==="posts")renderPosts();if(p==="msgs")renderMsgs();else if(typeof mxLeave==="function")mxLeave();
+  if(p==="dash")renderDash(false);if(p==="team")renderTeam();if(p==="called")renderBoard(false);if(p==="account")renderAccount();if(p==="profits")renderProfits(false);if(p==="invoices")renderInvoices(false);if(p==="clients"&&typeof renderClients==="function")renderClients(false);if(p==="niches"&&typeof renderNiches==="function")renderNiches(false);if(p==="calendar")renderCalendar(false);if(p==="calls")renderCalls();if(p==="notes")renderNotes();if(p==="admin")renderAdmin();if(p==="find")renderFind();if(p==="board")renderRanks(false);if(p==="posts")renderPosts();if(p==="msgs")renderMsgs();else if(typeof mxLeave==="function")mxLeave();
   arm(next);next.classList.add("on");applyDock();
   if(!REDUCE)next.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:480,easing:EASE.out});
   history.replaceState(null,"","#"+p);
@@ -3866,7 +3851,6 @@ function renderDash(q){
   const st=dashStats(S.stats);if(!st)return;const p=S.profile,pg=$("#pg-dash"),up=upcomingMeetings(),sig=JSON.stringify([st,p.name,p.goal,COSTS.list,up]);
   if(q&&S.lastSig.dash===sig)return;S.lastSig.dash=sig;
   const w=st.week,sg=st.series,pct=Math.min(100,Math.round(100*st.today_calls/Math.max(1,st.goal)));
-  const mxT=Math.max(...st.types.map(t=>t.count),1),totT=st.types.reduce((a,t)=>a+t.count,0)||1;
   const sCards=[
    {c:"s1",tone:"tone-g",ico:"users",ib:"#2BB567",lb:"Total leads",v:st.total,dec:0,suf:"",dl:`+${num(w.added)} this week`,sp:sg.added,col:"var(--accent-hi)"},
    {c:"s2",tone:"tone-y",ico:"phone",ib:"#C9A400",lb:"Businesses called",v:st.called,dec:0,suf:"",dl:`+${num(w.calls)} this week`,sp:sg.calls,col:"#FFD60A"},
@@ -3880,10 +3864,8 @@ function renderDash(q){
     <button class="btn pri" data-go="find"><i class="ic">${svg(window.LF_API?"phone":"plus")}</i>${window.LF_API?"Start calling":"Find new leads"}</button></div>
    ${callbackQueue()}${moneyTile(st.money,340)}</div>
   <div class="stats">${sCards.map(c=>`<div class="stat ${c.c} pop"><div class="ico ${c.tone||"tone-g"}"><i class="ic">${svg(c.ico)}</i></div>${spark(c.sp,c.col)}<div class="lb">${c.lb}</div><div class="vl" data-n="${c.v}" data-d="${c.dec}" data-s="${c.suf}">0</div><div class="dl">${c.dl}</div></div>`).join("")}</div>
-  <div class="two"><div class="card chart-c pop"><div class="hd"><h3>Activity, last 7 days</h3><div class="legend"><span><i style="background:var(--accent)"></i>Calls</span><span><i style="background:#E9C15A"></i>Meetings set up</span></div></div>
-    ${barChart({labels:st.labels,hi:6,aria:"Calls and meetings per day for the last 7 days",series:[{v:sg.calls,c:"b0",name:"Calls"},{v:sg.meets,c:"b1",name:"Meetings"}],tips:sg.calls.map((v,k)=>`${num(v)} call${v===1?"":"s"} · ${num(sg.meets[k])} meeting${sg.meets[k]===1?"":"s"}`)})}</div>
-   <div class="card types pop"><div class="hd"><h3>Lead types</h3><span class="muted" style="font-size:12.5px;font-weight:600">${num(st.total)} total</span></div>
-    ${st.types.length?st.types.map((t,i)=>`<div class="trow"><div class="tt"><span>${esc(t.name)}</span><span>${num(t.count)} · ${Math.round(100*t.count/totT)}%</span></div><div class="bt"><div class="bf" data-w="${Math.round(100*t.count/mxT)}" style="background:${hue(t.name)}"></div></div></div>`).join(""):`<div class="empty"><div class="bub">${ic("search")}</div><b>No leads yet</b>Run a search on Find Leads.</div>`}</div></div>`;
+  <div class="card chart-c pop"><div class="hd"><h3>Activity, last 7 days</h3><div class="legend"><span><i style="background:var(--accent)"></i>Calls</span><span><i style="background:#E9C15A"></i>Meetings set up</span></div></div>
+    ${barChart({labels:st.labels,hi:6,aria:"Calls and meetings per day for the last 7 days",series:[{v:sg.calls,c:"b0",name:"Calls"},{v:sg.meets,c:"b1",name:"Meetings"}],tips:sg.calls.map((v,k)=>`${num(v)} call${v===1?"":"s"} · ${num(sg.meets[k])} meeting${sg.meets[k]===1?"":"s"}`)})}</div>`;
   hydrateIcons(pg);wireQueue(pg);paintStreaks();const had=!!B.data;ensureBoard().then(()=>{if(S.page!=="dash")return;paintStreaks();if(!had&&B.data)renderDash(true)});
   const fire=()=>{$$("[data-w]",pg).forEach(e=>e.style.width=e.dataset.w+"%");$$(".vl",pg).forEach(e=>{if(q)e.dataset.q=1;countTo(e,+e.dataset.n,+e.dataset.d,e.dataset.s)})};
   if(q){quiet(pg);fire()}else setTimeout(fire,350);
@@ -3951,7 +3933,7 @@ function renderDetail(){
    <div class="acts">${callBtn(l.phone)}<button class="btn sm" id="dMail">${ic("mail")}Email</button><button class="btn sm" id="dCopy">${ic("copy")}Copy phone</button><button class="btn sm" id="dSite"${l.website===NA?" disabled":""}>${ic("globe")}Website</button></div></div>
   <div id="gdSlot">${guardBanner(l)}</div>
   <div class="facts">
-   <div class="fact"><div class="k">Phone</div><div class="v">${telLink(l.phone)}<span style="font-size:13.5px;font-weight:700;color:#FFD60A">${esc(reviewTxt(l))}</span></div></div>
+   <div class="fact"><div class="k">Phone</div><div class="v">${telLink(l.phone)}</div></div>
    <div class="fact"><div class="k">Open now?</div><div class="v">${openPill(l)}<span style="font-size:13.5px;font-weight:500;color:#C8DACF">${esc(hoursTxt(l))}</span></div></div>
    <div class="fact"><div class="k">Owner / contact</div><input class="inp" id="dOwner" value="${esc(l.owner===NA?"":l.owner)}" placeholder="N/A - type a name" maxlength="80"></div>
    <div class="fact"><div class="k">Email</div><input class="inp" id="dEmail" type="email" value="${esc(!l.email||l.email===NA?"":l.email)}" placeholder="N/A - type an email" maxlength="120" autocomplete="off"></div>
@@ -3986,7 +3968,7 @@ async function markLeads(status,fromBoard){
   S.sel.clear();const first=S.find.findIndex(l=>ids.includes(l.id));S.find=S.find.filter(l=>!ids.includes(l.id));
   const arr=visibleFind();S.active=arr[Math.min(Math.max(first,0),arr.length-1)]?.id||null;lastDetail=null;
   await reload();
-  const n=ids.length;logNote(`${n} marked "${ST[status]?ST[status].label:"Back to call list"}"`);
+  const n=ids.length;
   toast(status==="none"?`${n} back on the call list`:`${n} moved to Called Leads: ${ST[status].label}`,{action:{label:"Undo",fn:async()=>{try{await api("mark",ids,fromBoard?prevStatus(fromBoard):"none")}catch(e){};await reload()}}});
   if(status==="green")meetingModal(ids);
 }
@@ -4051,7 +4033,7 @@ async function confirmMeeting(l,on=true,quietly=false){
   if(!r||!r.ok){toast(r&&r.missing?MTG_NEED:((r&&r.error)||"Couldn't save that."),{bad:1});return false}
   const id=l.id+"|"+k;if(on)MTG.keys.add(id);else MTG.keys.delete(id);MTG.sig="";MTG.v++;
   if(!quietly)toast(on?`Meeting with ${l.name} confirmed`:"Confirmation removed",{action:{label:"Undo",fn:()=>confirmMeeting(l,!on)}});
-  logNote((on?"Confirmed the meeting with ":"Un-confirmed the meeting with ")+l.name);
+  
   if(S.page==="called")renderBoard(true);
   return true;
 }
@@ -4113,7 +4095,7 @@ async function maybeDuePopup(){
     $$("[data-p]",ov).forEach(row=>{const [id,day,kind]=row.dataset.p.split("|");
       $("[data-pok]",row).onclick=async e=>{const b=e.currentTarget;b.disabled=true;
         try{const r=await api("confirm_payment",+id,day,kind,true);if(!r||!r.ok){b.disabled=false;return toast((r&&r.error)||"Couldn't save that.",{bad:1})}
-          toast("Payment confirmed. It now counts as made.");logNote("Confirmed a "+kind+" payment ("+dayFmt(day)+")");gone(row);reload()}catch(x){b.disabled=false;toast("Couldn't save: "+x.message,{bad:1})}};
+          toast("Payment confirmed. It now counts as made.");gone(row);reload()}catch(x){b.disabled=false;toast("Couldn't save: "+x.message,{bad:1})}};
       $("[data-pedit]",row).onclick=()=>{const d=(S.deals||[]).find(x=>String(x.id)===String(id));close();if(d)setTimeout(()=>dealModal(d),280);else go("profits")}});
   });
 }
@@ -4132,11 +4114,10 @@ function renderBoard(q){
   const fold=new Set(getP("calledFold",[]));
   const sig=JSON.stringify([rows,S.type,types,who,grp,srt,[...fold],MTG.v]);if(q&&S.lastSig.board===sig)return;S.lastSig.board=sig;
   const scroll=$$(".col .cb",pg).map(c=>c.scrollTop);
-  pg.innerHTML=`<div class="two" style="grid-template-columns:1fr auto;align-items:end;margin-bottom:4px"><div><h3 style="font-size:20px;font-weight:800">Call results</h3><div class="muted cdesc" style="font-size:13px;margin-top:2px">Drag a card to another column to change its result, or click a card to edit it. Group and filter by business type, who called, or the day.</div></div>
-    <div class="cflt"><select id="cwho" aria-label="Who called"><option value="all">Everyone's calls</option><option value="me"${who==="me"?" selected":""}>My calls</option>${callers.filter(c=>c[0]!==mid).map(c=>`<option value="${esc(c[0])}"${who===c[0]?" selected":""}>${esc(c[1])}'s calls</option>`).join("")}<option value="none"${who==="none"?" selected":""}>Caller not recorded</option></select>
-     <select id="cgrp" aria-label="Group cards by"><option value="type"${grp==="type"?" selected":""}>Group: type</option><option value="caller"${grp==="caller"?" selected":""}>Group: caller</option><option value="day"${grp==="day"?" selected":""}>Group: day</option></select>
+  pg.innerHTML=`<div class="cflt xtra-w${XTRA.called?" open":""}"><select id="cwho" aria-label="Who called"><option value="all">Everyone's calls</option><option value="me"${who==="me"?" selected":""}>My calls</option>${callers.filter(c=>c[0]!==mid).map(c=>`<option value="${esc(c[0])}"${who===c[0]?" selected":""}>${esc(c[1])}'s calls</option>`).join("")}<option value="none"${who==="none"?" selected":""}>Caller not recorded</option></select>${xtraBtn("called",(grp!=="type")+(srt!=="new")+(S.type!=="all"))}
+     <span class="xtra"><select id="cgrp" aria-label="Group cards by"><option value="type"${grp==="type"?" selected":""}>Group: type</option><option value="caller"${grp==="caller"?" selected":""}>Group: caller</option><option value="day"${grp==="day"?" selected":""}>Group: day</option></select>
      <select id="csort" aria-label="Sort cards"><option value="new"${srt==="new"?" selected":""}>Newest calls first</option><option value="old"${srt==="old"?" selected":""}>Oldest calls first</option><option value="name"${srt==="name"?" selected":""}>Business A-Z</option></select>
-     <select id="tsel" aria-label="Business type"><option value="all">All business types</option>${types.map(t=>`<option value="${esc(t.toLowerCase())}"${S.type===t.toLowerCase()?" selected":""}>${esc(t)}</option>`).join("")}</select><button class="btn" id="cExport">${ic("down")}Export CSV</button></div></div>
+     <select id="tsel" aria-label="Business type"><option value="all">All business types</option>${types.map(t=>`<option value="${esc(t.toLowerCase())}"${S.type===t.toLowerCase()?" selected":""}>${esc(t)}</option>`).join("")}</select><button class="btn" id="cExport">${ic("down")}Export CSV</button></span></div>
    <div class="cstats" role="tablist" aria-label="Call results">${ORDER.map(k=>`<div class="cstat pop${calledTab()===k?" on":""}" data-tab="${k}" role="tab" tabindex="0" aria-selected="${calledTab()===k}"><div class="ico tone-${ST[k].cls}">${ic(k==="green"?"check":k==="yellow"?"user":k==="orange"?"phone":"bell")}</div><div><div class="n">${num(cnt(k))}</div><div class="t">${ST[k].label}</div></div></div>`).join("")}</div>
    ${S.called.length?`<div class="board" data-show="${calledTab()}">${ORDER.map(k=>{const a=by(k),g0=new Map();a.forEach(l=>{const key=gkey(l);if(!g0.has(key))g0.set(key,{n:glabel(l),a:[]});g0.get(key).a.push(l)});
        const g=new Map([...g0.entries()].sort((x,y)=>grp==="day"?(srt==="old"?x[0].localeCompare(y[0]):y[0].localeCompare(x[0])):x[1].n.localeCompare(y[1].n)));
@@ -4228,7 +4209,7 @@ function costModal(){
       b.disabled=true;b.textContent="Adding...";
       const r=await api("sb_rpc","exp_add",{p_label:label,p_amount:amt,p_on:day,p_to:$("#cxP",ov).value}).catch(x=>({ok:false,error:x.message}));
       if(!r||!r.ok){b.disabled=false;b.innerHTML=ic("plus")+"Add cost";return e.textContent=(r&&r.missing)?"Company costs need the 11th database update. Run RUN_IN_SUPABASE.sql in Supabase first.":(r&&r.error)||"Couldn't add it."}
-      close();toast(`Added ${label}: ${usd(amt)}`);logNote(`Company cost added: ${label} (${usd(amt)})`);await loadCosts(true);costsChanged()};
+      close();toast(`Added ${label}: ${usd(amt)}`);await loadCosts(true);costsChanged()};
     $("[data-ok]",ov).onclick=save;$$("input",ov).forEach(i=>i.onkeydown=k=>{if(k.key==="Enter")save()});softFocus($("#cxL",ov),ov,120)});
 }
 function removeCost(c){
@@ -4271,7 +4252,7 @@ function renderProfits(q){
     `<div class="empty" style="padding:22px 10px"><div class="bub">${ic("dollar")}</div><b>Nothing due this week</b>Payments from your deals show up here.</div>`;
   const rows=S.deals.map(d=>`<div class="dr" data-id="${d.id}" tabindex="0"><div style="min-width:0"><b>${esc(d.client)}</b>${d.notes?`<span class="sub">${esc(d.notes)}</span>`:""}</div><div>${esc(terms(d))}</div><div>${esc(dayFmt(d.closed_at))}</div><div class="num">${usd(d.collected)}${d.unconfirmed_count?`<span class="sub" style="color:#FFE36B">${num(d.unconfirmed_count)} to confirm</span>`:""}</div><div class="num">${d.remaining===null?"Ongoing":usd(d.remaining)}</div><div>${d.next_date?`<b>${esc(dayFmt(d.next_date))}</b><span class="sub">${usd(d.next_amount)}</span>`:`<span class="muted">All paid</span>`}</div><div><button class="ib" data-edit aria-label="Edit ${esc(d.client)}" tabindex="-1">${ic("edit")}</button></div></div>`).join("");
   pg.innerHTML=`
-  <div class="pg-head pop"><div><h3 style="font-size:20px;font-weight:800">Money tracker</h3><div class="muted" style="font-size:13px;margin-top:2px;max-width:640px">Every number here comes from the deals you type in. A payment only counts as made after you press <b>Confirm</b> on it, once the money is really in. Weeks run Monday to Sunday.</div></div><button class="btn pri" data-add>${ic("plus")}Add deal</button></div>
+  <div class="pg-head pop"><div class="muted" style="font-size:13px">A payment counts once you press <b>Confirm</b> on it.</div><button class="btn pri" data-add>${ic("plus")}Add deal</button></div>
   <div class="stats">${cards.map(c=>`<div class="stat ${c.c} pop"><div class="ico ${c.tone||"tone-g"}"><i class="ic">${svg(c.ico)}</i></div><div class="lb">${c.lb}</div><div class="vl"><small style="font-size:.62em;margin-right:2px;color:var(--hi2)">${c.v<0?"\u2212$":"$"}</small><span data-n="${Math.abs(c.v)}" data-d="${Number.isInteger(c.v)?0:2}">0</span></div><div class="dl">${esc(c.dl)}</div></div>`).join("")}</div>
   <div class="two"><div class="card chart-c pop"><div class="hd"><h3>This week, day by day</h3><span class="muted" style="font-size:12.5px;font-weight:600">${esc(dayFmt(wk.start))} – ${esc(dayFmt(wk.end))} · ${num(wk.closed)} deal${wk.closed===1?"":"s"} closed</span></div>
     ${barChart({labels:wk.days.map(d=>d.label),hi:wk.days.findIndex(d=>d.date===m.today),money:true,future:wk.days.map(d=>d.future),aria:"Money scheduled for each day of this week",series:[{v:wk.days.map(d=>d.amount),c:"b0",name:"Scheduled"}],tips:wk.days.map(d=>{const got=wk.payments.filter(x=>x.date===d.date&&x.paid).reduce((a,x)=>a+x.amount,0),open=Math.max(0,d.amount-got);
@@ -4301,7 +4282,7 @@ async function confirmPay(id,day,kind,on,btn){
     if(!r||!r.ok){if(btn)btn.disabled=false;return toast((r&&r.error)||"Couldn't save that.",{bad:1})}
     if(btn){btn.classList.add("pulse");const row=btn.closest(".tocf .prow");if(row&&on)row.classList.add("gone")}
     toast(on?"Payment confirmed. It now counts as made.":"Confirmation removed",{action:{label:"Undo",fn:()=>confirmPay(id,day,kind,!on)}});
-    logNote((on?"Confirmed":"Un-confirmed")+" a "+kind+" payment ("+dayFmt(day)+")");
+    
     setTimeout(reload,on&&btn?380:0);
   }catch(e){if(btn)btn.disabled=false;toast("Couldn't save: "+e.message,{bad:1})}
 }
@@ -4340,7 +4321,7 @@ function dealModal(d){
       const odd=[["Date closed",body.closed_at],["First monthly payment",body.first_bill]].filter(([,v])=>v&&far(v));
       if(odd.length&&!confirm(`${odd.map(([l,v])=>`${l} is ${dayFmt(v)}, ${yr(v)}`).join(" and ")}. That's more than 4 months away. Is the year right?\n\nOK saves it as it is. Cancel lets you fix it.`))return;
       try{const r=await api("save_deal",body);if(!r.ok)return toast(r.error||"Couldn't save.",{bad:1});
-        close();toast(isNew?"Deal added":"Deal saved");logNote((isNew?"Added":"Updated")+" deal: "+body.client.trim());await reload()}
+        close();toast(isNew?"Deal added":"Deal saved");await reload()}
       catch(e){toast("Couldn't save: "+e.message,{bad:1})}
     };
     $("[data-save]",ov).onclick=save;$("[data-x]",ov).onclick=close;
@@ -4349,7 +4330,7 @@ function dealModal(d){
     const del=$("[data-del]",ov);
     if(del){let armed=false,tm;del.onclick=async()=>{
       if(!armed){armed=true;del.style.cssText="background:#D62828;color:#fff";del.innerHTML=ic("trash")+"Click again to delete";tm=setTimeout(()=>{armed=false;del.style.cssText="color:#FF9AA0";del.innerHTML=ic("trash")+"Delete"},3000);return}
-      clearTimeout(tm);try{await api("delete_deal",d.id);close();toast("Deal deleted");logNote("Deleted deal: "+d.client);await reload()}catch(e){toast("Couldn't delete: "+e.message,{bad:1})}
+      clearTimeout(tm);try{await api("delete_deal",d.id);close();toast("Deal deleted");await reload()}catch(e){toast("Couldn't delete: "+e.message,{bad:1})}
     }}
   });
 }
@@ -4479,7 +4460,7 @@ function wireCredit(ov,kind,id,after){
   const sel=$("#crWho",ov);if(!sel)return;
   const save=async to=>{if(!to||to===sel.dataset.cur)return;const r=await api("set_credit",kind,id,to).catch(e=>({ok:false,error:e.message}));
     if(!r.ok){sel.value=sel.dataset.cur;return toast(r.error||"Couldn't change it.",{bad:1,ms:6000})}
-    sel.dataset.cur=to;B.at=0;const n=(teamList().find(x=>x[0]===to)||[0,"them"])[1];toast(S.me&&to===S.me.id?"It now counts for you":"It now counts for "+n);logNote("Credit moved to "+n);};
+    sel.dataset.cur=to;B.at=0;const n=(teamList().find(x=>x[0]===to)||[0,"them"])[1];toast(S.me&&to===S.me.id?"It now counts for you":"It now counts for "+n);};
   sel.onchange=()=>save(sel.value);
   const me=$("#crMe",ov);if(me){me.style.display=S.me&&sel.dataset.cur===S.me.id?"none":"";me.onclick=()=>{sel.value=S.me.id;save(S.me.id).then(()=>{me.style.display="none"})}}
 }
@@ -4497,7 +4478,7 @@ async function quickMeeting(id){
   const when=nextBizSlot();
   try{const r=await api("set_meeting",id,when);if(!r.ok)return toast(r.error||"Couldn't add the meeting.",{bad:1});
     toast("Meeting with "+l.name+" added: "+meetFmt(when),{action:{label:"Change time",fn:()=>meetingModal([id])},ms:7000});
-    logNote("Meeting set: "+l.name+" · "+when);await reload()}catch(e){toast("Couldn't add the meeting.",{bad:1})}
+    await reload()}catch(e){toast("Couldn't add the meeting.",{bad:1})}
 }
 function meetingModal(ids,promote){
   const ls=ids.map(id=>S.called.find(x=>x.id===id)).filter(Boolean),l=ls[0];if(!l)return;
@@ -4512,7 +4493,7 @@ function meetingModal(ids,promote){
     $$("[data-q]",ov).forEach(b=>b.onclick=()=>{const [n,h]=b.dataset.q.split("|"),d=new Date();d.setDate(d.getDate()+(+n));$("#mtWhen",ov).value=isoDay(d)+"T"+h});
     const save=async()=>{const v=$("#mtWhen",ov).value;if(!v)return toast("Pick a date and time, or press Skip.",{bad:1});
       try{if(promote)await api("mark",ls.map(x=>x.id),"green");for(const x of ls){const r=await api("set_meeting",x.id,v);if(!r.ok)return toast(r.error||"Couldn't save.",{bad:1})}
-        close();toast("Meeting added to the Calendar");logNote("Meeting set: "+l.name+" · "+v.replace("T"," "));await reload()}catch(e){toast("Couldn't save: "+e.message,{bad:1})}};
+        close();toast("Meeting added to the Calendar");await reload()}catch(e){toast("Couldn't save: "+e.message,{bad:1})}};
     $("[data-save]",ov).onclick=save;$("#mtWhen",ov).onkeydown=e=>{if(e.key==="Enter")save()};
   });
 }
@@ -5048,15 +5029,14 @@ async function renderAdmin(){
 /* ---------------- ACCOUNT ---------------- */
 const SW=["#3DDC84","#5EE6B8","#FFD60A","#FF9F43","#F2788A","#7FB6FF"];
 function renderAccount(){
-  const p=S.profile,st=S.stats||{called:0,meetings:0,total:0},pg=$("#pg-account");
+  const p=S.profile,pg=$("#pg-account");
   const hasAv=!!(S.me&&(S.me.avatar||(S.me.media&&S.me.media.avatar_url)));
   pg.innerHTML=`<div class="acc"><div class="card idc pop">${S.me?bannerHTML({ext:S.me.ext,media:S.me.media}):""}<div class="ring"><div class="in-av" data-live id="accAv">LF</div><span class="dot"></span></div>
    ${S.me?bdgSlot(S.me.id,8,true).replace('class="bdg"','class="bdg bdg-list"'):""}
    <div class="avbtns"><button class="btn sm" id="avUp">${ic("plus")}Upload photo</button><button class="btn sm" id="avDel"${hasAv?"":" style='display:none'"}>Remove</button><input type="file" id="avFile" accept="image/gif,image/webp,image/png,image/jpeg,image/avif" hidden></div>
    <div class="muted" style="font-size:12px;margin-top:6px">GIF, WebP, PNG, JPEG or AVIF up to 8 MB. Animations are kept.</div>
    <h2 id="accName">${esc(p.name||"Your name")}</h2><div class="sub" id="accRole">${esc([p.role,p.company].filter(Boolean).join(" · ")||"Leafline Web Services")}</div>
-   <div class="sw" role="radiogroup" aria-label="Avatar color">${SW.map(c=>`<button style="background:${c}" data-c="${c}" class="${p.color===c?"on":""}" role="radio" aria-checked="${p.color===c}" aria-label="Color ${c}"></button>`).join("")}</div>
-   <div class="mini"><div><b>${num(st.total)}</b><span>Leads</span></div><div><b>${num(st.called)}</b><span>Called</span></div><div><b>${num(st.meetings)}</b><span>Meetings</span></div></div></div>
+   <div class="sw" role="radiogroup" aria-label="Avatar color">${SW.map(c=>`<button style="background:${c}" data-c="${c}" class="${p.color===c?"on":""}" role="radio" aria-checked="${p.color===c}" aria-label="Color ${c}"></button>`).join("")}</div></div>
   <div class="accr"><div class="card form pop"><h3>Account details</h3><div class="note">These are for show only right now. They are saved on this computer and are never sent anywhere.</div>
    <div class="fg">
     <div><label class="l" for="aName">Full name</label><input class="inp" id="aName" maxlength="80" value="${esc(p.name)}" placeholder="Your name"></div>
@@ -5165,7 +5145,7 @@ async function initUpdates(){
   if(!UP||initUpdates.done)return;initUpdates.done=true;
   try{const i=await UP.appInfo();UPS.version=i.version;UPS.platform=i.platform||"desktop"}catch(e){}
   UP.onUpdate(st=>{Object.assign(UPS,st);paintUpd();
-    if(st.state==="ready"&&S.updToast!==st.latest){S.updToast=st.latest;toast(`Update ${st.latest||""} is ready`,{ms:20000,action:{label:UPS.platform==="web"?"Reload":"Restart",fn:()=>UP.installUpdate()}});logNote("An app update is ready ("+(st.latest||"")+")")}});
+    if(st.state==="ready"&&S.updToast!==st.latest){S.updToast=st.latest;toast(`Update ${st.latest||""} is ready`,{ms:20000,action:{label:UPS.platform==="web"?"Reload":"Restart",fn:()=>UP.installUpdate()}});}});
   try{const c=await (UP.status?UP.status():null);c&&Object.assign(UPS,c)}catch(e){}
 }
 async function checkUpdatesNow(){
@@ -5304,7 +5284,7 @@ window.onPy=function(m){
     if(d.q)S.current=d.q;const pc=d.via==="pc"?" (searched by your PC)":"",own=d.owners==null?"":`, ${d.owners} owner names found`;
     sText(d.n===0?(d.stopped?"Stopped.":"No new businesses to call from that search."+skip+" Try a broader area or different wording."):
       (d.stopped?`Stopped. ${d.n} businesses saved.`:`Done: ${d.n} businesses to call${own}${pc}.`)+skip+(d.stopped?"":" Missing info shows N/A."+(d.owners==null?"":" Owner names come from website text, so double-check before you call.")));
-    logNote(d.n?`Search finished: ${d.n} new businesses (${S.current||""})`:"Search finished: no new businesses");
+    
     reload().then(()=>{if(d.n)toast(`${d.n} businesses ready to call`)})}
   else if(e==="search_error"){setRunning(false);sText("");$("#pfill").style.width="0%";reload();alertBox("Search failed",d.error||"Unknown error")}
 };
@@ -5322,11 +5302,9 @@ function renderAll(q){
 /* ---------------- events ---------------- */
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return}
-  const bell=$("#bell");if(!e.target.closest("#bell")&&!e.target.closest("#bellBtn"))bell.classList.remove("on");
 });
 $("#remBtn").onclick=e=>{e.stopPropagation();remToggle()};
-$("#bellBtn").onclick=()=>{const b=$("#bell");b.classList.toggle("on");if(b.classList.contains("on")){S.unread=0;renderBell()}};
-$("#userBtn").onclick=()=>go("account");$("#ringBtn").onclick=()=>go("account");
+$("#ringBtn").onclick=()=>go("account");
 $("#ringBtn").onkeydown=e=>{if(e.key==="Enter")go("account")};
 $("#fplus").onclick=async()=>{await go("find");setTimeout(()=>$("#fType").focus(),250)};
 $("#goBtn").onclick=startSearch;$("#fOpen").onclick=()=>openFindForm(true);
@@ -5335,7 +5313,7 @@ $("#scope").onchange=async e=>{S.scope=e.target.value;S.active=null;S.sel.clear(
 $("#sort").onchange=e=>{S.sort=e.target.value;renderFind()};
 $("#fExport").onclick=()=>exportCsv(false);
 wireFlt();$("#list").addEventListener("click",e=>{if(e.target.closest("[data-fclear]")){S.flt=fltEmpty();setFlt("type","")}});
-$("#openOnly").onclick=e=>{S.openOnly=!S.openOnly;e.currentTarget.classList.toggle("on",S.openOnly);renderFind()};
+$("#openOnly").onclick=e=>{S.openOnly=!S.openOnly;e.currentTarget.classList.toggle("on",S.openOnly);paintFlt(false);renderFind()};
 $("#allChk").onclick=()=>{const a=visibleFind(),all=a.length&&a.every(l=>S.sel.has(l.id));a.forEach(l=>all?S.sel.delete(l.id):S.sel.add(l.id));renderFind()};
 $("#list").addEventListener("click",e=>{
   const li=e.target.closest(".li");if(!li)return;const id=li.dataset.id;
@@ -5457,7 +5435,7 @@ function softFocus(el,box,ms){if(el)setTimeout(()=>{const a=document.activeEleme
 function showLogin(msg){dropLens();$("#pwForm").style.display="none";$("#lgForm").style.display="";$("#lgErr").textContent=msg||"";$("#login").classList.add("on");softFocus($("#lgUser"),$("#login"),60)}
 function needLogin(msg){showLogin(msg);return new Promise(r=>{loginWait=r})}
 function needPw(){dropLens();$("#lgForm").style.display="none";$("#pwForm").style.display="";$("#pwErr").textContent="";$("#login").classList.add("on");softFocus($("#pwNew"),$("#login"),60);return new Promise(r=>{loginWait=r})}
-function applyMe(){if(!S.me)return;const adm=S.me.role==="admin";["navAdmin","fnAdmin"].forEach(i=>{const e=$("#"+i);if(e)e.style.display=adm?"":"none"});setTimeout(movePills,30);S.profile=S.profile||{};S.profile.name=S.me.display_name;S.profile.role=S.me.role==="admin"?"Administrator":"Employee";profileUI();if(S.page==="account")renderAccount()}
+function applyMe(){if(!S.me)return;const adm=S.me.role==="admin";{const e=$("#navAdmin");if(e)e.style.display=adm?"":"none"}setTimeout(movePills,30);S.profile=S.profile||{};S.profile.name=S.me.display_name;S.profile.role=S.me.role==="admin"?"Administrator":"Employee";profileUI();if(S.page==="account")renderAccount()}
 /* 12.0.1: tell the PC app when nobody is using it (window hidden, or nothing typed or clicked for 3 minutes): it then checks
    the shared database every 90 s instead of every 10 s. The website's engine does this itself. */
 (function uiIdle(){if(!window.LF_API_PC&&window.LF_API)return;let last=Date.now(),sent=null;
@@ -5580,15 +5558,11 @@ function thPop(anchor){
 }
 
 /* ---------- phone: "More" sheet ---------- */
-const PAGES=[["dash","home","Home"],["find","search","Find Leads"],["called","phone","Called Leads"],["pipeline","pipe","Pipeline"],["calls","log","Call Log"],["niches","bulb","Niche Ideas"],["clients","briefcase","Clients"],["profits","dollar","Profits"],["invoices","receipt","Invoices"],["calendar","cal","Calendar"],["notes","note","Notes"],["msgs","chat","Messages"],["posts","mega","Announcements"],["team","users","Team"],["board","trophy","Leaderboard"],["admin","shield","Admin"],["account","gear","Settings"]];
-/* the More sheet uses the sidebar's groups */
-const PAGE_GROUPS=[["",["dash"]],["Selling",["find","called","pipeline","calls","niches"]],["Clients & money",["clients","profits","invoices"]],["Organize",["calendar","notes"]],["Team",["msgs","posts","team","board"]],["",["admin","account"]]];
+/* the same list as the sidebar; the rest of the pages are tabs inside these (HUBS) */
+const PAGES=[["dash","home","Home"],["find","search","Find Leads"],["called","phone","Called Leads"],["clients","briefcase","Clients & Money"],["calendar","cal","Calendar"],["notes","note","Notes"],["msgs","chat","Messages"],["team","users","Team"],["admin","shield","Admin"],["account","gear","Settings"]];
 function openSheet(){
   const sh=$("#msheet"),adm=S.me&&S.me.role==="admin";
-  const tile=([k,i,n])=>`<button data-go="${k}" class="${S.page===k?"on":""}" aria-label="${n==="Announcements"?"News":n}">${ic(i)}${n==="Announcements"?`<span>News</span>`:`<span>${n}</span>`}${k==="posts"&&S.unreadPosts?`<span class="nb">${S.unreadPosts}</span>`:""}</button>`;
-  const have=PAGES.filter(p=>(p[0]!=="admin"||adm)&&document.getElementById("pg-"+p[0])),byK=Object.fromEntries(have.map(p=>[p[0],p])),used=new Set();
-  $("#sheetGrid").innerHTML=PAGE_GROUPS.map(([g,ks])=>{const ts=ks.filter(k=>byK[k]).map(k=>{used.add(k);return tile(byK[k])}).join("");return ts?(g?`<div class="sgh">${esc(g)}</div>`:"")+ts:""}).join("")
-    +have.filter(p=>!used.has(p[0])).map(tile).join("");
+  $("#sheetGrid").innerHTML=PAGES.filter(p=>p[0]!=="admin"||adm).map(([k,i,n])=>`<button data-go="${k}" class="${hubOf(S.page)===k?"on":""}">${ic(i)}<span>${esc(n)}</span>${k==="team"&&unreadNews()?`<span class="nb">${unreadNews()}</span>`:""}</button>`).join("");
   sh.classList.add("on");document.body.classList.add("sheeton");$("#sheetGrid").scrollTop=0;sh.setAttribute("aria-hidden","false");paintLgt();requestAnimationFrame(()=>requestAnimationFrame(()=>{sh.classList.add("show");paintLgt()}));
 }
 function closeSheet(){const sh=$("#msheet");if(!sh.classList.contains("on"))return;sh.classList.remove("show");document.body.classList.remove("sheeton");sh.setAttribute("aria-hidden","true");setTimeout(()=>{if(!sh.classList.contains("show"))sh.classList.remove("on")},460)}
@@ -5601,7 +5575,6 @@ $("#msheet").addEventListener("click",e=>{if(e.target.closest("[data-close]"))cl
  sh.addEventListener("touchmove",e=>{const y=e.touches[0].clientY,dy=y-ly,el=g();ly=y;
    const inList=el.contains(e.target),room=el.scrollHeight-el.clientHeight>1;
    if(!inList||!room||(dy>0&&el.scrollTop<=0)||(dy<0&&el.scrollTop>=el.scrollHeight-el.clientHeight-1)){if(e.cancelable)e.preventDefault()}},{passive:false})}
-$("#sheetBell").onclick=()=>{closeSheet();setTimeout(()=>{const b=$("#bell");b.classList.add("on");S.unread=0;renderBell()},200)};
 $("#sheetOut").onclick=()=>{closeSheet();$("#outBtn").click()};
 $("#mAvBtn").onclick=()=>go("account");
 
@@ -5925,7 +5898,7 @@ function editPost(p){
     $("[data-ok]",ov).onclick=async()=>{const r=await api("save_post",{id:p.id,title:$("#epT",ov).value,body:$("#epB",ov).value,kind});if(!r.ok)return toast(r.error||"Couldn't save.",{bad:1});close();toast("Post updated");loadPosts(true)}});
 }
 function markPostsSeen(){const n=(P.list||[]).reduce((m,p)=>p.created_at>m?p.created_at:m,"");if(n&&n>getP("postsSeen",""))setP("postsSeen",n);S.unreadPosts=0;paintUnread()}
-function paintUnread(){const n=Math.max(S.unreadPosts||0,S.unreadMentions||0),b=$("#postsBadge");if(b){b.textContent=n;b.style.display=n?"":"none"}const d=$("#moreDot");if(d)d.classList.toggle("on",n>0)}
+function paintUnread(){paintHub();const n=unreadNews(),b=$("#postsBadge");if(b){b.textContent=n;b.style.display=n?"":"none"}const d=$("#moreDot");if(d)d.classList.toggle("on",n>0)}
 async function pollPosts(){
   if(!S.ready||!S.me||document.hidden||S.page==="posts"||S.animating)return;
   const r=await api("get_posts").catch(()=>null);if(!r||!r.ok)return;
@@ -5992,7 +5965,6 @@ function checkMentions(posts){
   }
   if(!seen){if(newest)setP("mentionSeen",newest);return}
   if(newest>seen)setP("mentionSeen",newest);
-  hits.sort((a,b)=>a.at.localeCompare(b.at)).forEach(h=>logNote(`${personById(h.who).name} mentioned you in ${h.what}: "${h.p.title}"`));
   S.unreadMentions=(S.unreadMentions||0)+hits.length;paintUnread();
   if(hits.length){const h=hits[hits.length-1];toast(`${personById(h.who).name} mentioned you${hits.length>1?" (+"+(hits.length-1)+" more)":""}`,{ms:8000,action:{label:"Open",fn:()=>openPost(h.p.id)}})}
 }
@@ -6199,6 +6171,13 @@ function openFindForm(focus){
 
 /* ---------- "What's new": shown once after each update. Newest first; the first entry is this build's version. ---------- */
 const PATCH_NOTES=[
+ {v:"12.5.0",t:"A simpler Leafline",items:[
+  "The menu went from 17 pages to 10. Pages that belong together are now tabs: Called Leads has the call log, Clients & Money has profits and invoices, Notes has niche ideas, and Team has the leaderboard and announcements",
+  "The Pipeline page is gone. It repeated Called Leads, and nobody had moved a card on it",
+  "The top bar keeps search, your script and reminders. The activity bell and the extra theme and account buttons are gone. Sign out is at the bottom of the menu",
+  "The dashboard is shorter: what's next, this month's money, your numbers and the last 7 days",
+  "Find Leads, Called Leads, Clients and Invoices show only what you use most. Sorting, dates and CSV export are behind the Filters button",
+  "Nothing you saved was deleted"]},
  {v:"12.4.0",t:"Auto dial",items:[
   "Find Leads has an Auto dial button. It goes down the list you're looking at (your search, filter and sort) and calls every business, one after another",
   "Before each call you see the company, the owner's name, the phone number, rating, hours, website and your notes",
@@ -6398,7 +6377,7 @@ function maybePatchNotes(tries=0){
 }
 /* ---------------- boot ---------------- */
 async function boot(){
-  hydrateIcons();$$(".pop").forEach(e=>io.observe(e));renderBell();paintLgt();introProgress(.08);
+  hydrateIcons();$$(".pop").forEach(e=>io.observe(e));paintLgt();introProgress(.08);
   if(!window.LF_API){try{const es=new EventSource("/events?t="+encodeURIComponent(TOKEN));es.onmessage=e=>{try{window.onPy(JSON.parse(e.data))}catch(x){}}}catch(e){}}
   const pageFromHash=(location.hash||"").slice(1);
   let b=null;for(let i=0;i<80&&!b;i++){try{b=await api("boot")}catch(e){await new Promise(r=>setTimeout(r,150))}}

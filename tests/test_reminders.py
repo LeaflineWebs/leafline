@@ -82,8 +82,8 @@ with sync_playwright() as p:
     pg.wait_for_selector(".remn", timeout=45000)
     box = pg.evaluate("()=>{const r=document.querySelector('.remn').getBoundingClientRect();return [r.top,r.right,innerWidth]}")
     check(f"it appears in the top right, just under the top bar ({box})", box[0] < 160 and box[2] - box[1] < 40)
-    clear_bar = "()=>['#bellBtn','#remBtn','#userBtn','#outBtn'].map(s=>document.querySelector(s)).filter(b=>b&&b.offsetParent).every(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})"
-    check("it never covers the bell, reminders, account or sign-out buttons", pg.evaluate(clear_bar))
+    clear_bar = "()=>['#scriptBtn','#remBtn','#outBtn'].map(s=>document.querySelector(s)).filter(b=>b&&b.offsetParent).every(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})"
+    check("it never covers the script, reminders or sign-out buttons", pg.evaluate(clear_bar))
     n = pg.inner_text(".remn")
     check("it says which business, who to ask for, and the notes", "Cedar Dental" in n and "Dr. Patel" in n and "logo" in n)
     pg.wait_for_timeout(16000)

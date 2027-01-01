@@ -66,11 +66,9 @@ with sync_playwright() as p:
     check(f"everyone tied on 0: no positions, nobody crowned, nobody reads #2 ({rk})", rk and all(x == "–" for x in rk) and pg.locator("#lbBody .crown").count() == 0)
 
     # theme buttons centred, nothing spilling out
-    r = pg.evaluate("""()=>{const t=document.querySelector('.top .lgt .thb'),tr=t.getBoundingClientRect(),d=t.querySelector('.ths').getBoundingClientRect();
-      const s=document.querySelector('.side .foot .lgt').getBoundingClientRect(),f=document.querySelector('.side .foot').getBoundingClientRect();
-      return {top:Math.abs((d.left+d.width/2)-(tr.left+tr.width/2)),side:Math.abs((s.left+s.width/2)-(f.left+f.width/2)),spill:[...document.querySelectorAll('.lgt .thb')].some(b=>b.scrollWidth>b.clientWidth+1)}}""")
-    check("top-bar theme dot is centred in its button", r["top"] < 1)
-    check("sidebar theme button is centred under 'Leafline Web Services'", r["side"] < 1)
+    r = pg.evaluate("""()=>{const s=document.querySelector('.side .foot .lgt').getBoundingClientRect(),f=document.querySelector('.side .foot').getBoundingClientRect();
+      return {side:Math.abs((s.left+s.width/2)-(f.left+f.width/2)),spill:[...document.querySelectorAll('.lgt .thb')].some(b=>b.scrollWidth>b.clientWidth+1)}}""")
+    check("sidebar theme button is centred at the bottom of the sidebar", r["side"] < 1)
     check("theme buttons don't spill their contents", not r["spill"])
 
     # Team cards: a long bio or a crowded name row never clips

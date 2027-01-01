@@ -5,7 +5,6 @@
     that said "not interested" (17th update, lead_guard()).
   * Lead scoring: Find Leads can sort by "Best prospects" (no website, few reviews, good rating, owner known).
   * Saved searches: save a search, run it again in one click; each one is due again after 7 days.
-  * Pipeline page: Called > Interested > Meeting > Proposal sent > Won > Lost, drag cards between columns, stale flags.
   * Health: each app reports its version and sync state; admins see that and which database updates have run.
 """
 
@@ -33,36 +32,9 @@ PROD_CSS = r'''
 .ss-chip.due{border-color:rgba(235,193,92,.5)}.ss-chip.due .ss-run:after{content:"due";margin-left:6px;font-size:10.5px;font-weight:800;color:#F3D27A;text-transform:uppercase;letter-spacing:.3px}
 .ss-chip small{font-weight:600;color:var(--muted);margin-left:6px}
 @media (max-width:860px){.fcard:not(.open) .ss-bar{display:none}}   /* phones: folds away with the search form */
-/* pipeline */
-.pl-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 14px}
-.pl-top .note{flex:1;min-width:220px}
 /* sidebar: with every page listed, the list scrolls inside the sidebar on short screens so the footer stays visible */
 .side .nav{flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}.side .nav::-webkit-scrollbar{display:none}
 .side .foot{flex:none}
-.pl-cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;overflow-x:auto;padding-bottom:10px;align-items:start}
-.pl-col{border-radius:20px;padding:10px;background:rgba(0,0,0,.14);border:1px solid var(--line);min-height:160px;transition:border-color var(--d-hover) var(--e-out),background var(--d-hover) var(--e-out)}
-.pl-col.over{border-color:var(--accent);background:var(--accent-soft)}
-.pl-ch{display:flex;align-items:center;gap:8px;padding:4px 4px 10px;font-weight:800;font-size:13.5px}
-.pl-ch i{width:9px;height:9px;border-radius:50%;flex:none}.pl-ch span{margin-left:auto;font-size:12px;color:var(--muted);font-weight:700}
-.pl-list{display:grid;gap:8px}
-.pl-card{position:relative;padding:11px 12px;border-radius:14px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);cursor:grab;
-  box-shadow:0 4px 10px rgba(0,0,0,.18);transition:transform var(--d-card) var(--e-spring),border-color var(--d-hover) var(--e-out)}
-.pl-card:hover{transform:translateY(-2px);border-color:var(--line2)}.pl-card.drag{opacity:.45}
-.pl-card b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:4px}
-.pl-card .pl-sub{font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pl-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:11.5px;color:var(--text2);font-weight:600}
-.pl-stale{color:#F3D27A;background:rgba(235,193,92,.13);border-radius:8px;padding:2px 7px;font-weight:800}
-.pl-hand{color:var(--accent-hi);background:var(--accent-soft);border-radius:8px;padding:2px 7px;font-weight:800}
-.pl-mv{margin-top:8px;width:100%;height:30px;font-size:12px;border-radius:10px}
-.pl-empty{font-size:12.5px;color:var(--faint);text-align:center;padding:16px 6px}
-.pl-col,.pl-card,.pl-list{min-width:0}.pl-card .pl-mv{width:100%;min-width:0}.pl-card b,.pl-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
-.pl-meta{flex-wrap:wrap}
-.pl-jump{display:none}
-@media (min-width:861px) and (max-width:1399px){.pl-cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:860px){.pl-cols{grid-template-columns:repeat(6,minmax(240px,82vw));scroll-snap-type:x mandatory}
-.pl-jump{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding:0 0 2px;max-width:100%}.pl-jump::-webkit-scrollbar{display:none}
-.pl-jump button{flex:0 0 auto;height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;color:var(--text2)}
-.pl-jump button i{width:8px;height:8px;border-radius:50%}.pl-jump button.on{border-color:var(--accent-line);background:var(--accent-soft);color:var(--text)}.pl-col{scroll-snap-align:start}}
 /* health */
 .hl-ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:12px}
 .hl-up{display:flex;align-items:center;justify-content:center;gap:6px;height:36px;border-radius:12px;font-size:12.5px;font-weight:800;background:rgba(91,227,154,.10);color:var(--ok);border:1px solid rgba(91,227,154,.28)}
@@ -136,7 +108,7 @@ document.addEventListener("click",e=>{
     <div style="display:flex;gap:10px;margin-top:18px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" data-x>Don't call</button><button class="btn pri" data-ok>${ic("phone")}Call anyway</button></div>`,(ov,close)=>{
     $("[data-x]",ov).onclick=close;$("[data-ok]",ov).onclick=()=>{GUARD.ack[k]=Date.now();close();setTimeout(()=>a.click(),60)}});
 },true);
-setInterval(()=>{if(!S.ready||document.hidden)return;if(S.page==="find")guardLoad(S.find.slice(0,300));else if(S.page==="called"||S.page==="pipeline")guardLoad((S.called||[]).slice(0,300))},120000);
+setInterval(()=>{if(!S.ready||document.hidden)return;if(S.page==="find")guardLoad(S.find.slice(0,300));else if(S.page==="called")guardLoad((S.called||[]).slice(0,300))},120000);
 
 /* ---------- automatic follow-ups ---------- */
 const autoFollowOn=()=>getP("autoFollow",true)!==false;
@@ -208,75 +180,6 @@ let ssNudged=false;
 setInterval(()=>{if(!S.ready||!S.me||ssNudged)return;ssPaint();const due=ssList().filter(ssDue).filter(s=>s.last);if(!due.length){ssNudged=true;return}
   if($(".ov.on"))return;ssNudged=true;
   toast(`${due.length} saved search${due.length===1?" is":"es are"} due for their weekly refresh`,{action:{label:"Run now",fn:()=>{SSq.length=0;due.forEach(s=>SSq.push(s.id));ssNext()}}})},6000);
-
-/* ---------- Pipeline ---------- */
-const PL=[["called","Called","#EE9A5A"],["interested","Interested","#EBC15C"],["meeting","Meeting","#5BE39A"],["proposal","Proposal sent","#8FC7F0"],["won","Won","#4ADE8B"],["lost","Lost","#F08A8A"]];
-const PLauto={orange:"called",yellow:"interested",green:"meeting",red:"lost"};
-const PLs={list:[],at:0,missing:false,busy:null,hold:0};
-const plTime=v=>{if(!v)return 0;const t=new Date(String(v).replace(" ","T")).getTime();return isFinite(t)?t:0};
-async function plLoad(force){
-  if(PLs.hold)return;   // a move is being saved: don't let an older copy from the database put the card back
-  if(PLs.busy)return PLs.busy;if(!force&&Date.now()-PLs.at<20000)return;
-  PLs.busy=api("sb_rpc","lead_stage_list",{}).then(r=>{if(r&&r.missing){PLs.missing=true;PLs.list=[]}else if(r&&r.ok){PLs.missing=false;PLs.list=r.data||[]}PLs.at=Date.now()}).catch(()=>{}).finally(()=>{PLs.busy=null});
-  return PLs.busy;
-}
-function plStage(l){
-  const o=PLs.list.find(x=>x.lead_id===l.id),ct=plTime(l.called_at);
-  if(o&&plTime(o.updated_at)>=ct-60000)return {st:o.stage,hand:true,at:Math.max(plTime(o.updated_at),ct)};
-  const won=(S.deals||[]).some(d=>String(d.client||"").trim().toLowerCase()===String(l.name||"").trim().toLowerCase());
-  return {st:won?"won":(PLauto[l.status]||"called"),hand:false,at:ct};
-}
-async function renderPipeline(q){
-  const pg=$("#pg-pipeline");if(!pg)return;
-  if(!pg.querySelector(".pl-cols"))pg.innerHTML=`<div class="card empty pop" style="margin-top:30px"><b>Loading the pipeline…</b></div>`;
-  await plLoad(!q);if(S.page!=="pipeline")return;
-  const me=S.me&&S.me.id,mine=getP("plMine",false),staleOnly=!!PLs.stale;
-  const rows=(S.called||[]).filter(l=>l.status!=="none"&&(!mine||l.called_by===me)&&(typeof match!=="function"||match(l))).map(l=>{const s=plStage(l),age=s.at?Math.floor((Date.now()-s.at)/864e5):0;
-      return {l,...s,age,stale:!["won","lost"].includes(s.st)&&age>=7}});
-  const nStale=rows.filter(r=>r.stale).length,show=staleOnly?rows.filter(r=>r.stale):rows;
-  const sig=JSON.stringify([show.map(r=>[r.l.id,r.st,r.hand,r.age,r.l.called_by]),mine,staleOnly,PLs.missing,Object.keys(GUARD.by).length]);
-  if(q&&pg.dataset.sig===sig)return;pg.dataset.sig=sig;
-  const card=r=>`<div class="pl-card" draggable="true" data-pl="${esc(r.l.id)}" tabindex="0" role="button" aria-label="${esc(r.l.name)}, ${esc((PL.find(x=>x[0]===r.st)||[])[1]||"")}">
-      <b>${esc(r.l.name)}</b><div class="pl-sub">${esc(r.l.btype||"")}${r.l.phone?" · "+esc(r.l.phone):""}</div>
-      <div class="pl-meta">${guardIcon(r.l)}<span>${esc(r.l.called_by?splitName(r.l.called_by).split(" ")[0]:"Unassigned")}</span><span>· ${r.age?PPdays(r.age)+" ago":"today"}</span>${r.stale?'<span class="pl-stale">Stale</span>':""}${r.hand?'<span class="pl-hand" title="Moved here by hand">Moved</span>':""}</div>
-      <select class="inp pl-mv" data-mv="${esc(r.l.id)}" aria-label="Move ${esc(r.l.name)} to another stage"><option value="">Move to…</option>${PL.filter(x=>x[0]!==r.st).map(x=>`<option value="${x[0]}">${x[1]}</option>`).join("")}</select></div>`;
-  pg.innerHTML=`<div class="pl-top pop"><div class="note">Every business you've called, by where it stands. Drag a card to move it (or use <b>Move to</b>). Cards with no change for 7 days are marked <b>Stale</b>.${PLs.missing?" <b>Moving cards by hand needs the 17th database update.</b>":""}</div>
-     <div style="display:flex;gap:6px" role="group" aria-label="Whose businesses"><button class="chip${mine?"":" on"}" data-plm="0" aria-pressed="${!mine}">Everyone</button><button class="chip${mine?" on":""}" data-plm="1" aria-pressed="${mine}">Mine</button></div>
-     <button class="chip${staleOnly?" on":""}" id="plStale">Stale only${nStale?` (${nStale})`:""}</button></div>
-    <div class="pl-jump" role="group" aria-label="Go to a stage">${PL.map(([k,n,c])=>`<button type="button" data-plj="${k}"><i style="background:${c}"></i>${n} ${show.filter(r=>r.st===k).length}</button>`).join("")}</div>
-    <div class="pl-cols">${PL.map(([k,n,c])=>{const list=show.filter(r=>r.st===k).sort((a,b)=>b.stale-a.stale||a.age-b.age);
-      return `<div class="pl-col" data-col="${k}"><div class="pl-ch"><i style="background:${c}"></i>${n}<span>${list.length}</span></div><div class="pl-list">${list.length?list.map(card).join(""):'<div class="pl-empty">Nothing here</div>'}</div></div>`}).join("")}</div>`;
-  hydrateIcons(pg);
-  $$("[data-plm]",pg).forEach(b=>b.onclick=()=>{setP("plMine",b.dataset.plm==="1");renderPipeline(false)});
-  $("#plStale",pg).onclick=()=>{PLs.stale=!PLs.stale;renderPipeline(false)};
-  {const cols=$(".pl-cols",pg),jb=$$("[data-plj]",pg),mark=()=>{const x=cols.scrollLeft+8;let on=PL[0][0];$$(".pl-col",cols).forEach(c=>{if(c.offsetLeft-cols.offsetLeft<=x)on=c.dataset.col});jb.forEach(b=>b.classList.toggle("on",b.dataset.plj===on))};
-   jb.forEach(b=>b.onclick=()=>{const c=$(`.pl-col[data-col="${b.dataset.plj}"]`,cols);if(c)cols.scrollTo({left:c.offsetLeft-cols.offsetLeft,behavior:REDUCE?"auto":"smooth"})});
-   cols.addEventListener("scroll",()=>requestAnimationFrame(mark),{passive:true});mark()}
-  $$(".pl-card",pg).forEach(c=>{
-    c.onclick=e=>{if(e.target.closest(".pl-mv"))return;const l=(S.called||[]).find(x=>x.id===c.dataset.pl);l&&leadModal(l)};
-    c.onkeydown=e=>{if(e.key==="Enter"&&!e.target.closest(".pl-mv"))c.click()};
-    c.ondragstart=e=>{e.dataTransfer.setData("text/plain",c.dataset.pl);e.dataTransfer.effectAllowed="move";c.classList.add("drag")};
-    c.ondragend=()=>c.classList.remove("drag")});
-  $$(".pl-col",pg).forEach(col=>{col.ondragover=e=>{e.preventDefault();col.classList.add("over")};col.ondragleave=e=>{if(!col.contains(e.relatedTarget))col.classList.remove("over")};
-    col.ondrop=e=>{e.preventDefault();col.classList.remove("over");const id=e.dataTransfer.getData("text/plain");if(id)plMove(id,col.dataset.col)}});
-  $$("[data-mv]",pg).forEach(s=>s.onchange=()=>{if(s.value)plMove(s.dataset.mv,s.value)});
-  guardLoad((S.called||[]).slice(0,300));
-}
-async function plMove(id,stage){
-  const l=(S.called||[]).find(x=>x.id===id);if(!l)return;const cur=plStage(l);if(cur.st===stage)return;
-  if(PLs.missing)return toast("Moving cards by hand needs the 17th database update. Ask an admin to run it (see SETUP_SUPABASE.md).",{bad:1,ms:7000});
-  const auto=(()=>{const save=PLs.list;PLs.list=PLs.list.filter(x=>x.lead_id!==id);const a=plStage(l).st;PLs.list=save;return a})();
-  const send=stage===auto?"":stage,prev=PLs.list.slice(),pg=$("#pg-pipeline");
-  PLs.hold++;await PLs.busy;   // wait for any load already on its way, then keep the list as we set it
-  PLs.list=PLs.list.filter(x=>x.lead_id!==id);if(send)PLs.list.push({lead_id:id,stage,updated_by:S.me&&S.me.id,updated_at:new Date().toISOString()});
-  if(pg)pg.dataset.sig="";renderPipeline(true);
-  const r=await api("sb_rpc","lead_stage_set",{p_lead:id,p_stage:send}).catch(e=>({ok:false,error:e.message}));
-  PLs.hold--;
-  if(!r||!r.ok){PLs.list=prev;if(pg)pg.dataset.sig="";renderPipeline(true);return toast((r&&r.missing)?"Moving cards by hand needs the 17th database update.":((r&&r.error)||"Couldn't move it."),{bad:1})}
-  PLs.at=Date.now();
-  const n=(PL.find(x=>x[0]===stage)||[])[1];toast(`${l.name} moved to ${n}`);logNote(`Pipeline: ${l.name} moved to ${n}`);
-}
-setInterval(()=>{if(S.ready&&S.page==="pipeline"&&!document.hidden&&!$(".ov.on")&&!$(".pl-card.drag"))renderPipeline(true)},60000);
 
 /* ---------- health: each app reports its version + sync state; admins see everyone ---------- */
 const HL={missing:false,last:0,sig:""};

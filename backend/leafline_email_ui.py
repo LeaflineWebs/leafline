@@ -168,7 +168,7 @@ function emailModal(l,o={}){
       const r=await emDraft({lead,kind,tone,prompt:ask.value.trim(),sender:{name:me.display_name||"",title:(me.ext&&me.ext.title)||"",company:co.name,website:co.website}});
       busy=false;go.disabled=false;go.classList.remove("em-busy");go.removeAttribute("aria-busy");g("emWait").classList.remove("on");
       if(r.ok){show(r.subject,r.body);say("",`Written for ${esc(l.name)}. Read it over before you send it.${r.limit?`<small>${esc(r.used)} of ${esc(r.limit)} emails today</small>`:""}`);
-        go.innerHTML=`${ic("send")}Write again`;hydrateIcons(go);logNote("Email written for "+l.name);return true}
+        go.innerHTML=`${ic("send")}Write again`;hydrateIcons(go);return true}
       if(r.code==="limit"||r.code==="auth"||r.code==="refused"){say("bad",esc(r.error||"Couldn't write that email."));out.hidden=false;return false}
       const t=emTemplate(l,kind,tone);show(t.subject,t.body);
       say("warn",esc(r.code==="no_db"?EM_NEED18+" Here's a plain template for now.":r.code==="offline"?"You're offline, so this is a plain template. Your request wasn't used."

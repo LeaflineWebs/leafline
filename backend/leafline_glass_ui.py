@@ -101,7 +101,7 @@ const LG=(()=>{
     "thick-lens":    {s:-145,f:7,blur:12},   // pop-ups and dialogs: deep bezel, clear prism fringe
     "liquid-mercury":{s:-180,f:9,blur:4},    // switch thumbs: the most bend, on a spring
     "subtle-pane":   {s:-55, f:2,blur:20}};  // sidebar and cards: gentle rim, more frosting for text
-  const SEL=[[".ov .dlg","thick-lens"],[".hcard","thick-lens"],[".bell","thick-lens"],[".remp","thick-lens"],[".thpop","thick-lens"],[".toast","thick-lens"],[".remn","thick-lens"],[".sheet .sp","thick-lens"],
+  const SEL=[[".ov .dlg","thick-lens"],[".hcard","thick-lens"],[".remp","thick-lens"],[".thpop","thick-lens"],[".toast","thick-lens"],[".remn","thick-lens"],[".sheet .sp","thick-lens"],
     [".fpill","frosted-pill"],[".fplus","frosted-pill"],[".top .rb","frosted-pill"],[".top .sync","frosted-pill"],[".top .srch input","frosted-pill"],[".lgt:not(.big)","frosted-pill"],
     [".tgl","liquid-mercury"],
     [".side","subtle-pane"],[".page .card","subtle-pane"],[".page .tm-tile","subtle-pane"],[".page .banner","subtle-pane"],[".page .stat","subtle-pane"],[".page .cstat","subtle-pane"],[".bdgtip","subtle-pane"]];

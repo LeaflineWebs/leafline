@@ -125,7 +125,7 @@ async function renderNiches(q){
   if(!NI.list&&!pg.firstElementChild)pg.innerHTML=`<div class="card empty pop" style="margin-top:30px"><b>Loading niche ideas…</b></div>`;
   await niLoad(!q);
   if(S.page!=="niches")return;
-  const head=`<div class="ni-head"><div><h3>Niche ideas</h3><div class="muted">Kinds of businesses we could focus on: what we'd do for them, why it could work, and the details. Everyone on the team can add ideas, edit them and comment.</div></div><div class="acts"><button class="btn pri" id="niAdd">${ic("plus")}Add a niche idea</button></div></div>`;
+  const head=`<div class="ni-head"><div class="muted">Kinds of businesses we could go after, and what we'd do for them.</div><div class="acts"><button class="btn pri" id="niAdd">${ic("plus")}Add a niche idea</button></div></div>`;
   if(NI.missing){pg.dataset.sig="";pg.innerHTML=`<div class="ni-head"><div><h3>Niche ideas</h3></div></div><div class="card empty pop"><div class="bub">${ic("bulb")}</div><b>Not switched on yet</b><div>${esc(NI_MISSING)}</div></div>`;hydrateIcons(pg);return}
   if(NI.err&&!NI.list){pg.dataset.sig="";pg.innerHTML=`<div class="card empty pop" style="margin-top:30px"><b>Couldn't load niche ideas</b><div>${esc(NI.err)}</div><button class="btn" id="niRetry">Try again</button></div>`;$("#niRetry",pg).onclick=()=>renderNiches(false);return}
   const all=NI.list||[],f=NI.f,rows=niSorted(all.filter(niMatches));
@@ -240,7 +240,7 @@ function niEdit(n){
       const p={id:n.id||null,updated_at:n.updated_at||null,name:nm,status:v("#neSt"),pitch:v("#nePitch").trim(),plan:v("#nePlan"),details:v("#neDet"),search_terms:v("#neFind").trim(),tags};
       b.disabled=true;b.textContent="Saving…";const r=await niRpc("niche_save",{p});b.disabled=false;b.innerHTML=ic("check")+(isNew?"Add idea":"Save");hydrateIcons(b);
       if(!r.ok){e.textContent=niErr(r);if(/Someone else changed|deleted/.test(e.textContent))niLoad(true).then(niRefresh);return}
-      niPut(r.data);guard();cl();toast(isNew?`${r.data.name} added`:"Saved");logNote(isNew?`New niche idea: ${r.data.name}`:`Updated niche idea: ${r.data.name}`);
+      niPut(r.data);guard();cl();toast(isNew?`${r.data.name} added`:"Saved");
       niRefresh();niLoad(true).then(niRefresh)};
     softFocus($(isNew?"#neName":"#nePlan",ov),ov,140)});
 }

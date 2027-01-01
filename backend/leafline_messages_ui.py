@@ -407,7 +407,7 @@ function mxNoteText(n){const who=`<b>${esc(personById(n.actor_id).name)}</b>`,wh
 function mxAlert(n){
   const plain=mxNoteText(n).replace(/<[^>]+>/g,""),body=n.preview?mxPlain(n.preview):"";
   toast(plain+(body?": "+body.slice(0,60):""),{ms:7000,action:{label:"Open",fn:()=>mxOpenAt(n.conversation_id,n.message_id)}});
-  if(n.type==="mention"||n.type==="everyone")logNote(plain);
+  if(n.type==="mention"||n.type==="everyone")
   try{if(getP("msgAlerts",false)&&"Notification" in window&&Notification.permission==="granted"&&document.hidden){
     const x=new Notification(plain,{body:body.slice(0,140),tag:n.id,silent:false});x.onclick=()=>{window.focus();mxOpenAt(n.conversation_id,n.message_id);x.close()}}}catch(e){}
 }

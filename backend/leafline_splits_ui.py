@@ -129,12 +129,12 @@ async function splitModal(localId,day,kind,mode){
         if(changed){
           const r=await api("sb_rpc","deal_split_set",{p_deal:d.rid,p_key:key,p_shares:rows.map(r=>({id:r.id,pct:+r.pct})),p_default:true});
           if(!r||!r.ok){go.disabled=false;err.textContent=(r&&r.missing)?"Splitting needs the 16th database update. Ask an admin to run it.":((r&&r.error)||"Couldn't save the split.");return}
-          logNote("Split "+d.client+(day?" ("+dayFmt(day)+")":"")+": "+splitText(rows));
+          
         }
         if(mode==="confirm"){
           const r=await api("confirm_payment",+localId,day,kind,true);
           if(!r||!r.ok){go.disabled=false;err.textContent=(r&&r.error)||"Couldn't confirm the payment.";return}
-          logNote("Confirmed a "+kind+" payment ("+dayFmt(day)+")");
+          
         }
         close();
         toast(mode==="confirm"?(rows.length>1&&canEdit?"Payment confirmed and split: "+splitText(rows):"Payment confirmed. It now counts as made."):changed?"Split saved: "+splitText(rows):"Nothing changed");

@@ -26,10 +26,10 @@ INV_CSS = r'''
 .iv-tabs button b{min-width:19px;height:19px;padding:0 6px;border-radius:10px;background:rgba(255,255,255,.08);font-size:11px;display:grid;place-items:center}
 .iv-tabs button.on b{background:var(--accent-soft);color:var(--accent-hi)}
 .iv-tabs button.od b{background:rgba(255,120,120,.16);color:#FF9AA0}
-.iv-f{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}
+.iv-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.iv-f .iv-srch{flex:1 1 220px}
 .iv-f .iv-srch{position:relative}.iv-f .iv-srch .ic{position:absolute;left:12px;top:11px;width:18px;height:18px;color:var(--muted);pointer-events:none}
 .iv-f .iv-srch .inp{width:100%;padding-left:38px}
-.iv-f select,.iv-f .inp{width:100%;min-width:0}
+.iv-f select,.iv-f .xtra .inp{flex:1 1 150px;min-width:0}
 .iv-f .iv-clr{height:40px;padding:0 12px;border-radius:14px;color:var(--muted);font-weight:700;font-size:13px}.iv-f .iv-clr:hover{color:var(--text);background:rgba(255,255,255,.05)}
 .iv-rows{padding:0 8px}
 .iv-r{width:100%;display:grid;grid-template-columns:118px minmax(0,1fr) 108px 120px 110px 128px;gap:12px;align-items:center;padding:12px 12px;border-radius:16px;text-align:left;border-top:1px solid var(--line);transition:background-color var(--d-hover) var(--e-out),transform var(--d-card) var(--e-spring)}
@@ -50,9 +50,7 @@ INV_CSS = r'''
 .iv-st.void{background:rgba(255,255,255,.06);color:var(--muted);text-decoration:line-through}
 .iv-empty{padding:40px 20px}
 @media (max-width:860px){
-  .iv-f{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .iv-f .iv-srch{grid-column:1/3}
-  .iv-f .iv-clr{grid-column:1/3}
+  .iv-f select{flex-basis:100%}.iv-f .xtra .inp{flex-basis:130px}
   .iv-bar{padding:10px 12px}
   .iv-rows{padding:0 4px}
   .iv-r{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 10px}
@@ -258,14 +256,14 @@ function invListPage(pg,q){
   const row=i=>`<button class="iv-r" data-iv="${esc(i.id)}"><span class="iv-no">${esc(i.number)}</span><span class="iv-cl"><b>${esc(i.client_name)}</b><small>${esc([i.client_contact,INV.admin&&i.created_name?"by "+i.created_name:""].filter(Boolean).join(" · ")||(i.template_name||""))}</small></span>
      <span class="iv-dt iv-di">${esc(invShort(i.issue_date))}</span><span class="iv-dt">${i.status==="paid"?"Paid "+esc(invShort(i.paid_on)):i.status==="void"?"Voided":"Due "+esc(invShort(i.due_date))}</span><span class="iv-stc">${invPill(i)}</span><span class="iv-amt">${esc(invMoney(i.total,i.currency))}</span></button>`;
   pg.innerHTML=`<div class="iv">
-   <div class="pg-head pop"><div><h3 style="font-size:20px;font-weight:800">Invoices &amp; payments</h3><div class="muted" style="font-size:13px;margin-top:2px;max-width:640px">${INV.admin?"Every invoice on the team. Mark one paid once the money is really in.":"The invoices you've made. An admin marks them paid once the money is in."}</div></div>
+   <div class="pg-head pop"><div><div class="muted" style="font-size:13px;max-width:640px">${INV.admin?"Every invoice on the team. Mark one paid once the money is really in.":"The invoices you've made. An admin marks them paid once the money is in."}</div></div>
     <div class="iv-acts">${INV.admin?`<button class="btn" data-tpl>${ic("note")}Templates</button><button class="btn" data-set>${ic("gear")}Settings</button>`:""}<button class="btn pri" data-new>${ic("plus")}New invoice</button></div></div>
    ${noPay?`<div class="iv-warn pop">${ic("bell")}<div>No e-Transfer email is set yet, so invoices won't show where to send payment. ${INV.admin?`<button data-set>Add it in Settings</button>`:"Ask an admin to add it in Invoices > Settings."}</div></div>`:""}
    <div class="stats">${T("s1","tone-g","receipt","Total invoiced",invSum(issued),`${num(issued.length)} invoice${issued.length===1?"":"s"} issued`)}${T("s2","tone-y","clock","Outstanding",invSum(sent),`${num(sent.length)} waiting for payment`)}${T("s3","tone-o","bell","Overdue",invSum(od),od.length?`${num(od.length)} past the due date`:"Nothing overdue")}${T("s4","tone-g","check","Paid",invSum(paid,"paid"),`${num(paid.length)} paid`)}</div>
    <div class="card iv-list pop"><div class="iv-bar"><div class="iv-tabs" role="tablist" aria-label="Show">${tabs.map(([k,n,c])=>`<button role="tab" data-tab="${k}" class="${f.tab===k?"on":""}${k==="overdue"&&c?" od":""}" aria-selected="${f.tab===k}">${n}<b>${num(c)}</b></button>`).join("")}</div>
-     <div class="iv-f"><div class="iv-srch">${ic("search")}<input class="inp" id="ivQ" placeholder="Search number, client or email" value="${esc(f.q)}" aria-label="Search invoices" autocomplete="off"></div>
-      <select id="ivC" aria-label="Client"><option value="">All clients</option>${clients.map(c=>`<option${c===f.client?" selected":""}>${esc(c)}</option>`).join("")}</select>
-      <input class="inp" type="date" id="ivFrom" value="${esc(f.from)}" aria-label="Invoice date from" title="Invoice date from"><input class="inp" type="date" id="ivTo" value="${esc(f.to)}" aria-label="Invoice date to" title="Invoice date to">
+     <div class="iv-f xtra-w${XTRA.inv?" open":""}"><div class="iv-srch">${ic("search")}<input class="inp" id="ivQ" placeholder="Search number, client or email" value="${esc(f.q)}" aria-label="Search invoices" autocomplete="off"></div>${xtraBtn("inv",[f.client,f.from,f.to].filter(Boolean).length)}
+      <span class="xtra"><select id="ivC" aria-label="Client"><option value="">All clients</option>${clients.map(c=>`<option${c===f.client?" selected":""}>${esc(c)}</option>`).join("")}</select>
+      <input class="inp" type="date" id="ivFrom" value="${esc(f.from)}" aria-label="Invoice date from" title="Invoice date from"><input class="inp" type="date" id="ivTo" value="${esc(f.to)}" aria-label="Invoice date to" title="Invoice date to"></span>
       ${f.q||f.client||f.from||f.to?`<button class="iv-clr" data-clr>Clear</button>`:""}</div></div>
     <div class="iv-rows">${list.length?`<div class="iv-r h" aria-hidden="true"><span>Number</span><span>Client</span><span class="iv-di">Date</span><span>Due</span><span>Status</span><span style="text-align:right">Amount</span></div>${list.map(row).join("")}`
       :`<div class="empty iv-empty"><div class="bub">${ic("receipt")}</div><b>${(INV.list||[]).length?"No invoices match":"No invoices yet"}</b>${(INV.list||[]).length?"Try another tab or clear the filters.":"Make your first one with New invoice."}${(INV.list||[]).length?"":`<button class="btn pri" data-new style="margin-top:8px">${ic("plus")}New invoice</button>`}</div>`}</div></div></div>`;
@@ -419,7 +417,7 @@ async function invSave(pg,status,btn){
   if(!r.ok){err.textContent=invErr(r);return}
   const was=E.id;INV.cur=r.data;INV.E=null;INV.dirty=false;INV.view="view";INV.at=0;invLoad(true);
   toast(was?`Saved ${r.data.number}`:status==="sent"?`Invoice ${r.data.number} issued`:`Draft ${r.data.number} saved`);
-  logNote((was?"Updated":"Created")+" invoice "+r.data.number+" for "+r.data.client_name);invView();
+  invView();
 }
 
 /* ---------- one invoice ---------- */
@@ -520,7 +518,7 @@ function invPayModal(i,after){
       if(Math.abs(amt-(+i.total))>=0.01&&!confirm(`That's ${invMoney(amt,i.currency)}, not the full ${invMoney(i.total,i.currency)}. Mark it paid anyway?`))return;
       const b=$("[data-ok]",ov);invBusy(b,true,"Saving...");
       const r=await invRpc("inv_pay",{p_id:i.id,p_amount:amt,p_on:d,p_method:$("#ipM",ov).value,p_ref:$("#ipR",ov).value.trim(),p_note:$("#ipN",ov).value.trim()});
-      invBusy(b,false);if(!r.ok)return e.textContent=invErr(r);close();logNote(`Invoice ${i.number} marked paid`);after(r,`${i.number} marked paid`)}});
+      invBusy(b,false);if(!r.ok)return e.textContent=invErr(r);close();after(r,`${i.number} marked paid`)}});
 }
 
 /* ---------- settings (admins) ---------- */
@@ -743,11 +741,11 @@ async function invDownload(inv,btn){
     await new Promise(r=>setTimeout(r,30));
     const bytes=invPdf(inv,INV.settings),name=`${inv.number} ${inv.client_name}`.replace(/[^\w.\- ]+/g,"").replace(/\s+/g," ").trim().slice(0,80)+".pdf";
     if(window.leafline&&window.leafline.savePdf){const r=await window.leafline.savePdf(name,bytes);
-      if(r&&r.ok){toast("PDF saved");logNote(`Saved the PDF of ${inv.number}`)}else if(r&&!r.canceled)toast("Couldn't save the PDF: "+(r.error||""),{bad:1});return}
+      if(r&&r.ok){toast("PDF saved");}else if(r&&!r.canceled)toast("Couldn't save the PDF: "+(r.error||""),{bad:1});return}
     const file=new File([bytes],name,{type:"application/pdf"});
     if(isPhone()&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});toast("PDF ready");return}catch(e){if(e&&e.name==="AbortError")return}}
     const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
-    toast("PDF downloaded");logNote(`Downloaded the PDF of ${inv.number}`);
+    toast("PDF downloaded");
   }catch(e){toast("Couldn't make the PDF: "+e.message,{bad:1})}
   finally{invBusy(btn,false)}
 }

@@ -151,17 +151,10 @@ body.sheeton .page,body.sheeton .main{overflow:hidden!important}.sheet .sbk,.she
 .cg-row small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
 .cg-list{display:flex;flex-direction:column;gap:8px;max-height:min(52vh,460px);overflow:auto;margin-top:12px}
 /* dashboard + profits */
-.cl-dash{padding:18px 20px;margin-top:16px}
-.cl-dash .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.cl-dash .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 12px}
-.cl-dash .nums>div{padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.14);border:1px solid var(--line);min-width:0}
-.cl-dash .nums small{display:block;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cl-dash .nums b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
-.cl-dash .qa{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .cl-link{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;margin-top:4px;border-radius:11px;font-size:11.5px;font-weight:700;background:var(--accent-soft);color:var(--accent-hi);border:1px solid var(--accent-line);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cl-link .ic{width:12px;height:12px}
 @media (max-width:1380px){.cl-row{grid-template-columns:minmax(0,2.2fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,1fr)}.cl-row>.c-svc,.cl-row>.c-team{display:none}}
-@media (max-width:1100px){.cp-grid{grid-template-columns:minmax(0,1fr)}.cl-dash .nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1100px){.cp-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:860px){
   .cl-row.hd{display:none}
   .cl-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding:12px}
@@ -174,7 +167,6 @@ body.sheeton .page,body.sheeton .main{overflow:hidden!important}.sheet .sbk,.she
   .cp-tabs{width:100%}.cp-tabs button{flex:1 1 auto;justify-content:center;padding:0 8px}
   .cp-comp{grid-template-columns:minmax(0,1fr) auto}.cp-comp select{grid-column:1/-1}
   .cp-money b{font-size:17px}
-  .cl-dash .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (min-width:861px){.cl-row .lbl{display:none}}
 '''
@@ -315,7 +307,7 @@ async function renderClients(q){
   if(q&&pg.dataset.sig===sig)return;pg.dataset.sig=sig;
   const hadFocus=document.activeElement&&document.activeElement.id==="clQ",selS=hadFocus?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null,top=pg.scrollTop;
   const opt=(v,t,cur)=>`<option value="${esc(v)}"${cur===v?" selected":""}>${esc(t)}</option>`;
-  pg.innerHTML=`<div class="cl-head pop"><div><div class="muted">Everyone you work for. Services and payments come straight from your deals on Profits, so a payment confirmed anywhere shows up here.</div></div>
+  pg.innerHTML=`<div class="cl-head pop"><div><div class="muted">Everyone you work for, what they pay and what they owe.</div></div>
      <div class="acts">${unl.length?`<button class="btn" id="clGroup">${ic("users")}Set up from deals</button>`:""}<button class="btn pri" id="clAdd">${ic("plus")}Add client</button></div></div>
    <div class="stats cl-sum pop">
      <div class="stat"><div class="ico tone-g"><i class="ic">${svg("briefcase")}</i></div><div class="lb">Active clients</div><div class="vl">${num(tot.n)}</div><div class="dl">${tot.pend?`${num(tot.pend)} pending`:"&nbsp;"}</div></div>
@@ -323,14 +315,15 @@ async function renderClients(q){
      <div class="stat"><div class="ico tone-y"><i class="ic">${svg("dollar")}</i></div><div class="lb">Collected</div><div class="vl">${usd(tot.paid)}</div><div class="dl">${usd(tot.month)} this month</div></div>
      <div class="stat"><div class="ico tone-o"><i class="ic">${svg("bell")}</i></div><div class="lb">Outstanding</div><div class="vl${tot.owe>0?" cl-owe":""}">${usd(tot.owe)}</div><div class="dl">${tot.od?`${num(tot.od)} client${tot.od===1?"":"s"} overdue`:"Nothing overdue"}</div></div></div>
    ${unl.length&&!(CLI.list||[]).length?`<div class="cl-sug pop"><span>You have <b>${num(unl.length)}</b> deal${unl.length===1?"":"s"} on Profits. Turn them into clients in one step; nothing about the deals changes.</span><button class="btn pri sm" id="clGroup2">Set up clients</button></div>`:""}
-   <div class="cl-bar pop" role="search">
+   <div class="cl-bar pop xtra-w${XTRA.clients?" open":""}" role="search">
      <div class="cl-qw">${ic("search")}<input class="cl-q" id="clQ" placeholder="Search clients, contacts, services, tags" value="${esc(f.q)}" aria-label="Search clients" autocomplete="off"></div>
      <select id="clSt" aria-label="Status">${opt("current","All current",f.st)}${opt("active","Active",f.st)}${opt("pending","Pending",f.st)}${opt("inactive","Inactive",f.st)}${opt("completed","Completed",f.st)}${opt("archived","Archived",f.st)}${opt("everything","Everything",f.st)}</select>
+     ${xtraBtn("clients",["pay","svc","who","tag"].filter(k=>f[k]&&f[k]!=="all").length+(f.sort!=="name"))}<span class="xtra">
      <select id="clPay" aria-label="Payments">${opt("all","Any payments",f.pay)}${opt("overdue","Payment overdue",f.pay)}${opt("owing","Owes money",f.pay)}${opt("clear","Paid up",f.pay)}${opt("attn","Needs attention",f.pay)}</select>
      <select id="clSvc" aria-label="Services">${opt("all","Any service",f.svc)}${opt("monthly","Monthly services",f.svc)}${opt("once","One-time only",f.svc)}${opt("none","No services yet",f.svc)}</select>
      <select id="clWho" aria-label="Team">${opt("all","Whole team",f.who)}${opt("me","Mine",f.who)}${ppl.filter(p=>p[0]!==(S.me&&S.me.id)).map(p=>opt(p[0],p[1],f.who)).join("")}${opt("none","Nobody assigned",f.who)}</select>
      ${tags.length?`<select id="clTag" aria-label="Tag">${opt("all","Any tag",f.tag)}${tags.map(t=>opt(t,"#"+t,f.tag)).join("")}</select>`:""}
-     <select id="clSort" aria-label="Sort">${opt("name","Name A–Z",f.sort)}${opt("value","Biggest monthly",f.sort)}${opt("owe","Most owing",f.sort)}${opt("paid","Most paid",f.sort)}${opt("next","Next date",f.sort)}${opt("priority","Priority",f.sort)}${opt("updated","Recently changed",f.sort)}</select></div>
+     <select id="clSort" aria-label="Sort">${opt("name","Name A–Z",f.sort)}${opt("value","Biggest monthly",f.sort)}${opt("owe","Most owing",f.sort)}${opt("paid","Most paid",f.sort)}${opt("next","Next date",f.sort)}${opt("priority","Priority",f.sort)}${opt("updated","Recently changed",f.sort)}</select></span></div>
    ${(CLI.list||[]).length?`<div class="cl-list pop" role="list">
        <div class="cl-row hd" aria-hidden="true"><div>Client</div><div>Status</div><div class="c-svc">Services</div><div>Pays</div><div>Paid</div><div>Owing</div><div>Next</div><div class="c-team" style="text-align:right">Team</div></div>
        ${rows.length?rows.map(x=>cliRowHTML(x.c,x.m)).join(""):`<div class="card empty cl-empty"><b>No clients match</b><div>Try another search or filter.</div><button class="btn" id="clClear">Clear filters</button></div>`}</div>`
@@ -393,7 +386,7 @@ async function cliProfile(id,q){
   $$("[data-evx]",pg).forEach(b=>b.onclick=async()=>{if(!confirm("Remove this entry?"))return;const r=await cliRpc("cli_note_delete",{p_id:b.dataset.evx});if(!r.ok)return toast(cliErr(r),{bad:1});toast("Removed");cliChanged(c.id)});
   const add=$("#cpAdd",pg);if(add)add.onclick=async()=>{const body=$("#cpBody",pg).value.trim(),kind=$("#cpKind",pg).value;if(!body)return $("#cpBody",pg).focus();
     add.disabled=true;const r=await cliRpc("cli_note",{p_client:c.id,p_kind:kind,p_body:body});add.disabled=false;if(!r.ok)return toast(cliErr(r),{bad:1});
-    $("#cpBody",pg).value="";toast("Added to the timeline");logNote(`${c.name}: ${body.slice(0,60)}`);cliChanged(c.id)};
+    $("#cpBody",pg).value="";toast("Added to the timeline");cliChanged(c.id)};
   const svcB=$("#cpSvc",pg);if(svcB)svcB.onclick=()=>cliAddService(c);
 }
 document.addEventListener("click",e=>{const mn=$("#pg-clients .cp-menu.on");if(mn&&!e.target.closest(".cp-more"))mn.classList.remove("on")});
@@ -418,7 +411,7 @@ function cliAct(c,m,a,btn,menu){
      $("[data-x]",ov).onclick=close;$("#cdOk",ov).onchange=e=>$("[data-del]",ov).disabled=!e.target.checked;
      $("[data-arch]",ov).onclick=()=>{close();cliAct(c,m,"arch",btn,menu)};
      $("[data-del]",ov).onclick=async()=>{const b=$("[data-del]",ov);b.disabled=true;const r=await cliRpc("cli_delete",{p_id:c.id});if(!r.ok){b.disabled=false;return toast(cliErr(r),{bad:1})}
-       close();toast(`${c.name} deleted`);logNote(`Deleted client ${c.name}`);CLI.cur=null;cliLoad(true).then(()=>{const pg=$("#pg-clients");pg.dataset.sig="";renderClients(false)})}});
+       close();toast(`${c.name} deleted`);CLI.cur=null;cliLoad(true).then(()=>{const pg=$("#pg-clients");pg.dataset.sig="";renderClients(false)})}});
 }
 function cliInvoice(c,d){
   const items=[];if(d){if(+d.upfront>0)items.push({description:d.client+" (upfront)",details:d.notes||"",qty:1,unit_price:(+d.upfront).toFixed(2),taxable:true});
@@ -561,7 +554,7 @@ function cliEdit(c,from){
         team:$$("[data-tm]",ov).filter(x=>x.checked).map(x=>({id:x.dataset.tm,role:($(`[data-tr="${CSS.escape(x.dataset.tm)}"]`,ov)||{value:""}).value.trim()}))};
       b.disabled=true;b.textContent="Saving…";const r=await cliRpc("cli_save",{p});b.disabled=false;b.innerHTML=ic("check")+(isNew?"Add client":"Save");
       if(!r.ok)return e.textContent=cliErr(r);
-      close();toast(isNew?`${r.data.name} added`:"Saved");logNote(isNew?`New client: ${r.data.name}`:`Updated client: ${r.data.name}`);
+      close();toast(isNew?`${r.data.name} added`:"Saved");
       await cliLoad(true);
       if(isNew&&from&&from._deals&&from._deals.length){for(const rid of from._deals)await cliRpc("cli_link",{p_client:r.data.id,p_deal:rid,p_on:true});await cliLoad(true)}
       if(isNew)cliOpen(r.data.id,isNew&&!(from&&from._deals&&from._deals.length)?"svc":"over");else cliChanged(r.data.id)};
@@ -614,16 +607,13 @@ function cliGroupModal(){
         const r=ex?{ok:true,data:ex}:await cliRpc("cli_save",{p:{name:nm,status:"active",team:S.me?[{id:S.me.id,role:""}]:[],start_date:g[i].deals.map(d=>d.closed_at).filter(Boolean).sort()[0]||cliToday()}});
         if(!r.ok){e.textContent=cliErr(r);b.disabled=false;b.innerHTML=ic("check")+"Create clients";return}
         for(const d of g[i].deals)await cliRpc("cli_link",{p_client:r.data.id,p_deal:d.rid,p_on:true});n++}
-      close();toast(`${n} client${n===1?"":"s"} set up`);logNote(`Set up ${n} clients from deals`);await cliLoad(true);const pg=$("#pg-clients");if(pg){pg.dataset.sig="";renderClients(false)}};
+      close();toast(`${n} client${n===1?"":"s"} set up`);await cliLoad(true);const pg=$("#pg-clients");if(pg){pg.dataset.sig="";renderClients(false)}};
   });
 }
 
 /* ---------- connections ---------- */
 /* reload (after any sync / payment / deal change): keep the client page fresh and attach new services */
 {const _reload=reload;reload=async function(){const r=await _reload.apply(this,arguments);try{await cliPending();if(S.page==="clients"&&!$(".ov.on")){const pg=$("#pg-clients");if(CLI.cur)cliProfile(CLI.cur,true);else renderClients(true)}}catch(e){}return r}}
-/* Pipeline: moving a business to Won offers to make it a client */
-{const _mv=plMove;plMove=async function(id,stage){const r=await _mv.apply(this,arguments);if(stage==="won"&&!CLI.missing){const l=(S.called||[]).find(x=>x.id===id);
-  if(l){await cliLoad(false);const ex=(CLI.list||[]).find(c=>c.lead_id===l.id);toast(ex?`${l.name} is already a client`:`${l.name} won. Add them as a client?`,{ms:9000,action:{label:ex?"Open client":"Add client",fn:()=>ex?cliOpen(ex.id):cliFromLead(l)}})}}return r}}
 /* Profits: each deal shows which client it belongs to */
 {const _rp=renderProfits;renderProfits=function(){const r=_rp.apply(this,arguments);cliLoad(false).then(cliDecorateDeals);return r}}
 function cliDecorateDeals(){
@@ -636,26 +626,6 @@ function cliDecorateDeals(){
 }
 /* Invoices made from a deal now point at that deal (its shared id is "rid") */
 if(typeof invFromDeal==="function"){const _ifd=invFromDeal;invFromDeal=function(d){return _ifd.call(this,d&&d.rid?{...d,uuid:d.rid}:d)}}
-/* Dashboard: clients at a glance */
-{const _rd=renderDash;renderDash=function(q){const r=_rd.apply(this,arguments);cliLoad(false).then(()=>cliDash());return r}}
-function cliDash(){
-  const pg=$("#pg-dash");if(!pg||S.page!=="dash"||CLI.missing||!CLI.list)return;
-  const cur=CLI.list.filter(c=>!c.archived_at).map(c=>({c,m:cliMoney(c)})),act=cur.filter(x=>x.c.status==="active");
-  const attn=cur.filter(x=>cliFlags(x.c,x.m).attn).sort((a,b)=>b.m.overdue-a.m.overdue||b.m.owe-a.m.owe).slice(0,4);
-  const mrr=cur.reduce((a,x)=>a+x.m.monthly,0),owe=cur.reduce((a,x)=>a+x.m.owe,0),od=cur.filter(x=>x.m.overdue).length;
-  const html=`<div class="card cl-dash pop" id="clDash"><div class="hd"><h3>Clients</h3><button class="btn sm" data-go="clients">All clients</button></div>
-    ${CLI.list.length?`<div class="nums"><div><small>Active clients</small><b>${num(act.length)}</b></div><div><small>Monthly recurring</small><b>${usd(mrr)}</b></div><div><small>Outstanding</small><b class="${owe>0?"cl-owe":""}">${usd(owe)}</b></div><div><small>Overdue</small><b class="${od?"cl-owe":""}">${num(od)}</b></div></div>
-    ${attn.length?`<div class="cp-sec">Needs attention</div><div class="cp-rows">${attn.map(x=>{const nx=cliNext(x.c,x.m);return `<button type="button" class="cp-r" data-dcl="${esc(x.c.id)}" style="text-align:left"><div style="min-width:0"><b>${esc(x.c.name)}</b><small>${x.m.overdue?`<span class="cl-owe">${usd(x.m.owe)} overdue</span>`:nx?esc(cliDate(nx[0])+" · "+nx[1]):"Pending for a while"}</small></div><div class="amt">${ic("next")}</div></button>`}).join("")}</div>`:'<div class="muted" style="font-size:13px">Nothing needs attention. Every client is paid up.</div>'}`
-    :'<div class="muted" style="font-size:13px;margin-top:6px">Keep track of who you work for, what they pay and what they owe.</div>'}
-    <div class="qa"><button class="btn pri sm" data-qa="add">${ic("plus")}Add client</button>${cur.some(x=>x.m.due.length)?`<button class="btn sm" data-qa="pay">${ic("check")}Record a payment</button>`:""}<button class="btn sm" data-qa="inv">${ic("receipt")}New invoice</button></div></div>`;
-  let el=$("#clDash",pg);const tmp=document.createElement("div");tmp.innerHTML=html;const nu=tmp.firstElementChild;
-  if(el){if(el.innerHTML===nu.innerHTML)return;el.replaceWith(nu)}else{const at=$(".stats",pg);if(!at)return;nu.classList.remove("pop");at.after(nu)}
-  el=nu;hydrateIcons(el);
-  $$("[data-go]",el).forEach(b=>b.onclick=()=>go(b.dataset.go));
-  $$("[data-dcl]",el).forEach(b=>b.onclick=()=>cliOpen(b.dataset.dcl,"money"));
-  $$("[data-qa]",el).forEach(b=>b.onclick=()=>{const a=b.dataset.qa;if(a==="add")cliEdit(null);else if(a==="inv")invLoad(false).then(()=>invStart(null));
-    else{const x=cur.find(y=>y.m.due.length);if(x)cliOpen(x.c.id,"money")}});
-}
 /* keep the list fresh while it's open (other people add clients and notes too) */
 setInterval(()=>{if(S.ready&&S.page==="clients"&&!document.hidden&&!$(".ov.on")&&!(document.activeElement&&document.activeElement.id==="cpBody"&&document.activeElement.value))cliLoad(true).then(()=>{if(CLI.cur)cliProfile(CLI.cur,true);else renderClients(true)})},60000);
 '''

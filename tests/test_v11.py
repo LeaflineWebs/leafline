@@ -194,9 +194,9 @@ with sync_playwright() as p:
     pg.hover(".post .ment"); pg.wait_for_selector(".hcard.on", timeout=4000); check("hovering a tag shows that person's preview", "Tim" in pg.inner_text(".hcard")); pg.mouse.move(5, 5); time.sleep(.6)
     requests.post(F.url + "/rest/v1/posts", headers=h, data=json.dumps({"title": "Nice work @gio", "body": "", "author_id": ids["tim"]}))
     pg.evaluate("loadPosts(true)"); pg.wait_for_function("document.querySelector('#toast').classList.contains('on')", timeout=8000)
-    check("being tagged pops a notification with who did it", "Tim mentioned you" in pg.inner_text("#toast") and any("mentioned you" in n for n in pg.evaluate("S.notes.map(n=>n.text)")))
+    check("being tagged pops a notification with who did it", "Tim mentioned you" in pg.inner_text("#toast"))
     check("your own name is highlighted differently", pg.locator(".post .ment.me").count() >= 1)
-    pg.evaluate("loadPosts(true)"); time.sleep(1); check("the same tag isn't announced twice", pg.evaluate("S.notes.filter(n=>n.text.includes('mentioned you')).length") == 1)
+    pg.evaluate("hideToast();loadPosts(true)"); time.sleep(1); check("the same tag isn't announced twice", not pg.evaluate("document.querySelector('#toast').classList.contains('on')"))
     T = [x for x in F.t["profiles"] if x["username"] == "tim"][0]; T["banner"] = "data:image/png;base64," + base64.b64encode(png.getvalue()).decode()
     pg.evaluate("Object.keys(PBAN).forEach(k=>delete PBAN[k])")
     pg.hover(f".post .au[data-au='{ids['tim']}']"); pg.wait_for_selector(".hcard.on .hb img", timeout=6000)
@@ -255,8 +255,8 @@ with sync_playwright() as p:
     login(m, "tim", "Tim123"); time.sleep(.5)
     check("reduced motion: no flying animation left on screen", m.locator(".flyer").count() == 0)
     check("phone: header picture and bottom tab bar", m.is_visible("#mAvBtn") and m.is_visible("#fmore") and not m.is_visible("#side"))
-    m.tap("#fmore"); m.wait_for_selector("#msheet.show"); check("More opens a sheet with every page", m.locator("#sheetGrid button").count() == 16)   # 11.15 added Invoices, 11.19 Pipeline, 12.0 Clients, 12.2 Niche Ideas
-    m.tap("#sheetGrid [data-go=board]"); time.sleep(1.2)
+    m.tap("#fmore"); m.wait_for_selector("#msheet.show"); check("More opens a sheet with every page", m.locator("#sheetGrid button").count() == 9)   # 12.5: the short menu; the rest are tabs
+    m.tap("#sheetGrid [data-go=team]"); time.sleep(1.2); m.evaluate("document.querySelectorAll('.ov').forEach(x=>x.remove())"); m.tap("#hub [data-go=board]"); time.sleep(1.2)
     check("sheet closes and opens the page", not m.is_visible("#msheet .sp") or m.evaluate("!document.querySelector('#msheet').classList.contains('show')") and m.evaluate("S.page") == "board")
     check("More is lit up when the page lives in the sheet", m.evaluate("document.querySelector('#fmore').classList.contains('on')"))
     for pgname in ("board", "posts", "dash", "called", "calls", "profits", "account", "team"):

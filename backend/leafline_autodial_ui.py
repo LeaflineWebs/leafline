@@ -180,7 +180,7 @@ async function adMark(l,status,btn){
     try{const r=await api("mark",[l.id],status);if(r&&r.ok===false)throw new Error(r.error||"Couldn't mark it")}
     catch(e){$("#adErr").textContent="Couldn't mark it: "+e.message;return}
     delete AD.tries[l.id];AD.done++;AD.i++;adSave();
-    S.find=S.find.filter(x=>x.id!==l.id);delete AD.snap[l.id];logNote(`${l.name} marked "${ST[status].label}" (auto dial)`);
+    S.find=S.find.filter(x=>x.id!==l.id);delete AD.snap[l.id];
     await reload();
     if(status==="orange"){autoFollow("no_answer",[snap]).catch(()=>{});adNext(true);return}
     if(status==="red"){toast(l.name+": "+ST.red.label);adNext(true);return}
@@ -196,7 +196,7 @@ function adStop(){if(!AD.on){adClose();return}const d=AD.done;AD.on=false;AD.pha
   toast(d?`Auto dial stopped. ${d} marked.`:"Auto dial stopped.")}
 /* the button on Find Leads */
 (function(){const tools=$("#pg-find .tools");if(!tools||$("#adBtn"))return;const b=document.createElement("button");b.className="chip";b.id="adBtn";b.type="button";
-  b.title="Call every business on this list, one after another";b.innerHTML=`${ic("phone")}<span>Auto dial</span>`;const ex=$("#fExport");tools.insertBefore(b,ex?ex.nextSibling:null);
+  b.title="Call every business on this list, one after another";b.innerHTML=`${ic("phone")}<span>Auto dial</span>`;tools.insertBefore(b,$("#fltBtn").nextSibling);
   b.onclick=adStart})();
 /* came back to the app (the page may have been closed during a call): pick up where the list was */
 function adResume(){if(AD.on||!S.ready)return;const s=adLoad();if(!s)return;
