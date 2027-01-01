@@ -17,6 +17,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Q, directory=site)); port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 from playwright.sync_api import sync_playwright
+import folds   # opens the folded-away parts (12.6)
 ok = fail = 0
 def check(l, c):
     global ok, fail
@@ -126,7 +127,7 @@ with sync_playwright() as p:
     tabs = pg.evaluate("()=>Object.fromEntries([...document.querySelectorAll('#pg-invoices [data-tab]')].map(b=>[b.dataset.tab,+b.querySelector('b').textContent]))")
     check(f"tab counts: all, drafts, unpaid, overdue, paid ({tabs})", tabs == {"all": 3, "draft": 1, "unpaid": 1, "overdue": 1, "paid": 1, "void": 0})
     stat = pg.inner_text("#pg-invoices .stats")
-    check(f"the totals show invoiced, outstanding, overdue and paid ({stat!r})", "$1,888.60" in stat and "$339.00" in stat and "$1,549.60" in stat)   # the $300 logo gets 13% HST: $339
+    check(f"the totals show outstanding, overdue and paid ({stat!r})", "$339.00" in stat and "$1,549.60" in stat)   # the $300 logo gets 13% HST: $339
     pg.click("#pg-invoices [data-tab=overdue]"); pg.wait_for_timeout(200)
     rows = lambda: pg.evaluate("()=>[...document.querySelectorAll('#pg-invoices [data-iv]')].map(r=>r.querySelector('.iv-cl b').textContent)")
     check("the Overdue tab shows only the overdue one", rows() == ["Cedar Dental"])

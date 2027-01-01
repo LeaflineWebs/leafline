@@ -15,7 +15,7 @@ CLI_CSS = r'''
 .board .gb>*{grid-template-columns:minmax(0,1fr)}
 .stat{min-width:0}.stat .vl{overflow-wrap:anywhere}
 .kc .m>span:empty{display:none}.toast button{flex:none;white-space:nowrap}.toast>span{min-width:0;overflow-wrap:anywhere}
-@media (max-width:860px){#pg-admin .tbl td:first-child{max-width:40vw;white-space:normal;overflow-wrap:anywhere}}
+@media (max-width:860px){#pg-admin .tbl td:first-child{min-width:88px;max-width:40vw;white-space:normal;overflow-wrap:anywhere}}
 .cal-wrap:not(.v-week)>.cside{grid-template-columns:minmax(0,1fr)}.cside,.cside>.card{min-width:0}
 @media (max-width:860px){.nt-list{max-height:min(56vh,440px)}}
 /* the More menu is never taller than the screen: its list scrolls, the bell / theme / sign-out row stays in view */
@@ -33,9 +33,9 @@ body.sheeton .page,body.sheeton .main{overflow:hidden!important}.sheet .sbk,.she
 .cl-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
 .cl-bar .cl-q{flex:1 1 220px;min-width:0;height:40px;padding:0 14px 0 38px;border-radius:14px;background:rgba(0,0,0,.16) no-repeat 12px center;border:1px solid var(--line);color:var(--text)}
 .cl-bar .cl-qw{position:relative;flex:1 1 240px;min-width:0;display:flex}.cl-bar .cl-qw .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--muted);pointer-events:none}
-.cl-bar select{height:40px;min-width:0}
+.cl-bar select{height:40px;min-width:0}.cl-bar #clAdd,.cl-bar #clGroup{order:1}.cl-bar .xtra>select{order:2}
 .cl-list{display:flex;flex-direction:column;gap:6px}
-.cl-row{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1.3fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,1fr) 84px;gap:12px;align-items:center;
+.cl-row{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1.3fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr) 84px;gap:12px;align-items:center;
   width:100%;text-align:left;padding:12px 14px;border-radius:18px;background:rgba(0,0,0,.14);border:1px solid var(--line);transition:background-color var(--d-hover,.15s) var(--e-out,ease),border-color var(--d-hover,.15s) var(--e-out,ease),transform var(--d-card,.3s) var(--e-spring,ease)}
 .cl-row:hover{background:rgba(255,255,255,.045);border-color:var(--line2,var(--line))}
 .cl-row.arch{opacity:.6}
@@ -153,13 +153,13 @@ body.sheeton .page,body.sheeton .main{overflow:hidden!important}.sheet .sbk,.she
 /* dashboard + profits */
 .cl-link{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;margin-top:4px;border-radius:11px;font-size:11.5px;font-weight:700;background:var(--accent-soft);color:var(--accent-hi);border:1px solid var(--accent-line);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cl-link .ic{width:12px;height:12px}
-@media (max-width:1380px){.cl-row{grid-template-columns:minmax(0,2.2fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,1fr)}.cl-row>.c-svc,.cl-row>.c-team{display:none}}
+@media (max-width:1380px){.cl-row{grid-template-columns:minmax(0,2.2fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr)}.cl-row>.c-svc,.cl-row>.c-team{display:none}}
 @media (max-width:1100px){.cp-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:860px){
   .cl-row.hd{display:none}
-  .cl-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding:12px}
+  .cl-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding:12px}
   .cl-row>.cl-nm{grid-column:1/-1}.cl-row>.c-st{grid-column:1/-1;white-space:normal}.cl-row>.c-next{grid-column:1/-1}
-  .cl-row>.c-pay,.cl-row>.c-paid,.cl-row>.c-owe{padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.14);white-space:normal}
+  .cl-row>.c-pay,.cl-row>.c-owe{padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.14);white-space:normal}
   .cl-row .lbl{display:block;font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
   .cl-bar select{flex:1 1 calc(50% - 8px)}
   .cl-sum{grid-template-columns:repeat(2,minmax(0,1fr))!important}
@@ -282,7 +282,6 @@ function cliRowHTML(c,m){
     <div class="cl-cell c-st"><div class="cl-tags">${cliStChip(c)}${cliFlagChips(fl)}</div></div>
     <div class="cl-cell c-svc">${m.deals.length?`<b>${m.deals.length} service${m.deals.length===1?"":"s"}</b><span class="sub">${esc(m.deals.map(d=>d.client).join(", "))}</span>`:'<span class="muted">No services yet</span>'}</div>
     <div class="cl-cell c-pay cl-num"><span class="lbl">Pays</span>${m.monthly?`<b>${usd(m.monthly)}</b>/mo`:m.upfront?`<b>${usd(m.upfront)}</b><span class="sub">one-time</span>`:'<span class="muted">—</span>'}</div>
-    <div class="cl-cell c-paid cl-num"><span class="lbl">Paid</span><b>${usd(m.paid)}</b></div>
     <div class="cl-cell c-owe cl-num"><span class="lbl">Owing</span>${m.owe>0?`<b class="cl-owe">${usd(m.owe)}</b>`:'<span class="cl-ok">Paid up</span>'}</div>
     <div class="cl-cell c-next"><span class="lbl">Next</span>${nx?`<b${nx[0]<today?' class="cl-owe"':""}>${esc(cliDate(nx[0]))}</b><span class="sub">${esc(nx[1])}</span>`:'<span class="muted">Nothing scheduled</span>'}</div>
     <div class="cl-team c-team">${(c.team||[]).slice(0,4).map(t=>{const n=ppl.get(t.id)||"?";return `<span style="background:${hue(n)}" title="${esc(n+(t.role?" · "+t.role:""))}">${esc(initials(n))}</span>`}).join("")}</div>
@@ -307,13 +306,11 @@ async function renderClients(q){
   if(q&&pg.dataset.sig===sig)return;pg.dataset.sig=sig;
   const hadFocus=document.activeElement&&document.activeElement.id==="clQ",selS=hadFocus?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null,top=pg.scrollTop;
   const opt=(v,t,cur)=>`<option value="${esc(v)}"${cur===v?" selected":""}>${esc(t)}</option>`;
-  pg.innerHTML=`<div class="cl-head pop"><div><div class="muted">Everyone you work for, what they pay and what they owe.</div></div>
-     <div class="acts">${unl.length?`<button class="btn" id="clGroup">${ic("users")}Set up from deals</button>`:""}<button class="btn pri" id="clAdd">${ic("plus")}Add client</button></div></div>
-   <div class="stats cl-sum pop">
-     <div class="stat"><div class="ico tone-g"><i class="ic">${svg("briefcase")}</i></div><div class="lb">Active clients</div><div class="vl">${num(tot.n)}</div><div class="dl">${tot.pend?`${num(tot.pend)} pending`:"&nbsp;"}</div></div>
-     <div class="stat"><div class="ico tone-g"><i class="ic">${svg("repeat")}</i></div><div class="lb">Monthly recurring</div><div class="vl">${usd(tot.mrr)}</div><div class="dl">from active services</div></div>
-     <div class="stat"><div class="ico tone-y"><i class="ic">${svg("dollar")}</i></div><div class="lb">Collected</div><div class="vl">${usd(tot.paid)}</div><div class="dl">${usd(tot.month)} this month</div></div>
-     <div class="stat"><div class="ico tone-o"><i class="ic">${svg("bell")}</i></div><div class="lb">Outstanding</div><div class="vl${tot.owe>0?" cl-owe":""}">${usd(tot.owe)}</div><div class="dl">${tot.od?`${num(tot.od)} client${tot.od===1?"":"s"} overdue`:"Nothing overdue"}</div></div></div>
+  pg.innerHTML=`<div class="stats cl-sum pop">
+     <div class="stat"><div class="lb">Active clients</div><div class="vl">${num(tot.n)}</div><div class="dl">${tot.pend?`${num(tot.pend)} pending`:"&nbsp;"}</div></div>
+     <div class="stat"><div class="lb">Monthly recurring</div><div class="vl">${usd(tot.mrr)}</div><div class="dl">from active services</div></div>
+     <div class="stat"><div class="lb">Collected</div><div class="vl">${usd(tot.paid)}</div><div class="dl">${usd(tot.month)} this month</div></div>
+     <div class="stat"><div class="lb">Outstanding</div><div class="vl${tot.owe>0?" cl-owe":""}">${usd(tot.owe)}</div><div class="dl">${tot.od?`${num(tot.od)} client${tot.od===1?"":"s"} overdue`:"Nothing overdue"}</div></div></div>
    ${unl.length&&!(CLI.list||[]).length?`<div class="cl-sug pop"><span>You have <b>${num(unl.length)}</b> deal${unl.length===1?"":"s"} on Profits. Turn them into clients in one step; nothing about the deals changes.</span><button class="btn pri sm" id="clGroup2">Set up clients</button></div>`:""}
    <div class="cl-bar pop xtra-w${XTRA.clients?" open":""}" role="search">
      <div class="cl-qw">${ic("search")}<input class="cl-q" id="clQ" placeholder="Search clients, contacts, services, tags" value="${esc(f.q)}" aria-label="Search clients" autocomplete="off"></div>
@@ -323,9 +320,10 @@ async function renderClients(q){
      <select id="clSvc" aria-label="Services">${opt("all","Any service",f.svc)}${opt("monthly","Monthly services",f.svc)}${opt("once","One-time only",f.svc)}${opt("none","No services yet",f.svc)}</select>
      <select id="clWho" aria-label="Team">${opt("all","Whole team",f.who)}${opt("me","Mine",f.who)}${ppl.filter(p=>p[0]!==(S.me&&S.me.id)).map(p=>opt(p[0],p[1],f.who)).join("")}${opt("none","Nobody assigned",f.who)}</select>
      ${tags.length?`<select id="clTag" aria-label="Tag">${opt("all","Any tag",f.tag)}${tags.map(t=>opt(t,"#"+t,f.tag)).join("")}</select>`:""}
-     <select id="clSort" aria-label="Sort">${opt("name","Name A–Z",f.sort)}${opt("value","Biggest monthly",f.sort)}${opt("owe","Most owing",f.sort)}${opt("paid","Most paid",f.sort)}${opt("next","Next date",f.sort)}${opt("priority","Priority",f.sort)}${opt("updated","Recently changed",f.sort)}</select></span></div>
+     <select id="clSort" aria-label="Sort">${opt("name","Name A–Z",f.sort)}${opt("value","Biggest monthly",f.sort)}${opt("owe","Most owing",f.sort)}${opt("paid","Most paid",f.sort)}${opt("next","Next date",f.sort)}${opt("priority","Priority",f.sort)}${opt("updated","Recently changed",f.sort)}</select></span>
+     ${unl.length?`<button class="btn" id="clGroup">${ic("users")}Set up from deals</button>`:""}<button class="btn pri" id="clAdd">${ic("plus")}Add client</button></div>
    ${(CLI.list||[]).length?`<div class="cl-list pop" role="list">
-       <div class="cl-row hd" aria-hidden="true"><div>Client</div><div>Status</div><div class="c-svc">Services</div><div>Pays</div><div>Paid</div><div>Owing</div><div>Next</div><div class="c-team" style="text-align:right">Team</div></div>
+       <div class="cl-row hd" aria-hidden="true"><div>Client</div><div>Status</div><div class="c-svc">Services</div><div>Pays</div><div>Owing</div><div>Next</div><div class="c-team" style="text-align:right">Team</div></div>
        ${rows.length?rows.map(x=>cliRowHTML(x.c,x.m)).join(""):`<div class="card empty cl-empty"><b>No clients match</b><div>Try another search or filter.</div><button class="btn" id="clClear">Clear filters</button></div>`}</div>`
      :`<div class="card empty cl-empty pop"><div class="bub">${ic("briefcase")}</div><b>No clients yet</b><div>Add the businesses you work for, then add their services. ${unl.length?"Or set them up from the deals you already have.":""}</div><button class="btn pri" id="clAdd2">${ic("plus")}Add your first client</button></div>`}`;
   hydrateIcons(pg);pg.scrollTop=top;
@@ -426,8 +424,8 @@ function cliOverTab(c,m,ppl,tl){
     <div class="card cp-card"><h4>Contact</h4><dl class="cp-kv">${kv("Contact",esc(c.contact))}${kv("Phone",c.phone?telLink(c.phone):"")}${kv("Email",c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:"")}
       ${kv("Business",esc(c.company&&c.company!==c.name?c.company:""))}${kv("Address",esc(c.address))}${kv("Website",c.website?`<a href="${esc(/^https?:/i.test(c.website)?c.website:"https://"+c.website)}" target="_blank" rel="noopener">${esc(c.website.replace(/^https?:\/\//i,""))}</a>`:"")}</dl>
       ${!c.contact&&!c.phone&&!c.email?`<div class="muted" style="font-size:13px">No contact details yet. <button class="btn sm" data-a="edit">Add them</button></div>`:""}</div>
-    <div class="card cp-card"><h4>Details</h4><dl class="cp-kv">${kv("Status",cliStChip(c))}${kv("Priority",esc(CLI_PR[c.priority]||c.priority))}${kv("Client since",esc(cliDate(c.start_date)))}
-      ${kv("Next date",c.next_date?`<b${c.next_date<cliToday()?' class="cl-owe"':""}>${esc(cliDate(c.next_date))}</b>${c.next_label?" · "+esc(c.next_label):""}`:"")}${kv("Tags",(c.tags||[]).map(t=>`<span class="cl-tag">#${esc(t)}</span>`).join(" "))}${kv("Added by",esc(c.created_name||""))}</dl></div>
+    <div class="card cp-card"><h4>Details</h4><dl class="cp-kv">${c.priority&&c.priority!=="normal"?kv("Priority",esc(CLI_PR[c.priority]||c.priority)):""}${kv("Client since",esc(cliDate(c.start_date)))}
+      ${kv("Next date",c.next_date?`<b${c.next_date<cliToday()?' class="cl-owe"':""}>${esc(cliDate(c.next_date))}</b>${c.next_label?" · "+esc(c.next_label):""}`:"")}${kv("Added by",esc(c.created_name||""))}</dl></div>
     ${c.notes?`<div class="card cp-card"><h4>Internal notes</h4><div class="cp-notes">${esc(c.notes)}</div></div>`:""}
    </div><div>
     <div class="card cp-card"><h4>Money <button class="btn sm" data-tab="money">Details</button></h4><div class="cp-money">
@@ -436,7 +434,6 @@ function cliOverTab(c,m,ppl,tl){
       <div><small>Owing</small><b class="${m.owe>0?"cl-owe":"cl-ok"}">${m.owe>0?usd(m.owe):"Paid up"}</b><span>${m.overdue?`${m.overdue} overdue`:m.due.length?`${m.due.length} to confirm`:"Nothing due"}</span></div>
       <div><small>Next payment</small><b>${m.next?usd(m.next.amt):"—"}</b><span>${m.next?esc(cliDate(m.next.date)):"None scheduled"}</span></div></div></div>
     <div class="card cp-card"><h4>Team <button class="btn sm" data-a="edit">Change</button></h4>${(c.team||[]).length?`<div class="cp-team">${c.team.map(t=>{const n=ppl.get(t.id)||"Former teammate";return `<div>${cliAv(n)}<div style="min-width:0"><b>${esc(n)}</b><small>${esc(t.role||"No responsibility written")}</small></div></div>`}).join("")}</div>`:`<div class="muted" style="font-size:13px">Nobody assigned yet.</div>`}</div>
-    <div class="card cp-card"><h4>Latest <button class="btn sm" data-tab="act">All activity</button></h4>${tl.length?`<div class="cp-tl">${tl.slice(0,4).map(cliEvHTML).join("")}</div>`:'<div class="muted" style="font-size:13px">Nothing yet.</div>'}</div>
    </div></div>`;
 }
 function cliSvcTab(c,m){
@@ -516,17 +513,19 @@ function cliEdit(c,from){
   /* 12.3: people already on the client who aren't in the team list any more (deactivated) stay on it unless someone unticks them */
   const gone=(c.team||[]).filter(t=>!known.has(t.id)).map(t=>{const q=(S.people||[]).find(x=>x.id===t.id);return [t.id,(q&&(q.display_name||q.username))||"Former teammate",1]});
   const ppl=[...teamList(),...gone].sort((a,b)=>(onT.has(b[0])-onT.has(a[0]))||a[1].localeCompare(b[1]));
-  openModal(`<h2>${isNew?"Add a client":"Edit "+esc(c.name)}</h2><p class="muted" style="margin:6px 0 0;font-size:13px">Only the name is needed. Add services (what they pay) after saving.</p>
+  openModal(`<h2>${isNew?"Add a client":"Edit "+esc(c.name)}</h2><p class="muted" style="margin:6px 0 0;font-size:13px">Only the name is needed.</p>
    <div class="fg">
     <div style="grid-column:1/3"><label class="l" for="ceName">Client name</label><input class="inp" id="ceName" maxlength="120" value="${esc(c.name)}" placeholder="e.g. Maple Roofing"></div>
-    <div><label class="l" for="ceCo">Business / company</label><input class="inp" id="ceCo" maxlength="120" value="${esc(c.company)}" placeholder="If different"></div>
     <div><label class="l" for="ceCt">Contact person</label><input class="inp" id="ceCt" maxlength="120" value="${esc(c.contact)}" placeholder="Who you talk to"></div>
     <div><label class="l" for="cePh">Phone</label><input class="inp" id="cePh" maxlength="40" inputmode="tel" value="${esc(c.phone)}"></div>
     <div><label class="l" for="ceEm">Email</label><input class="inp" id="ceEm" maxlength="160" type="email" value="${esc(c.email)}"></div>
-    <div style="grid-column:1/3"><label class="l" for="ceAd">Address</label><input class="inp" id="ceAd" maxlength="300" value="${esc(c.address)}"></div>
-    <div><label class="l" for="ceWeb">Website</label><input class="inp" id="ceWeb" maxlength="300" value="${esc(c.website)}"></div>
-    <div><label class="l" for="ceTags">Tags</label><input class="inp" id="ceTags" maxlength="300" value="${esc((c.tags||[]).join(", "))}" placeholder="e.g. Website, SEO, Roofing"></div>
     <div><label class="l" for="ceSt">Status</label><select class="inp" id="ceSt">${Object.entries(CLI_ST).map(([k,n])=>`<option value="${k}"${c.status===k?" selected":""}>${n}</option>`).join("")}</select></div>
+    <div style="grid-column:1/3"><label class="l" for="ceNotes">Internal notes</label><textarea class="inp" id="ceNotes" rows="3" maxlength="4000" placeholder="Only your team sees these">${esc(c.notes)}</textarea></div>
+    ${moreBox("client","More: team, dates, address and tags",`<div class="fg">
+    <div><label class="l" for="ceCo">Business / company</label><input class="inp" id="ceCo" maxlength="120" value="${esc(c.company)}" placeholder="If different"></div>
+    <div><label class="l" for="ceWeb">Website</label><input class="inp" id="ceWeb" maxlength="300" value="${esc(c.website)}"></div>
+    <div style="grid-column:1/3"><label class="l" for="ceAd">Address</label><input class="inp" id="ceAd" maxlength="300" value="${esc(c.address)}"></div>
+    <div><label class="l" for="ceTags">Tags</label><input class="inp" id="ceTags" maxlength="300" value="${esc((c.tags||[]).join(", "))}" placeholder="e.g. Website, SEO, Roofing"></div>
     <div><label class="l" for="cePr">Priority</label><select class="inp" id="cePr">${Object.entries(CLI_PR).map(([k,n])=>`<option value="${k}"${c.priority===k?" selected":""}>${n}</option>`).join("")}</select></div>
     <div><label class="l" for="ceStart">Client since</label><input class="inp" id="ceStart" type="date" value="${esc(c.start_date||"")}"></div>
     <div><label class="l" for="ceNext">Next important date</label><input class="inp" id="ceNext" type="date" value="${esc(c.next_date||"")}"></div>
@@ -534,7 +533,7 @@ function cliEdit(c,from){
     <div style="grid-column:1/3"><div class="ce-tmh"><div class="l" id="ceTmL">Who's connected to this client <span class="muted">(and what each one does)</span></div><span class="cnt" id="ceTmN" aria-live="polite"></span></div>
      ${ppl.length>6?`<input class="inp ce-tmq" id="ceTmQ" type="search" placeholder="Find a teammate" aria-label="Find a teammate">`:""}
      <div class="ce-team" role="group" aria-labelledby="ceTmL">${ppl.map(([id,n,g])=>`<label data-tn="${esc(n.toLowerCase())}"${g?' class="gone" title="No longer on the active team"':""}><input type="checkbox" data-tm="${esc(id)}"${onT.has(id)?" checked":""}>${cliAv(n)}<span style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</span><input class="inp" data-tr="${esc(id)}" maxlength="80" value="${esc(onT.get(id)||"")}" placeholder="Responsibility"></span></label>`).join("")}<div class="none" id="ceTmNone" hidden>Nobody by that name.</div></div></div>
-    <div style="grid-column:1/3"><label class="l" for="ceNotes">Internal notes</label><textarea class="inp" id="ceNotes" rows="3" maxlength="4000" placeholder="Only your team sees these">${esc(c.notes)}</textarea></div>
+    </div>`).replace('class="more"','class="more wide"')}
    </div><div id="ceErr" role="alert" style="color:#FF9AA0;font-size:13px;min-height:18px"></div>
    <div class="rem-acts"><span class="rem-sp"></span><button class="btn" data-x>Cancel</button><button class="btn pri" data-ok>${ic("check")}${isNew?"Add client":"Save"}</button></div>`,(ov,close)=>{
     $("[data-x]",ov).onclick=close;

@@ -25,6 +25,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Q, directory=site)); port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 from playwright.sync_api import sync_playwright
+import folds   # opens the folded-away parts (12.6)
 ok = fail = 0
 def chk(name, c, extra=""):
     global ok, fail

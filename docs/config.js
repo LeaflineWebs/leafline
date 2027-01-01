@@ -1,1 +1,1 @@
-window.LF_CONFIG={"url": "https://yvpmgmuthrmzievgdifw.supabase.co", "key": "sb_publishable_6ssgQB4Z9D3lYtBtL3m8uA_B4w0fFiQ", "version": "12.5.0", "build": "12.5.0-d6ec06d4"};
+window.LF_CONFIG={"url": "https://yvpmgmuthrmzievgdifw.supabase.co", "key": "sb_publishable_6ssgQB4Z9D3lYtBtL3m8uA_B4w0fFiQ", "version": "12.6.0", "build": "12.6.0-5be339b9"};

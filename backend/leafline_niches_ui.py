@@ -125,7 +125,6 @@ async function renderNiches(q){
   if(!NI.list&&!pg.firstElementChild)pg.innerHTML=`<div class="card empty pop" style="margin-top:30px"><b>Loading niche ideas…</b></div>`;
   await niLoad(!q);
   if(S.page!=="niches")return;
-  const head=`<div class="ni-head"><div class="muted">Kinds of businesses we could go after, and what we'd do for them.</div><div class="acts"><button class="btn pri" id="niAdd">${ic("plus")}Add a niche idea</button></div></div>`;
   if(NI.missing){pg.dataset.sig="";pg.innerHTML=`<div class="ni-head"><div><h3>Niche ideas</h3></div></div><div class="card empty pop"><div class="bub">${ic("bulb")}</div><b>Not switched on yet</b><div>${esc(NI_MISSING)}</div></div>`;hydrateIcons(pg);return}
   if(NI.err&&!NI.list){pg.dataset.sig="";pg.innerHTML=`<div class="card empty pop" style="margin-top:30px"><b>Couldn't load niche ideas</b><div>${esc(NI.err)}</div><button class="btn" id="niRetry">Try again</button></div>`;$("#niRetry",pg).onclick=()=>renderNiches(false);return}
   const all=NI.list||[],f=NI.f,rows=niSorted(all.filter(niMatches));
@@ -134,15 +133,15 @@ async function renderNiches(q){
   const qa=document.activeElement,hadQ=qa&&qa.id==="niQ",sel=hadQ?[qa.selectionStart,qa.selectionEnd]:null,top=pg.scrollTop;
   const cnt=k=>all.filter(n=>k==="open"?n.status!=="dropped":k==="all"?true:n.status===k).length;
   const chips=[["open","Open"],...Object.entries(NI_ST),["all","All"]].filter(([k])=>k==="open"||k==="all"||cnt(k)>0||f.st===k);
-  pg.innerHTML=head+(all.length?`<div class="ni-bar">
+  pg.innerHTML=(all.length?`<div class="ni-bar">
       <label class="ni-qw"><i class="ic" data-ic="search"></i><input class="ni-q" id="niQ" placeholder="Search ideas, plans, details, comments" value="${esc(f.q)}" aria-label="Search niche ideas" autocomplete="off"></label>
       <select class="inp" id="niSort" aria-label="Sort">${[["updated","Recently changed"],["added","Newest added"],["name","Name"],["status","Furthest along"]].map(([k,t])=>`<option value="${k}"${f.sort===k?" selected":""}>${t}</option>`).join("")}</select>
-    </div>
+    <button class="btn pri" id="niAdd">${ic("plus")}Add a niche idea</button></div>
     <div class="ni-counts" role="group" aria-label="Filter by status">${chips.map(([k,t])=>`<button type="button" data-st="${k}" class="${f.st===k?"on":""}" aria-pressed="${f.st===k}">${esc(t)}<b>${cnt(k)}</b></button>`).join("")}</div>
     ${rows.length?`<div class="ni-grid" role="list">${rows.map(niCardHTML).join("")}</div>`:`<div class="card empty ni-empty"><b>No ideas match</b><div>Try another search or status.</div></div>`}`
     :`<div class="card empty ni-empty pop"><div class="bub">${ic("bulb")}</div><b>No niche ideas yet</b><div>Write down the first one: a kind of business we could go after and what we'd do for them.</div><button class="btn pri" id="niAdd2">${ic("plus")}Add a niche idea</button></div>`);
   hydrateIcons(pg);pg.scrollTop=top;
-  $("#niAdd",pg).onclick=()=>niEdit(null);const a2=$("#niAdd2",pg);if(a2)a2.onclick=()=>niEdit(null);
+  const a1=$("#niAdd",pg);if(a1)a1.onclick=()=>niEdit(null);const a2=$("#niAdd2",pg);if(a2)a2.onclick=()=>niEdit(null);
   const qi=$("#niQ",pg);
   if(qi){qi.oninput=()=>{NI.f.q=qi.value;renderNiches(true)};if(hadQ){qi.focus();try{qi.setSelectionRange(sel[0],sel[1])}catch(e){}}}
   const so=$("#niSort",pg);if(so)so.onchange=()=>{NI.f.sort=so.value;niPersist();renderNiches(true)};

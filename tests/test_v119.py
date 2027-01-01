@@ -12,6 +12,7 @@ for p in F.t["profiles"]: p["must_change_password"] = False
 import leafline_backend as B
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+import folds   # opens the folded-away parts (12.6)
 ok = fail = 0
 def check(l, c):
     global ok, fail

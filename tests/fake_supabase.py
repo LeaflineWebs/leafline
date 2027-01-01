@@ -2,6 +2,7 @@
 Mimics: password/refresh login, bearer tokens, eq/gte filters, order/limit/offset, on_conflict + ignore-duplicates,
 version/updated_at bump on PATCH, unique phone + client_op_id (409/23505), FK on events.lead_id (409/23503),
 admin-only delete for leads/deals. It does NOT test real Postgres RLS or the SQL file."""
+import os, sys, tempfile
 import json, re, socket, threading, time, uuid
 from zoneinfo import ZoneInfo
 from datetime import datetime, timezone
@@ -22,6 +23,10 @@ class Fake:
         self.down = False; self.done_cap = True; self.avatar_cap = True; self.pext_cap = True; self.drop_next_write = False; self.expire_tokens = False; self.n = 0; self.reqlog = []; self.paused = False; self.sig_cap = True
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), self._handler())
         self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+        # safety: a test that forgets its own setup must never open the real app folder or reach the real database
+        os.environ["SUPABASE_URL"] = self.url
+        if os.path.isdir(os.path.join(os.path.expanduser("~"), "LeaflineLeadFinder")):
+            os.environ["LEAFLINE_DATA"] = tempfile.mkdtemp()
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
 
     def add_user(self, name, pw, role="employee"):

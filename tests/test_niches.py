@@ -60,7 +60,7 @@ with sync_playwright() as p:
     check("an empty board invites the first idea", "No niche ideas yet" in pg.inner_text("#pg-niches") and pg.is_visible("#niAdd2"))
 
     print("2. adding an idea")
-    pg.click("#niAdd"); pg.wait_for_selector(".ov.on #neName")
+    pg.click("#niAdd2"); pg.wait_for_selector(".ov.on #neName")
     pg.click(".ov.on [data-ok]"); pg.wait_for_timeout(300)
     check("a name is needed", "Type the niche's name" in pg.inner_text("#neErr") and not F.t["niches"])
     pg.fill("#neName", "Dentists"); pg.select_option("#neSt", "researching"); pg.fill("#neFind", "Dentist")

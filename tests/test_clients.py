@@ -26,6 +26,7 @@ F.t["leads"].append(dict(id="L9", name="Pine Spa", phone="(519) 555-0109", owner
 import leafline_backend as B
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+import folds   # opens the folded-away parts (12.6)
 ok = fail = 0
 def check(l, c, extra=None):
     global ok, fail
@@ -103,7 +104,7 @@ with sync_playwright() as p:
     print("3. a client's profile")
     pg.click("#pg-clients .cl-row:has-text('Maple Roofing')"); pg.wait_for_selector(".cp-top")
     t = pg.inner_text("#pg-clients").lower()
-    check("the overview: status, money at a glance, team, latest activity", all(x in t for x in ("active", "paid so far", "owing", "team", "gio", "latest")), t[:400])
+    check("the overview: status, money at a glance, team", all(x in t for x in ("active", "paid so far", "owing", "team", "gio")), t[:400])
     check("'Record payment' is offered because a payment is due", pg.is_visible("[data-a=pay]"))
     pg.click("[data-tab=svc]"); pg.wait_for_timeout(600)
     t = pg.inner_text("#pg-clients .cp-body")

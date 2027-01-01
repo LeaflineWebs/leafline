@@ -9,6 +9,7 @@ for n in ("gio", "james"): F.add_user(n, n.title() + "123", "admin" if n == "jam
 import leafline_backend as B
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+import folds   # opens the folded-away parts (12.6)
 api = B.Api(); srv = ThreadingHTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler); port = srv.server_address[1]
 srv.RequestHandlerClass = B.make_handler(api, port, "tok"); srv.daemon_threads = True
 threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -58,7 +59,7 @@ with sync_playwright() as p:
     pg.click("#nav [data-go=team]"); pg.wait_for_selector(".tm-p", timeout=10000)
     txt = pg.inner_text("#pg-team")
     check("team page lists every active employee with live numbers", "Gio" in txt and "James" in txt and pg.locator(".tm-p").count() == 2)
-    check("totals: 4 calls, 1 meeting, 1 sale; activity feed shown", pg.locator(".tm-tile b").nth(0).inner_text() == "4" and pg.locator(".tm-tile b").nth(3).inner_text() == "1" and "booked a meeting" in txt)
+    check("totals: 4 calls, 1 meeting, 1 sale; activity feed shown", pg.locator(".tm-tile b").nth(0).inner_text() == "4" and pg.locator(".tm-tile b").nth(1).inner_text() == "1" and pg.locator(".tm-tile b").nth(2).inner_text() == "1" and "booked a meeting" in txt)
     check("signed-in employee's card is highlighted", "Gio" in pg.locator(".tm-p.me h3").inner_text())
     pg.screenshot(path="/tmp/ui_team.png")
     pg.click("#nav [data-go=calendar]"); pg.wait_for_timeout(600)

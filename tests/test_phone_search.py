@@ -24,6 +24,7 @@ srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Q, dir
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 import leafline_backend as B
 from playwright.sync_api import sync_playwright
+import folds   # opens the folded-away parts (12.6)
 ok = fail = 0
 def check(l, c):
     global ok, fail

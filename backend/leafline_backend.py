@@ -17,7 +17,7 @@ import requests
 import leafline_sync as lsync
 
 BASE = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
-DATA = os.path.join(os.path.expanduser("~"), "LeaflineLeadFinder")
+DATA = os.environ.get("LEAFLINE_DATA") or os.path.join(os.path.expanduser("~"), "LeaflineLeadFinder")   # LEAFLINE_DATA: tests only
 os.makedirs(DATA, exist_ok=True)
 DB = os.path.join(DATA, "leads_v2.db")
 PROFILE = os.path.join(DATA, "profile.json")
@@ -2266,7 +2266,7 @@ button.grp[aria-expanded="false"]{color:var(--muted)}button.grp[aria-expanded="f
 .tb button,.tb .tbc{min-width:32px;height:32px;padding:0 8px;border-radius:10px;display:inline-grid;place-items:center;font-size:14px;font-weight:700;color:var(--text);cursor:pointer;position:relative}
 .tb button:hover,.tb .tbc:hover{background:rgba(255,255,255,.1)}.tb button.on{background:var(--accent);color:var(--accent-text)}
 .tb select{height:32px;border-radius:10px;font-size:12.5px;padding-left:8px}
-.tb i.sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.tb .xtra-b{height:32px;padding:0 10px;display:inline-flex;font-size:12.5px;margin-left:auto}.tb i.sep{width:1px;height:22px;background:var(--line);margin:0 4px}
 .tb .tbc input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .tb .tbc .a{border-bottom:4px solid var(--tbc,#fff);line-height:15px}
 .tb svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
@@ -2309,7 +2309,7 @@ mark.hit{background:#FFD60A;color:#111;border-radius:3px}
 /* call log */
 .cl{display:grid;gap:14px;padding-bottom:90px}
 .cl-f{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;padding:14px 16px}
-.cl-f>div{display:grid;gap:4px}.cl-f .inp,.cl-f select{height:38px}
+.cl-f>div,.cl-f .xtra>div{display:grid;gap:4px}.cl-br{flex-basis:100%;height:0}.cl-f .inp,.cl-f select{height:38px}
 .cl-sum{display:flex;gap:8px;flex-wrap:wrap}
 .op{display:inline-block;padding:3px 11px;border-radius:12px;font-size:12px;font-weight:800;white-space:nowrap}
 .cl-sum button{display:inline-flex;gap:8px;align-items:center;padding:5px 12px 5px 6px;border-radius:18px;background:var(--panel);border:1px solid var(--line);font-size:13px;font-weight:700}
@@ -2567,6 +2567,15 @@ img.fade{opacity:0;transition:opacity var(--d-card) var(--e-out)}img.fade.ok{opa
 .hub button{height:36px;padding:0 18px;border-radius:12px;font-weight:700;font-size:13.5px;color:var(--text2);white-space:nowrap;transition:color var(--d-hover) var(--e-out),background-color var(--d-hover) var(--e-out)}
 .hub button:hover{color:var(--text)}.hub button.on{background:var(--accent-soft);color:var(--text);box-shadow:inset 0 0 0 1px var(--accent-line)}
 .hub b{margin-left:7px;padding:1px 7px;border-radius:9px;font-size:11.5px;background:var(--accent);color:var(--accent-text)}
+.more{border-radius:16px;background:rgba(0,0,0,.14);margin-top:4px}.more>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;cursor:pointer;list-style:none;font-size:13.5px;font-weight:700;color:var(--text2);border-radius:16px}
+.more>summary::-webkit-details-marker{display:none}.more>summary .ic{width:16px;height:16px;transition:transform .2s}.more[open]>summary .ic{transform:rotate(90deg)}.more>summary:hover{color:var(--text)}
+.more>summary:focus-visible,.fh:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.more-in{padding:2px 14px 14px}.more-in .fg{margin:0}.more-in>.facts{margin:0}.more.span,.more.wide{grid-column:1/-1}
+.fh{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:32px;text-align:left;font:inherit;color:inherit}.fh .ic{width:18px;height:18px;color:var(--muted);transition:transform .2s;transform:rotate(-90deg)}
+.fold-c.shut>:not(h3){display:none!important}.fold-c.shut .fh .ic{transform:rotate(90deg)}.fold-c.shut{padding-top:14px!important;padding-bottom:14px!important}.fold-c.shut h3{margin:0}.accr:has(.fold-c){gap:12px}.ad:has(.fold-c){gap:12px}
+#pg-team .tm-stkc .stk-bar,#pg-team .tm-stkc small{display:none}#pg-team .tm-stkc{margin-top:10px;padding-top:10px}
+.stats.iv-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media (max-width:860px){.stats.iv-3 .stat{padding:12px 10px}.stats.iv-3 .vl{font-size:clamp(14px,4.3vw,20px)!important;white-space:nowrap}.stats.iv-3 .dl{font-size:11px}#pg-clients .cl-bar #clAdd,#pg-invoices [data-new],.cal-head>[data-addev]{flex:1 1 100%;justify-content:center}#pg-invoices .pg-head,#pg-invoices .iv-acts{width:100%}}
+.cal-head .xtra-w{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}.cal-filters{margin-left:0!important}
 .xtra{display:contents}.xtra-w:not(.open) .xtra{display:none}.xtra-b{height:40px}
 .fcard:not(.run) .pbar,.fcard .sline:has(#sText:empty){display:none}
 @media (min-width:861px){.sync.synced span{display:none}.sync.synced{width:38px;padding:0;justify-content:center}#pg-called .cstats{display:none}}
@@ -3591,7 +3600,7 @@ function copyText(t){
 
 /* ---------------- data helpers ---------------- */
 const match=l=>{if(!S.q)return true;const q=S.q.toLowerCase();return (l.name+" "+l.phone+" "+l.owner+" "+l.btype+" "+l.address).toLowerCase().includes(q)};
-const openPill=l=>`<span class="pill ${l.open}">${l.open==="open"?"Open now":l.open==="closed"?"Closed":"Hours N/A"}</span>`;
+const openPill=l=>l.open==="open"||l.open==="closed"?`<span class="pill ${l.open}">${l.open==="open"?"Open now":"Closed"}</span>`:"";   /* hours not known: show nothing */
 const reviewTxt=l=>l.reviews===NA?"No reviews yet":"★ "+(l.rating===NA?"":l.rating+" · ")+num(l.reviews)+" review"+(+l.reviews===1?"":"s");
 const hoursShort=l=>l.hours&&l.hours!==NA?(l.hours==="Closed"?"Closed today":l.hours):"Hours N/A";
 const hoursTxt=l=>l.hours&&l.hours!==NA?(l.hours==="Closed"?"Closed today":"Today "+l.hours)+(l.open_note?" · "+l.open_note:""):"Hours N/A";
@@ -3755,7 +3764,15 @@ function paintHub(){const el=$("#hub"),h=hubFor(S.page);el.hidden=!h;
   if(el.dataset.v!==html){el.dataset.v=html;el.innerHTML=html}}
 /* "Filters" buttons: the choices people rarely touch stay folded away until asked for */
 const XTRA={};
-const xtraBtn=(k,n)=>`<button type="button" class="chip xtra-b${XTRA[k]||n?" on":""}" data-xtra="${k}" aria-expanded="${!!XTRA[k]}">${ic("filter")}<span>Filters</span>${n?`<b class="fltn">${n}</b>`:""}</button>`;
+/* 12.6: fold-away boxes. moreBox() hides the rarely used part of a form behind one line; foldCards() shuts whole cards on Settings and Admin.
+   What you open stays open until the app is closed. */
+const MORE={};
+const moreBox=(k,label,html)=>`<details class="more" data-more="${k}"${MORE[k]?" open":""}><summary>${ic("next")}<span>${label}</span></summary><div class="more-in">${html}</div></details>`;
+document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details[data-more]"))MORE[d.dataset.more]=d.open},true);
+function foldCards(pg,sel,open){$$(sel,pg).forEach(c=>{const h=$("h3",c);if(!h||$(".fh",h))return;const k="card:"+(c.id||h.textContent);if(MORE[k]===undefined)MORE[k]=open.includes(c.id);
+  c.classList.add("fold-c");h.innerHTML=`<button type="button" class="fh"><span>${h.innerHTML}</span>${ic("next")}</button>`;const b=$(".fh",h),set=()=>{c.classList.toggle("shut",!MORE[k]);b.setAttribute("aria-expanded",String(!!MORE[k]))};
+  b.onclick=()=>{MORE[k]=!MORE[k];set()};set();hydrateIcons(h)})}
+const xtraBtn=(k,n,t)=>`<button type="button" class="chip xtra-b${XTRA[k]||n?" on":""}" data-xtra="${k}" aria-expanded="${!!XTRA[k]}">${ic(t?"dots":"filter")}<span>${t||"Filters"}</span>${n?`<b class="fltn">${n}</b>`:""}</button>`;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-xtra]");if(!b)return;const k=b.dataset.xtra,on=XTRA[k]=!XTRA[k];b.setAttribute("aria-expanded",String(on));b.classList.toggle("on",on||!!$(".fltn",b));b.closest(".xtra-w").classList.toggle("open",on)});
 let navToken=0;
 async function go(p,force){
@@ -3863,7 +3880,7 @@ function renderDash(q){
     ${S.me?`<div class="hz-stk tm-stkc" data-stk="${esc(S.me.id)}"></div>`:`<div class="goal"><span>Today's calls: ${st.today_calls} of ${st.goal}</span><div class="tr"><div class="fl" data-w="${pct}"></div></div><span>${pct}%</span></div>`}
     <button class="btn pri" data-go="find"><i class="ic">${svg(window.LF_API?"phone":"plus")}</i>${window.LF_API?"Start calling":"Find new leads"}</button></div>
    ${callbackQueue()}${moneyTile(st.money,340)}</div>
-  <div class="stats">${sCards.map(c=>`<div class="stat ${c.c} pop"><div class="ico ${c.tone||"tone-g"}"><i class="ic">${svg(c.ico)}</i></div>${spark(c.sp,c.col)}<div class="lb">${c.lb}</div><div class="vl" data-n="${c.v}" data-d="${c.dec}" data-s="${c.suf}">0</div><div class="dl">${c.dl}</div></div>`).join("")}</div>
+  <div class="stats">${sCards.map(c=>`<div class="stat ${c.c} pop"><div class="lb">${c.lb}</div><div class="vl" data-n="${c.v}" data-d="${c.dec}" data-s="${c.suf}">0</div><div class="dl">${c.dl}</div></div>`).join("")}</div>
   <div class="card chart-c pop"><div class="hd"><h3>Activity, last 7 days</h3><div class="legend"><span><i style="background:var(--accent)"></i>Calls</span><span><i style="background:#E9C15A"></i>Meetings set up</span></div></div>
     ${barChart({labels:st.labels,hi:6,aria:"Calls and meetings per day for the last 7 days",series:[{v:sg.calls,c:"b0",name:"Calls"},{v:sg.meets,c:"b1",name:"Meetings"}],tips:sg.calls.map((v,k)=>`${num(v)} call${v===1?"":"s"} · ${num(sg.meets[k])} meeting${sg.meets[k]===1?"":"s"}`)})}</div>`;
   hydrateIcons(pg);wireQueue(pg);paintStreaks();const had=!!B.data;ensureBoard().then(()=>{if(S.page!=="dash")return;paintStreaks();if(!had&&B.data)renderDash(true)});
@@ -3883,7 +3900,7 @@ function fillItem(n,l){
   const rv=$(".rv",n),rt=reviewTxt(l);if(rv.textContent!==rt){rv.textContent=rt;rv.classList.toggle("none",l.reviews===NA)}
   const hr=$(".hr",n),h=hoursShort(l);if(hr.textContent!==h)hr.textContent=h;
   const op=$(".op",n),pl=openPill(l);if(op.dataset.v!==pl){op.dataset.v=pl;op.innerHTML=pl}
-  hr.hidden=/N\/A/.test(h)&&/N\/A/.test(pl);            /* no hours known: the pill already says so */
+  hr.hidden=/N\/A/.test(h);                              /* no hours known: say nothing */
   n.classList.toggle("act",S.active===l.id);n.classList.toggle("sel",S.sel.has(l.id));n.setAttribute("aria-selected",S.active===l.id);
   const sep=n.querySelector(".ls");sep.title=l.btype+" · "+(l.hours||"");
   paintScore(n,l);paintGuardRow(n,l);   // prospect score + "called recently / not interested" flag (11.19)
@@ -3937,9 +3954,8 @@ function renderDetail(){
    <div class="fact"><div class="k">Open now?</div><div class="v">${openPill(l)}<span style="font-size:13.5px;font-weight:500;color:#C8DACF">${esc(hoursTxt(l))}</span></div></div>
    <div class="fact"><div class="k">Owner / contact</div><input class="inp" id="dOwner" value="${esc(l.owner===NA?"":l.owner)}" placeholder="N/A - type a name" maxlength="80"></div>
    <div class="fact"><div class="k">Email</div><input class="inp" id="dEmail" type="email" value="${esc(!l.email||l.email===NA?"":l.email)}" placeholder="N/A - type an email" maxlength="120" autocomplete="off"></div>
-   <div class="fact"><div class="k">Google rating</div><div class="v">${l.rating===NA?NA:esc(l.rating)+" ★"}<span style="font-size:13.5px;font-weight:500;color:#C8DACF">${l.reviews===NA?"":esc(num(l.reviews))+" reviews"}</span></div></div>
-   ${scoreFactHTML(l)}
-   <div class="fact span"><div class="k">Call notes</div><textarea class="inp" id="dNotes" rows="3" placeholder="What was said, when to call back..." maxlength="2000" style="margin-top:4px;background:var(--bg)">${esc(l.notes)}</textarea></div></div>
+   <div class="fact span"><div class="k">Call notes</div><textarea class="inp" id="dNotes" rows="3" placeholder="What was said, when to call back..." maxlength="2000" style="margin-top:4px;background:var(--bg)">${esc(l.notes)}</textarea></div>
+   ${moreBox("lead","Rating and prospect score",`<div class="facts"><div class="fact span"><div class="k">Google rating</div><div class="v">${l.rating===NA?NA:esc(l.rating)+" ★"}<span style="font-size:13.5px;font-weight:500;color:#C8DACF">${l.reviews===NA?"":esc(num(l.reviews))+" reviews"}</span></div></div>${scoreFactHTML(l)}</div>`).replace('class="more"','class="more span"')}</div>
   <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap"><button class="btn sm" id="dRem">${ic("clock")}Set reminder</button><button class="btn sm" id="dSave">Save owner &amp; notes</button></div>
   <div class="mark"><div class="t" id="markT">${n?`Mark ${n} selected business${n===1?"":"es"} as`:"Mark this business as"}</div>
    <div class="sb">${ORDER.map(k=>`<button class="st ${ST[k].cls}" data-mark="${k}">${ST[k].label}</button>`).join("")}</div></div></div>`;
@@ -3978,13 +3994,12 @@ function leadModal(l){
   const close=openModal(`<div class="dh"><div class="av" style="background:${hue(l.btype)}">${esc(initials(l.name))}</div><div style="min-width:0"><h2>${esc(l.name)}</h2><div class="sub">${esc(l.btype)} · ${esc(l.address)}</div></div></div>
    <div id="gdSlotM" data-id="${esc(l.id)}">${guardBanner(l)}</div>
    <div class="facts"><div class="fact"><div class="k">Phone</div><div class="v">${telLink(l.phone)}<span class="pacts">${callBtn(l.phone)}<button class="btn sm" data-copy>${ic("copy")}Copy</button></span></div></div>
-   <div class="fact"><div class="k">Open now?</div><div class="v">${openPill(l)}<span style="font-size:13.5px;font-weight:500;color:#C8DACF">${esc(hoursTxt(l))}</span></div></div>
+   <div class="fact"><div class="k">Last called</div><div class="v">${esc(fmtDate(l.called_at)||NA)}</div></div>
    <div class="fact"><div class="k">Owner / contact</div><input class="inp" id="mOwner" value="${esc(l.owner===NA?"":l.owner)}" placeholder="N/A - type a name" maxlength="80"></div>
    <div class="fact"><div class="k">Email</div><input class="inp" id="mEmail" type="email" value="${esc(!l.email||l.email===NA?"":l.email)}" placeholder="N/A - type an email" maxlength="120" autocomplete="off"></div>
-   <div class="fact"><div class="k">Last called</div><div class="v">${esc(fmtDate(l.called_at)||NA)}</div></div>
    ${l.status==="green"?`<div class="fact span"><div class="k">Meeting date &amp; time</div><input class="inp" id="mWhen" type="datetime-local" value="${esc((l.meeting_at||"").replace(" ","T"))}">${mtgLine(l)}</div>`:""}
-   ${l.status!=="none"?creditField("lead",l.called_by):""}
-   <div class="fact span"><div class="k">Call notes</div><textarea class="inp" id="mNotes" rows="3" maxlength="2000" style="margin-top:4px;background:var(--bg)" placeholder="What was said, when to call back...">${esc(l.notes)}</textarea></div></div>
+   <div class="fact span"><div class="k">Call notes</div><textarea class="inp" id="mNotes" rows="3" maxlength="2000" style="margin-top:4px;background:var(--bg)" placeholder="What was said, when to call back...">${esc(l.notes)}</textarea></div>
+   ${moreBox("leadm","Opening hours and who gets the credit",`<div class="facts"><div class="fact span"><div class="k">Open now?</div><div class="v">${openPill(l)}<span style="font-size:13.5px;font-weight:500;color:#C8DACF">${esc(hoursTxt(l))}</span></div></div>${l.status!=="none"?creditField("lead",l.called_by):""}</div>`).replace('class="more"','class="more span"')}</div>
    <div class="mark" style="margin-top:6px"><div class="t">Change result</div><div class="sb">${ORDER.map(k=>`<button class="st ${ST[k].cls}${l.status===k?" cur":""}" data-res="${k}">${ST[k].label}</button>`).join("")}</div></div>
    <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn" data-back>Back to call list</button><button class="btn" data-site${l.website===NA?" disabled":""}>${ic("globe")}Website</button><button class="btn" data-rem>${ic("clock")}Set reminder</button><button class="btn" data-mail>${ic("mail")}Write email</button><span style="flex:1"></span><button class="btn" data-x>Close</button><button class="btn pri" data-save>Save</button></div>`,
   (ov,close)=>{
@@ -4121,7 +4136,7 @@ function renderBoard(q){
    <div class="cstats" role="tablist" aria-label="Call results">${ORDER.map(k=>`<div class="cstat pop${calledTab()===k?" on":""}" data-tab="${k}" role="tab" tabindex="0" aria-selected="${calledTab()===k}"><div class="ico tone-${ST[k].cls}">${ic(k==="green"?"check":k==="yellow"?"user":k==="orange"?"phone":"bell")}</div><div><div class="n">${num(cnt(k))}</div><div class="t">${ST[k].label}</div></div></div>`).join("")}</div>
    ${S.called.length?`<div class="board" data-show="${calledTab()}">${ORDER.map(k=>{const a=by(k),g0=new Map();a.forEach(l=>{const key=gkey(l);if(!g0.has(key))g0.set(key,{n:glabel(l),a:[]});g0.get(key).a.push(l)});
        const g=new Map([...g0.entries()].sort((x,y)=>grp==="day"?(srt==="old"?x[0].localeCompare(y[0]):y[0].localeCompare(x[0])):x[1].n.localeCompare(y[1].n)));
-     return `<div class="col pop" data-col="${k}"><div class="ch"><i style="background:${ST[k].color}"></i>${ST[k].label}<span class="n">${a.length}</span>${g.size>1?(()=>{const allShut=[...g.keys()].every(gk=>fold.has(foldKey(k,grp,gk)));return `<button class="fall${allShut?" all":""}" data-fall="${k}" title="${allShut?"Show every group":"Hide every group"}" aria-label="${allShut?"Show every group in":"Hide every group in"} ${esc(ST[k].label)}">${ic("down")}</button>`})():""}${k==="green"?`<button class="addm" data-addmeet title="Set up a meeting and add it to the Calendar" aria-label="Set up a meeting">${ic("plus")}Set up a meeting</button>`:""}</div><div class="cb">${a.length?[...g.entries()].map(([gk,x])=>{const fk=foldKey(k,grp,gk),shut=fold.has(fk);return `<button class="grp" data-fold="${esc(fk)}" aria-expanded="${!shut}" style="--cc:${ST[k].color}" title="${shut?"Show":"Hide"} ${esc(x.n)}"><i class="ic gc">${svg("down")}</i><span class="gl">${esc(x.n)}</span><span class="gn">${x.a.length}</span></button><div class="gb${shut?" fold":""}"><div>${x.a.map(l=>`<div class="kc ${q?"":"pop"}" draggable="true" data-id="${esc(l.id)}" tabindex="0" style="--cc:${ST[k].color}"><b>${esc(l.name)}</b><div class="m"><span>${esc(l.phone)}</span>${l.owner!==NA?`<span>${esc(l.owner)}</span>`:""}</div>${l.called_by_name?`<div class="cby"><i>${esc(initialsOf(l.called_by_name))}</i>Called by ${esc(l.called_by_name)}</div>`:""}${openPill(l)}<span class="hrs">${esc(l.hours!==NA?(l.hours==="Closed"?"Closed today":l.hours):"")}</span>${k==="green"?`${l.meeting_at?`<button class="mchip" data-meet="${esc(l.id)}" title="Change the meeting time">${ic("cal")}${esc(meetFmt(l.meeting_at))}</button>${mtgBadge(l)}`:`<button class="mchip setup" data-setup="${esc(l.id)}" title="Adds a meeting for ${esc(l.name)} to the Calendar (next business day, 10 am)">${ic("cal")}Set up meeting</button>`}`:""}<div class="when">${esc(fmtDate(l.called_at))}</div></div>`).join("")}</div></div>`}).join(""):`<div class="muted" style="font-size:13px;padding:14px 10px;text-align:center">Drop a card here</div>`}</div></div>`}).join("")}</div>`
+     return `<div class="col pop" data-col="${k}"><div class="ch"><i style="background:${ST[k].color}"></i>${ST[k].label}<span class="n">${a.length}</span>${g.size>1?(()=>{const allShut=[...g.keys()].every(gk=>fold.has(foldKey(k,grp,gk)));return `<button class="fall${allShut?" all":""}" data-fall="${k}" title="${allShut?"Show every group":"Hide every group"}" aria-label="${allShut?"Show every group in":"Hide every group in"} ${esc(ST[k].label)}">${ic("down")}</button>`})():""}${k==="green"?`<button class="addm" data-addmeet title="Set up a meeting and add it to the Calendar" aria-label="Set up a meeting">${ic("plus")}Set up a meeting</button>`:""}</div><div class="cb">${a.length?[...g.entries()].map(([gk,x])=>{const fk=foldKey(k,grp,gk),shut=fold.has(fk);return `<button class="grp" data-fold="${esc(fk)}" aria-expanded="${!shut}" style="--cc:${ST[k].color}" title="${shut?"Show":"Hide"} ${esc(x.n)}"><i class="ic gc">${svg("down")}</i><span class="gl">${esc(x.n)}</span><span class="gn">${x.a.length}</span></button><div class="gb${shut?" fold":""}"><div>${x.a.map(l=>`<div class="kc ${q?"":"pop"}" draggable="true" data-id="${esc(l.id)}" tabindex="0" style="--cc:${ST[k].color}"><b>${esc(l.name)}</b><div class="m"><span>${esc(l.phone)}</span>${l.owner!==NA?`<span>${esc(l.owner)}</span>`:""}</div>${openPill(l)}${k==="green"?`${l.meeting_at?`<button class="mchip" data-meet="${esc(l.id)}" title="Change the meeting time">${ic("cal")}${esc(meetFmt(l.meeting_at))}</button>${mtgBadge(l)}`:`<button class="mchip setup" data-setup="${esc(l.id)}" title="Adds a meeting for ${esc(l.name)} to the Calendar (next business day, 10 am)">${ic("cal")}Set up meeting</button>`}`:""}<div class="when">${l.called_by_name?esc(l.called_by_name)+" · ":""}${esc(fmtDate(l.called_at))}</div></div>`).join("")}</div></div>`}).join(""):`<div class="muted" style="font-size:13px;padding:14px 10px;text-align:center">Drop a card here</div>`}</div></div>`}).join("")}</div>`
     :`<div class="card empty pop" style="margin-top:6px"><div class="bub">${ic("phone")}</div><b>No called businesses yet</b>Mark a business on Find Leads and it shows up here.</div>`}`;
   hydrateIcons(pg);if(q)quiet(pg);
   $$(".col .cb",pg).forEach((c,i)=>c.scrollTop=scroll[i]||0);
@@ -4248,18 +4263,19 @@ function renderProfits(q){
     :(p.due===undefined?p.date<=m.today:p.due)?`<button class="cfm" data-pay="${p.deal_id}|${esc(p.date)}|${esc(p.kind)}|1" aria-label="Confirm ${usd(p.amount)} from ${esc(p.client)} was received">${ic("check")}Confirm</button>`
     :`<span class="pill unknown">Upcoming</span>`;
   const todo=al.to_confirm||[];
-  const plist=wk.payments.length?wk.payments.map(p=>`<div class="prow"><div style="min-width:0;flex:1"><b>${esc(p.client)}</b><span class="sub">${esc(dayFmt(p.date))} · ${KIND[p.kind]||p.kind}</span></div><b class="num">${usd(p.amount)}</b>${payBtn(p)}${p.paid?splitChip(p.deal_id,p.date,p.kind):""}</div>`).join(""):
-    `<div class="empty" style="padding:22px 10px"><div class="bub">${ic("dollar")}</div><b>Nothing due this week</b>Payments from your deals show up here.</div>`;
+  const wkp=wk.payments.filter(p=>p.paid||!p.due);   /* the ones still to confirm have their own card */
+  const plist=wkp.length?wkp.map(p=>`<div class="prow"><div style="min-width:0;flex:1"><b>${esc(p.client)}</b><span class="sub">${esc(dayFmt(p.date))} · ${KIND[p.kind]||p.kind}</span></div><b class="num">${usd(p.amount)}</b>${payBtn(p)}${p.paid?splitChip(p.deal_id,p.date,p.kind):""}</div>`).join(""):
+    `<div class="empty" style="padding:22px 10px"><div class="bub">${ic("dollar")}</div><b>Nothing else this week</b>Payments from your deals show up here.</div>`;
   const rows=S.deals.map(d=>`<div class="dr" data-id="${d.id}" tabindex="0"><div style="min-width:0"><b>${esc(d.client)}</b>${d.notes?`<span class="sub">${esc(d.notes)}</span>`:""}</div><div>${esc(terms(d))}</div><div>${esc(dayFmt(d.closed_at))}</div><div class="num">${usd(d.collected)}${d.unconfirmed_count?`<span class="sub" style="color:#FFE36B">${num(d.unconfirmed_count)} to confirm</span>`:""}</div><div class="num">${d.remaining===null?"Ongoing":usd(d.remaining)}</div><div>${d.next_date?`<b>${esc(dayFmt(d.next_date))}</b><span class="sub">${usd(d.next_amount)}</span>`:`<span class="muted">All paid</span>`}</div><div><button class="ib" data-edit aria-label="Edit ${esc(d.client)}" tabindex="-1">${ic("edit")}</button></div></div>`).join("");
   pg.innerHTML=`
-  <div class="pg-head pop"><div class="muted" style="font-size:13px">A payment counts once you press <b>Confirm</b> on it.</div><button class="btn pri" data-add>${ic("plus")}Add deal</button></div>
-  <div class="stats">${cards.map(c=>`<div class="stat ${c.c} pop"><div class="ico ${c.tone||"tone-g"}"><i class="ic">${svg(c.ico)}</i></div><div class="lb">${c.lb}</div><div class="vl"><small style="font-size:.62em;margin-right:2px;color:var(--hi2)">${c.v<0?"\u2212$":"$"}</small><span data-n="${Math.abs(c.v)}" data-d="${Number.isInteger(c.v)?0:2}">0</span></div><div class="dl">${esc(c.dl)}</div></div>`).join("")}</div>
-  <div class="two"><div class="card chart-c pop"><div class="hd"><h3>This week, day by day</h3><span class="muted" style="font-size:12.5px;font-weight:600">${esc(dayFmt(wk.start))} – ${esc(dayFmt(wk.end))} · ${num(wk.closed)} deal${wk.closed===1?"":"s"} closed</span></div>
-    ${barChart({labels:wk.days.map(d=>d.label),hi:wk.days.findIndex(d=>d.date===m.today),money:true,future:wk.days.map(d=>d.future),aria:"Money scheduled for each day of this week",series:[{v:wk.days.map(d=>d.amount),c:"b0",name:"Scheduled"}],tips:wk.days.map(d=>{const got=wk.payments.filter(x=>x.date===d.date&&x.paid).reduce((a,x)=>a+x.amount,0),open=Math.max(0,d.amount-got);
-      return d.future?`${dayFmt(d.date)}: ${usd(d.amount)} due`:!d.amount?`${dayFmt(d.date)}: nothing due`:`${dayFmt(d.date)}: ${got?usd(got)+" received":""}${got&&open?" · ":""}${open?usd(open)+" not confirmed yet":""}`})})}</div>
-   <div class="card types pop"><div class="hd"><h3>Payments this week</h3><span class="muted" style="font-size:12.5px;font-weight:600">${usd(wk.projected)} total</span></div><div class="plist">${plist}</div></div></div>
-  ${todo.length?`<div class="card tocf pop"><div class="hd"><div><h3>Waiting for confirmation</h3><div class="muted" style="font-size:12.5px;margin-top:2px">These payment dates have passed. Confirm each one once the money is really in; until then it doesn't count as made.</div></div><span class="pill" style="background:rgba(255,214,10,.16);color:#FFE36B">${usd(al.unconfirmed)}</span></div>
+  <div class="pg-head pop"><span></span><button class="btn pri" data-add>${ic("plus")}Add deal</button></div>
+  <div class="stats">${cards.map(c=>`<div class="stat ${c.c} pop"><div class="lb">${c.lb}</div><div class="vl"><small style="font-size:.62em;margin-right:2px;color:var(--hi2)">${c.v<0?"\u2212$":"$"}</small><span data-n="${Math.abs(c.v)}" data-d="${Number.isInteger(c.v)?0:2}">0</span></div><div class="dl">${esc(c.dl)}</div></div>`).join("")}</div>
+  ${todo.length?`<div class="card tocf pop"><div class="hd"><div><h3>Waiting for confirmation</h3><div class="muted" style="font-size:12.5px;margin-top:2px">Press Confirm once the money is in.</div></div><span class="pill" style="background:rgba(255,214,10,.16);color:#FFE36B">${usd(al.unconfirmed)}</span></div>
    <div class="plist">${todo.slice().reverse().map(p=>`<div class="prow"><div style="min-width:0;flex:1"><b>${esc(p.client)}</b><span class="sub">${esc(dayFmt(p.date))} · ${KIND[p.kind]||p.kind}</span></div><b class="num">${usd(p.amount)}</b>${payBtn(Object.assign({paid:false,due:true},p))}</div>`).join("")}</div></div>`:""}
+   <div class="card types pop" style="margin-top:16px"><div class="hd"><h3>Payments this week</h3></div><div class="plist">${plist}</div></div>
+  ${moreBox("pweek","This week, day by day",`<div class="chart-c"><div class="hd"><span class="muted" style="font-size:12.5px;font-weight:600">${esc(dayFmt(wk.start))} – ${esc(dayFmt(wk.end))} · ${num(wk.closed)} deal${wk.closed===1?"":"s"} closed</span></div>
+    ${barChart({labels:wk.days.map(d=>d.label),hi:wk.days.findIndex(d=>d.date===m.today),money:true,still:true,future:wk.days.map(d=>d.future),aria:"Money scheduled for each day of this week",series:[{v:wk.days.map(d=>d.amount),c:"b0",name:"Scheduled"}],tips:wk.days.map(d=>{const got=wk.payments.filter(x=>x.date===d.date&&x.paid).reduce((a,x)=>a+x.amount,0),open=Math.max(0,d.amount-got);
+      return d.future?`${dayFmt(d.date)}: ${usd(d.amount)} due`:!d.amount?`${dayFmt(d.date)}: nothing due`:`${dayFmt(d.date)}: ${got?usd(got)+" received":""}${got&&open?" · ":""}${open?usd(open)+" not confirmed yet":""}`})})}</div>`)}
   ${costsCard(m.today)}
   <div class="card pop" style="margin-top:16px;padding:18px 0 10px"><div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px 10px"><h3>Deals</h3><span class="muted" style="font-size:12.5px;font-weight:600">${num(S.deals.length)} total${S.deals.length?" · click a deal to edit it":""}</span></div>
    ${S.deals.length?`<div class="dealtab"><div class="dr h"><div>Client</div><div>Terms</div><div>Closed</div><div>Collected</div><div>Still to come</div><div>Next payment</div><div></div></div>${rows}</div>`:
@@ -4403,11 +4419,11 @@ function drawCalendar(q){
   pg.innerHTML=`
   <div class="cal-head pop"><div class="cal-nav"><button class="ib" data-cp aria-label="Previous">${ic("prev")}</button><h3 class="cal-title">${esc(title)}</h3><button class="ib" data-cn aria-label="Next">${ic("next")}</button><button class="chip" data-ct>Today</button></div>
    <div class="cal-views">${[["month","Month"],["week","Week"],["day","Day"]].map(([k,l])=>`<button class="chip${C.view===k?" on":""}" data-view="${k}">${l}</button>`).join("")}</div>
-   <div class="cal-filters">${chips}</div><button class="btn pri" data-addev>${ic("plus")}Add event</button></div>
+   <div class="xtra-w${XTRA.cal?" open":""}"><span class="xtra"><div class="cal-filters">${chips}</div></span>${xtraBtn("cal",Object.values(C.hide).filter(Boolean).length)}</div><button class="btn pri" data-addev>${ic("plus")}Add event</button></div>
   <div class="cal-wrap v-${C.view}">${main}
-   <div class="cside">${C.view==="month"?`<div class="card pop"><div class="hd"><h3>${esc(longDay(C.sel))}</h3><button class="btn sm" data-addday>${ic("plus")}Add</button></div>
+   <div class="cside">${C.view==="month"?`<div class="card pop"><div class="hd"><h3>${esc(longDay(C.sel))}</h3></div>
      ${dayItems.length?dayItems.map(rowHTML).join(""):`<div class="muted" style="padding:14px 4px;font-size:13.5px">Nothing on this day. Meetings, payments and your own events show up here.</div>`}</div>`:""}
-    <div class="card pop"><div class="hd"><h3>Coming up</h3><span class="muted" style="font-size:12.5px;font-weight:600">next 45 days</span></div>
+    <div class="card pop"><div class="hd"><h3>Coming up</h3></div>
      <div class="cscroll">${up||`<div class="muted" style="padding:14px 4px;font-size:13.5px">Nothing coming up. Add an event, or set a date when you mark a lead "Meeting set up".</div>`}</div></div></div></div>`;
   hydrateIcons(pg);pg.scrollTop=sc;if(q)quiet(pg);
   const goSel=iso=>{const d=new Date(iso+"T00:00:00");C.sel=iso;C.y=d.getFullYear();C.m=d.getMonth()};
@@ -4419,7 +4435,7 @@ function drawCalendar(q){
   $("[data-ct]",pg).onclick=()=>{goSel(isoDay(new Date()));renderCalendar(true)};
   $$("[data-view]",pg).forEach(b=>b.onclick=()=>{C.view=b.dataset.view;goSel(C.sel);renderCalendar(true)});
   $$("[data-f]",pg).forEach(b=>b.onclick=()=>{C.hide[b.dataset.f]=!C.hide[b.dataset.f];drawCalendar(true)});
-  $("[data-addev]",pg).onclick=()=>eventModal(null,C.sel);const ad=$("[data-addday]",pg);ad&&(ad.onclick=()=>eventModal(null,C.sel));
+  $("[data-addev]",pg).onclick=()=>eventModal(null,C.sel);
   $$("[data-addd]",pg).forEach(b=>b.onclick=()=>eventModal(null,b.dataset.addd));
   $$("[data-wd]",pg).forEach(h=>h.onclick=()=>{goSel(h.dataset.wd);C.view="day";renderCalendar(true)});
   $$(".cc",pg).forEach(c=>{c.onclick=()=>{C.sel=c.dataset.d;drawCalendar(true)};c.ondblclick=()=>eventModal(null,c.dataset.d);c.onkeydown=e=>{if(e.key==="Enter"){C.sel=c.dataset.d;drawCalendar(true)}}});
@@ -4590,7 +4606,7 @@ function drawNoteList(){
   let rows=N.list.filter(n=>(N.kind==="all"||n.kind===N.kind)&&(!N.folder||n.folder===N.folder)&&(!q||n.title.toLowerCase().includes(q)||(n.kind==="script"?plainOf(n.body):n.body).toLowerCase().includes(q)));
   const folders=[...new Set(N.list.filter(n=>n.folder).map(n=>n.folder))].sort();
   const fs=$("#ntFolder");if(fs){const cur=N.folder;fs.innerHTML=`<option value="">All folders</option>`+folders.map(f=>`<option${f===cur?" selected":""}>${esc(f)}</option>`).join("");fs.style.display=folders.length?"":"none"}
-  const sec=(label,list)=>list.length?`<div class="nt-sec">${label}</div>`+list.map(n=>`<button class="nt-it${N.cur&&N.cur.id===n.id?" on":""}" data-id="${n.id}"><b>${esc(n.title)}</b><small><span class="tag ${n.kind==="script"?"scr":""}">${n.kind==="script"?"Script":"Note"}</span>${n.scope==="shared"?`<span class="tag team">Team · ${esc(n.owner)}</span>`:`<span class="tag me">Only me</span>`}${n.folder?`<span>${esc(n.folder)}</span>`:""}</small></button>`).join(""):"";
+  const sec=(label,list)=>list.length?`<div class="nt-sec">${label}</div>`+list.map(n=>`<button class="nt-it${N.cur&&N.cur.id===n.id?" on":""}" data-id="${n.id}"><b>${esc(n.title)}</b><small><span class="tag ${n.kind==="script"?"scr":""}">${n.kind==="script"?"Script":"Note"}</span>${n.scope==="shared"?`<span>${esc(n.owner)}</span>`:""}${n.folder?`<span>${esc(n.folder)}</span>`:""}</small></button>`).join(""):"";
   const mine=rows.filter(n=>n.scope!=="shared"),team=rows.filter(n=>n.scope==="shared");
   box.innerHTML=sec("My private notes &amp; scripts",mine)+sec("Shared with the team",team)||`<div class="muted" style="padding:18px 8px;font-size:13.5px;line-height:1.5">${q?"Nothing matches your search.":"Nothing here yet. Press <b>+ Script</b> to write a call script or <b>+ Note</b> for a quick note."}</div>`;
   $$(".nt-it",box).forEach(b=>b.onclick=()=>openNote(+b.dataset.id));
@@ -4654,9 +4670,10 @@ async function openNote(id){
   const ed=$("#ntEd"),isS=n.kind==="script",canDel=n.mine||(n.scope==="shared"&&S.me&&S.me.role==="admin"),ownerOK=n.mine;
   ed.innerHTML=`<div class="ed-head"><input class="ed-title" id="edTitle" maxlength="120" value="${esc(n.title)}" aria-label="Title" placeholder="Title">
     <div class="seg" id="edScope" title="${ownerOK?"Who can see this":"Only the owner can change this"}"><button data-s="personal"${ownerOK?"":" disabled"}>Only me</button><button data-s="shared"${ownerOK?"":" disabled"}>Whole team</button></div></div>
-   <div class="ed-meta"><span>${n.scope==="shared"?"Shared · owner "+esc(n.owner):"Private to you"}</span><input class="inp" id="edFolder" maxlength="60" placeholder="Folder (optional)" value="${esc(n.folder)}" aria-label="Folder"><span class="sv" id="edSave">Saved</span><span class="sp"></span>
-    ${isS?`<button class="btn sm" id="edDock">${ic("pin")}Show beside my leads</button><button class="btn sm" id="edRead">Reading mode</button><span class="ed-zm"><button class="btn sm" id="edMinus" title="Smaller text">A−</button><button class="btn sm" id="edPlus" title="Bigger text">A+</button></span>`:""}
-    <button class="btn sm" id="edPaperT" aria-pressed="false"></button><button class="btn sm" id="edFocus">Focus</button>${canDel?`<button class="btn sm" id="edDel" style="color:#FF9AA0">${ic("trash")}Delete</button>`:""}</div>
+   <div class="ed-meta xtra-w${XTRA.note?" open":""}"><span class="sv" id="edSave">Saved</span><span class="sp"></span>
+    ${isS?`<button class="btn sm" id="edDock">${ic("pin")}Show beside my leads</button>`:""}${xtraBtn("note",0,"Options")}<span class="xtra"><i class="cl-br"></i><input class="inp" id="edFolder" maxlength="60" placeholder="Folder (optional)" value="${esc(n.folder)}" aria-label="Folder">
+    ${isS?`<button class="btn sm" id="edRead">Reading mode</button><span class="ed-zm"><button class="btn sm" id="edMinus" title="Smaller text">A−</button><button class="btn sm" id="edPlus" title="Bigger text">A+</button></span>`:""}
+    <button class="btn sm" id="edPaperT" aria-pressed="false"></button><button class="btn sm" id="edFocus">Focus</button>${canDel?`<button class="btn sm" id="edDel" style="color:#FF9AA0">${ic("trash")}Delete</button>`:""}</span></div>
    ${isS?toolbarHTML():""}
    <div class="lnkbar" id="lnkBar"><input class="inp" id="lnkUrl" placeholder="https://…" aria-label="Link address"><button class="btn sm pri" id="lnkOk">Apply</button><button class="btn sm" id="lnkNo">Cancel</button></div>
    ${isS?`<div class="paper" id="edPaper"><div class="rte" id="edBody" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Script"></div></div>`:`<textarea class="ntxt" id="edBody" spellcheck="true" aria-label="Note" placeholder="Start typing. It saves by itself."></textarea>`}
@@ -4727,17 +4744,20 @@ window.addEventListener("beforeunload",()=>{if(N.dirty)flushNote()});
 const svgAl=(w)=>`<svg viewBox="0 0 16 16">${w.map((x,i)=>`<path d="M${x[0]} ${3+i*3.4}H${x[1]}"/>`).join("")}</svg>`;
 function toolbarHTML(){
   const b=(c,l,t)=>`<button type="button" data-c="${c}" title="${t}" aria-label="${t}">${l}</button>`;
-  return `<div class="tb" id="edTb" role="toolbar" aria-label="Formatting">
+  return `<div class="tb xtra-w${XTRA.tb?" open":""}" id="edTb" role="toolbar" aria-label="Formatting">
    ${b("undo","↶","Undo (Ctrl+Z)")}${b("redo","↷","Redo (Ctrl+Y)")}<i class="sep"></i>
    <select id="tbBlock" aria-label="Style"><option value="p">Normal text</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="blockquote">Quote</option></select>
+   ${b("bold","<b>B</b>","Bold (Ctrl+B)")}${b("italic","<i>I</i>","Italic (Ctrl+I)")}${b("underline","<u>U</u>","Underline (Ctrl+U)")}<i class="sep"></i>
+   ${b("insertUnorderedList","• List","Bullet list")}${b("insertOrderedList","1. List","Numbered list")}<i class="sep"></i>
+   ${b("link","Link","Add link (Ctrl+K)")}
+   ${xtraBtn("tb",0,"More")}<span class="xtra"><i class="cl-br"></i>
    <select id="tbFont" aria-label="Font">${FONTS.map(f=>`<option>${f}</option>`).join("")}</select>
    <select id="tbSize" aria-label="Text size"><option value="">Size</option>${SIZES.map(s=>`<option value="${s}">${s}</option>`).join("")}</select><i class="sep"></i>
-   ${b("bold","<b>B</b>","Bold (Ctrl+B)")}${b("italic","<i>I</i>","Italic (Ctrl+I)")}${b("underline","<u>U</u>","Underline (Ctrl+U)")}${b("strikeThrough","<s>S</s>","Strikethrough")}<i class="sep"></i>
+   ${b("strikeThrough","<s>S</s>","Strikethrough")}${b("outdent","⇤","Decrease indent")}${b("indent","⇥","Increase indent")}<i class="sep"></i>
    <label class="tbc" title="Text color"><span class="a" id="tbColA">A</span><input type="color" id="tbColor" value="#17251d" aria-label="Text color"></label>
    <label class="tbc" title="Highlight color"><span class="a" id="tbHiA" style="background:#ffe27a;padding:0 3px;border-radius:3px;color:#17251D;border:0">ab</span><input type="color" id="tbHi" value="#ffe27a" aria-label="Highlight color"></label>${b("noHi","<span style='font-size:11px'>no hl</span>","Remove highlight")}<i class="sep"></i>
-   ${b("insertUnorderedList","• List","Bullet list")}${b("insertOrderedList","1. List","Numbered list")}${b("outdent","⇤","Decrease indent")}${b("indent","⇥","Increase indent")}<i class="sep"></i>
    ${b("justifyLeft",svgAl([[2,14],[2,10],[2,14],[2,8]]),"Align left")}${b("justifyCenter",svgAl([[2,14],[4,12],[2,14],[5,11]]),"Align center")}${b("justifyRight",svgAl([[2,14],[6,14],[2,14],[8,14]]),"Align right")}${b("justifyFull",svgAl([[2,14],[2,14],[2,14],[2,14]]),"Justify")}<i class="sep"></i>
-   ${b("link","Link","Add link (Ctrl+K)")}${b("unlink","Unlink","Remove link")}${b("removeFormat","Tx","Clear formatting")}</div>`;
+   ${b("unlink","Unlink","Remove link")}${b("removeFormat","Tx","Clear formatting")}</span></div>`;
 }
 function wireEditor(ed){
   const tb=$("#edTb");
@@ -4858,14 +4878,14 @@ async function renderCalls(soft){
   const pg=$("#pg-calls");
   if(!pg.dataset.built){
     pg.dataset.built=1;
-    pg.innerHTML=`<div class="cl"><div class="card cl-f pop">
-      <div><label class="l" for="clWho">Employee</label><select id="clWho" style="min-width:150px"></select></div>
+    pg.innerHTML=`<div class="cl"><div class="card cl-f pop xtra-w${XTRA.calls?" open":""}">
+      <div style="flex:1;min-width:170px"><input class="inp" id="clQ" placeholder="Search a business, phone or note" aria-label="Search the call log" autocomplete="off"></div>
+      <div style="display:flex;gap:6px;flex-direction:row" id="clRange"><button class="chip" data-r="today">Today</button><button class="chip" data-r="7">7 days</button><button class="chip" data-r="30">30 days</button><button class="chip" data-r="all">All time</button></div>
+      ${xtraBtn("calls",0)}<button class="btn pri" id="clLog">${ic("plus")}Log a call</button>
+      <span class="xtra"><i class="cl-br"></i><div><label class="l" for="clWho">Employee</label><select id="clWho" style="min-width:150px"></select></div>
       <div><label class="l" for="clOut">Outcome</label><select id="clOut" style="min-width:150px"><option value="">Every outcome</option>${Object.keys(OUT).map(k=>`<option value="${k}">${OUT[k][0]}</option>`).join("")}</select></div>
       <div><label class="l" for="clFrom">From</label><input class="inp" type="date" id="clFrom"></div>
-      <div><label class="l" for="clTo">To</label><input class="inp" type="date" id="clTo"></div>
-      <div style="flex:1;min-width:170px"><label class="l" for="clQ">Business, phone or note</label><input class="inp" id="clQ" placeholder="Search prospects" autocomplete="off"></div>
-      <div style="display:flex;gap:6px;flex-direction:row" id="clRange"><button class="chip" data-r="today">Today</button><button class="chip" data-r="7">7 days</button><button class="chip" data-r="30">30 days</button><button class="chip" data-r="all">All time</button></div>
-      <button class="btn pri" id="clLog">${ic("plus")}Log a call</button></div>
+      <div><label class="l" for="clTo">To</label><input class="inp" type="date" id="clTo"></div></span></div>
       <div class="cl-sum" id="clSum"></div>
       <div class="card pop" style="padding:6px 8px;overflow:auto"><div id="clBody"><div class="cl-sk" aria-label="Loading calls"><i></i><i></i><i></i><i></i><i></i></div></div></div></div>`;
     hydrateIcons(pg);
@@ -4968,17 +4988,7 @@ async function renderAdmin(){
   const per={};(t&&t.people||[]).forEach(p=>per[p.id]=p);
   const ago=iso=>{if(!iso)return "never";const m=Math.round((Date.now()-new Date(iso))/60000);return m<2?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"};
   pg.innerHTML=`<div class="ad">
-   <div class="card"><h3>Daily targets</h3><div class="muted" style="font-size:13px">These are what the progress bars on the Team page measure against, for every employee.</div>
-    <div class="ad-t">${[["calls","Calls"],["connections","Connections"],["meetings","Meetings"],["sales","Sales"]].map(([k,l])=>`<div><label class="l" for="tg_${k}">${l} per day</label><input class="inp" type="number" min="0" max="9999" id="tg_${k}" value="${+T[k]||0}"></div>`).join("")}</div>
-    <button class="btn pri" id="tgSave">Save targets</button></div>
-   <div class="card" id="adNew"><h3>Add a person</h3>
-    <div class="muted" style="font-size:13px">They get a temporary password to sign in with once, then choose their own.</div>
-    <div class="ad-n"><div><label class="l" for="anName">Name</label><input class="inp" id="anName" maxlength="60" placeholder="e.g. Sarah Lee" autocomplete="off"></div>
-     <div><label class="l" for="anLogin">Login name</label><input class="inp" id="anLogin" maxlength="30" placeholder="sarahlee" autocomplete="off" spellcheck="false" autocapitalize="none"></div>
-     <div><label class="l" for="anRole">Role</label><select class="inp" id="anRole"><option value="employee">Employee</option><option value="admin">Administrator</option></select></div>
-     <button class="btn pri" id="anGo">${ic("plus")}<span>Create account</span></button></div>
-    <div id="anOut"></div></div>
-   <div class="card"><h3>People</h3>
+   <div class="card" id="adPeople"><h3>People</h3>
     <table class="tbl"><tr><th>Name</th><th>Login</th><th>Role</th><th>Last seen</th><th>Active</th><th></th></tr>
     ${r.people.filter(p=>p.active||AD_SHOW_OFF).map(p=>{const me=S.me.id===p.id;return `<tr${p.active?"":` class="ad-off"`}><td><b class="plink" data-au="${esc(p.id)}" tabindex="0" role="button">${esc(p.display_name)}</b>${me?" (you)":""}${p.must_change_password?`<br><span class="tag scr">Has not changed the starter password</span>`:""}</td><td>${esc(p.username)}</td>
      <td><select data-role="${esc(p.id)}"${me?" disabled":""}><option value="employee"${p.role==="employee"?" selected":""}>Employee</option><option value="admin"${p.role==="admin"?" selected":""}>Administrator</option></select></td>
@@ -4986,12 +4996,22 @@ async function renderAdmin(){
      <td>${me||!p.active?"":`<button class="btn sm" data-reset="${esc(p.id)}" data-nm="${esc(p.display_name)}">New password</button>`}</td></tr>`}).join("")}</table>
     ${r.people.some(p=>!p.active)?`<button class="lnk" id="adOff" style="margin-top:10px">${AD_SHOW_OFF?"Hide":"Show"} deactivated people (${r.people.filter(p=>!p.active).length})</button>`:""}
     <div class="muted" style="font-size:13px;line-height:1.55;margin-top:12px">A deactivated person is signed out within about a minute and cannot sign back in. Their calls, leads and notes stay in the shared database, and you can switch them back on any time.</div></div>
-   <div class="card"><h3>Everyone's numbers · last ${(t&&t.series?t.series.length:14)} days</h3>
+   <div class="card" id="adNew"><h3>Add a person</h3>
+    <div class="muted" style="font-size:13px">They get a temporary password to sign in with once, then choose their own.</div>
+    <div class="ad-n"><div><label class="l" for="anName">Name</label><input class="inp" id="anName" maxlength="60" placeholder="e.g. Sarah Lee" autocomplete="off"></div>
+     <div><label class="l" for="anLogin">Login name</label><input class="inp" id="anLogin" maxlength="30" placeholder="sarahlee" autocomplete="off" spellcheck="false" autocapitalize="none"></div>
+     <div><label class="l" for="anRole">Role</label><select class="inp" id="anRole"><option value="employee">Employee</option><option value="admin">Administrator</option></select></div>
+     <button class="btn pri" id="anGo">${ic("plus")}<span>Create account</span></button></div>
+    <div id="anOut"></div></div>
+   <div class="card" id="adTargets"><h3>Daily targets</h3><div class="muted" style="font-size:13px">These are what the progress bars on the Team page measure against, for every employee.</div>
+    <div class="ad-t">${[["calls","Calls"],["connections","Connections"],["meetings","Meetings"],["sales","Sales"]].map(([k,l])=>`<div><label class="l" for="tg_${k}">${l} per day</label><input class="inp" type="number" min="0" max="9999" id="tg_${k}" value="${+T[k]||0}"></div>`).join("")}</div>
+    <button class="btn pri" id="tgSave">Save targets</button></div>
+   <div class="card" id="adNums"><h3>Everyone's numbers · last ${(t&&t.series?t.series.length:14)} days</h3>
     <table class="tbl"><tr><th>Name</th><th>Calls</th><th>Connected</th><th>Prospects</th><th>Meetings</th><th>Sales</th></tr>
     ${(t&&t.people||[]).map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${p.period.calls}</td><td>${p.period.connections}</td><td>${p.period.prospects}</td><td>${p.period.meetings}</td><td>${p.period.sales}</td></tr>`).join("")||`<tr><td colspan="6" class="muted">No numbers yet.</td></tr>`}</table></div>
-   <div class="card"><h3>Export company data</h3><div class="muted" style="font-size:13px;line-height:1.55;margin-bottom:12px">Saves the shared database as spreadsheet files (leads, calls, deals, calendar events, people). Pick a file name; five files are written next to it.</div>
+   <div class="card" id="adExp"><h3>Export company data</h3><div class="muted" style="font-size:13px;line-height:1.55;margin-bottom:12px">Saves the shared database as spreadsheet files (leads, calls, deals, calendar events, people). Pick a file name; five files are written next to it.</div>
     <button class="btn" id="adExport">${ic("down")}Export everything</button></div></div>`;
-  hydrateIcons(pg);
+  hydrateIcons(pg);foldCards(pg,".ad>.card",["adPeople"]);
   $("#tgSave").onclick=async()=>{const body={};["calls","connections","meetings","sales"].forEach(k=>body[k]=+$("#tg_"+k).value||0);
     const x=await api("admin_targets",body);x.ok?toast("Targets saved for everyone"):toast(x.error||"Couldn't save.",{bad:1})};
   $$("[data-role]",pg).forEach(s=>s.onchange=async()=>{const x=await api("admin_update",s.dataset.role,s.value,null);x.ok?toast("Role updated"):(toast(x.error||"Couldn't update.",{bad:1}),renderAdmin())});
@@ -5033,11 +5053,10 @@ function renderAccount(){
   const hasAv=!!(S.me&&(S.me.avatar||(S.me.media&&S.me.media.avatar_url)));
   pg.innerHTML=`<div class="acc"><div class="card idc pop">${S.me?bannerHTML({ext:S.me.ext,media:S.me.media}):""}<div class="ring"><div class="in-av" data-live id="accAv">LF</div><span class="dot"></span></div>
    ${S.me?bdgSlot(S.me.id,8,true).replace('class="bdg"','class="bdg bdg-list"'):""}
-   <div class="avbtns"><button class="btn sm" id="avUp">${ic("plus")}Upload photo</button><button class="btn sm" id="avDel"${hasAv?"":" style='display:none'"}>Remove</button><input type="file" id="avFile" accept="image/gif,image/webp,image/png,image/jpeg,image/avif" hidden></div>
-   <div class="muted" style="font-size:12px;margin-top:6px">GIF, WebP, PNG, JPEG or AVIF up to 8 MB. Animations are kept.</div>
+   <div class="avbtns"><button class="btn sm" id="avUp" title="GIF, WebP, PNG, JPEG or AVIF up to 8 MB. Animations are kept.">${ic("plus")}Upload photo</button><button class="btn sm" id="avDel"${hasAv?"":" style='display:none'"}>Remove</button><input type="file" id="avFile" accept="image/gif,image/webp,image/png,image/jpeg,image/avif" hidden></div>
    <h2 id="accName">${esc(p.name||"Your name")}</h2><div class="sub" id="accRole">${esc([p.role,p.company].filter(Boolean).join(" · ")||"Leafline Web Services")}</div>
    <div class="sw" role="radiogroup" aria-label="Avatar color">${SW.map(c=>`<button style="background:${c}" data-c="${c}" class="${p.color===c?"on":""}" role="radio" aria-checked="${p.color===c}" aria-label="Color ${c}"></button>`).join("")}</div></div>
-  <div class="accr"><div class="card form pop"><h3>Account details</h3><div class="note">These are for show only right now. They are saved on this computer and are never sent anywhere.</div>
+  <div class="accr"><div class="card form pop" id="accCard"><h3>Account details</h3>
    <div class="fg">
     <div><label class="l" for="aName">Full name</label><input class="inp" id="aName" maxlength="80" value="${esc(p.name)}" placeholder="Your name"></div>
     <div><label class="l" for="aRole">Role</label><input class="inp" id="aRole" maxlength="80" value="${esc(p.role)}" placeholder="e.g. Sales rep"></div>
@@ -5064,7 +5083,7 @@ function renderAccount(){
   <div class="card form pop" id="updCard"><h3>App &amp; updates</h3>
    <div class="upd"><div><b id="updVer">Version</b><div class="note" id="updNote"></div><div class="bar" id="updBar"><i></i></div></div><button class="btn" id="updBtn">Check for updates</button></div>
    <div class="upd" style="margin-top:12px"><div><b>What's new</b><div class="note">Everything that changed in recent updates.</div></div><button class="btn" id="pnBtn">${ic("spark")}What's new</button></div></div></div></div>`})()}`;
-  hydrateIcons(pg);profileUI();
+  hydrateIcons(pg);foldCards(pg,".accr>.card",["accCard"]);profileUI();
   {const xc=$("#xCard");if(xc)xc.onclick=()=>{loadTeamCards(true).then(()=>teamCardModal(S.me.id))}}
   const live=()=>{const n=$("#aName").value.trim(),r=$("#aRole").value.trim(),c=$("#aCo").value.trim();
     $("#accName").textContent=n||"Your name";$("#accRole").textContent=[r,c].filter(Boolean).join(" · ")||"Leafline Web Services";
@@ -5400,22 +5419,22 @@ async function renderTeam(){
   const max=Math.max(1,...d.series.map(x=>x.calls)),W=(a,b)=>["calls","connections","meetings","sales"].map(k=>{const x=a[k],y=b[k],df=x-y;return `<td>${num(x)}</td>`}).join("");
   pg.innerHTML=`<div class="tm">
    ${d.stale?`<div class="stale">You're offline. Showing the last numbers loaded${d.fetched?" at "+esc(d.fetched):""}.</div>`:""}
-   <div class="tm-tiles">${mk("Calls today",tot.calls,T.calls)}${mk("Connections",tot.connections,T.connections)}${mk("Prospects contacted",tot.prospects)}${mk("Meetings booked",tot.meetings,T.meetings)}${mk("Sales",tot.sales,T.sales)}
+   <div class="tm-tiles">${mk("Calls today",tot.calls,T.calls)}${mk("Meetings booked",tot.meetings,T.meetings)}${mk("Sales",tot.sales,T.sales)}
     <div class="tm-tile"><span>Revenue closed today</span><b>${usd(d.revenue_today)}</b><small>${num(d.deals_today)} deal${d.deals_today===1?"":"s"} (upfront)</small></div></div>
    ${d.people.some(p=>freshThought(p.ext))?`<div class="card tm-th"><h3>Thoughts of the day</h3>${d.people.filter(p=>freshThought(p.ext)).map(p=>`<div class="th-i" data-au="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.name)}'s profile">${avHTML(p.name,p.avatar,p.media)}<div><q>${esc(p.ext.thought)}</q><small>${esc(p.name)}${p.ext.mood?" "+esc(p.ext.mood):""}</small></div></div>`).join("")}</div>`:""}
    <div class="tm-people">${d.people.map(p=>`<div class="card tm-p ${S.me&&S.me.id===p.id?"me":""}" data-pid="${esc(p.id)}" style="--acc:${okAccent((p.ext||{}).accent)||"transparent"}">
      <h3>${avHTML(p.name,p.avatar,p.media)}${esc(p.name)}${(p.ext||{}).mood?` <span>${esc(p.ext.mood)}</span>`:""}${streakChip(p.id)}<span class="role">${p.role==="admin"?"Admin":"Rep"}</span><span class="st ${p.online?"on":""}"><i></i>${p.online?"Online":"Offline"}</span></h3>
-     ${bdgSlot(p.id,8)}${(p.ext||{}).title||(TEAMC.by[p.id]||{}).department?`<div class="psub">${esc([(p.ext||{}).title,(TEAMC.by[p.id]||{}).department].filter(Boolean).join(" · "))}</div>`:""}${(p.ext||{}).bio?`<div class="pbio">${esc(p.ext.bio)}</div>`:""}${freshThought(p.ext)?`<div class="pth">“${esc(p.ext.thought)}”</div>`:""}
-     <div class="nums"><div><b>${p.today.calls}</b><span>Calls</span></div><div><b>${p.today.connections}</b><span>Connected</span></div><div><b>${p.today.meetings}</b><span>Meetings</span></div><div><b>${p.today.sales}</b><span>Sales</span></div>${d.tasks_enabled?`<div><b>${p.today.tasks||0}</b><span>Tasks done</span></div>`:""}</div>
+     ${(p.ext||{}).title||(TEAMC.by[p.id]||{}).department?`<div class="psub">${esc([(p.ext||{}).title,(TEAMC.by[p.id]||{}).department].filter(Boolean).join(" · "))}</div>`:""}${(p.ext||{}).bio?`<div class="pbio">${esc(p.ext.bio)}</div>`:""}${freshThought(p.ext)?`<div class="pth">“${esc(p.ext.thought)}”</div>`:""}
+     <div class="nums"><div><b>${p.today.calls}</b><span>Calls</span></div><div><b>${p.today.meetings}</b><span>Meetings</span></div><div><b>${p.today.sales}</b><span>Sales</span></div></div>
      <div class="tm-bar" title="${p.progress}% of the daily call target"><i style="width:${Math.min(100,p.progress)}%"></i></div>
-     <div class="last">${p.last?esc(p.last.text)+" · "+esc(tmTime(p.last.at)):"No activity yet."}</div>
+     ${p.last?`<div class="last">${esc(p.last.text)} · ${esc(tmTime(p.last.at))}</div>`:""}
      <div class="tm-stkc" data-stk="${esc(p.id)}"></div></div>`).join("")}</div>
-   <div class="tm-2">
+   ${moreBox("team","Team chart and activity",`<div class="tm-2">
     <div class="card tm-card"><h3>Last ${d.series.length} days · team calls</h3>
      ${barChart({labels:d.series.map(x=>x.day.slice(8)),hi:d.series.findIndex(x=>x.day===d.today),h:200,still:true,aria:"Team calls per day",series:[{v:d.series.map(x=>x.calls),c:"b0",name:"Calls"},{v:d.series.map(x=>x.meetings),c:"b1",name:"Meetings"}],tips:d.series.map(x=>`${dayFmt(x.day)}: ${num(x.calls)} calls · ${num(x.meetings)} meetings · ${num(x.sales)} sales`)})}
      <table><tr><th></th><th>Calls</th><th>Connected</th><th>Meetings</th><th>Sales</th></tr><tr><td>This week</td>${W(d.week,d.last_week)}</tr><tr><td>Last week</td>${W(d.last_week,d.week)}</tr></table></div>
     <div class="card tm-card"><h3>Activity</h3><div class="tm-feed">${d.activity.length?d.activity.map(a=>`<div>${esc(a.text)}<small>${esc(tmTime(a.at))}</small></div>`).join(""):"<div>Nothing yet today.</div>"}</div></div>
-   </div>
+   </div>`)}
    </div>`;
   hydrateIcons(pg);paintStreaks();ensureBoard().then(()=>{if(S.page==="team")paintStreaks()});
   $$("[data-pid]",pg).forEach(c=>{c.onclick=()=>personModal(d.people.find(x=>x.id===c.dataset.pid));c.tabIndex=0;c.setAttribute("role","button");c.onkeydown=k=>{if(k.key==="Enter")c.click()}});
@@ -5788,9 +5807,9 @@ function drawRanks(anim){
     ${any?`<div class="pods">${pod(top[1],"p2")}${pod(top[0],"p1")}${pod(top[2],"p3")}</div>`:""}
     <div class="lbl" style="margin-top:${any?18:4}px">${(any?rest:rows).map(r=>`<div class="lbr${r.p.id===me?" me":""}" data-lbid="${esc(r.p.id)}" data-pid="${esc(r.p.id)}" tabindex="0" role="button"><span class="rk">${any?"#"+r.rank:"–"}</span>${avHTML(r.p.name,r.p.avatar,r.p.media)}
       <div class="nm"><b>${esc(r.p.name)}</b>${bdgSlot(r.p.id,5)}</div><div class="lbar"><i data-w="${Math.round(100*r.v/mx)}"></i></div><span class="v">${fmt(r.v)}</span></div>`).join("")}</div>
-    <div class="lb-note" style="margin-top:12px">${metric==="money"?"Money = each person's share of the payments collected on their deals (a deal can be split by percent when a payment is confirmed) (upfront + monthly payments that are due), minus company costs charged to them. ":metric==="meetings"?"Meetings = calls logged with the result “Meeting booked”. ":"Calls = every call logged in the app. "}Updated ${esc(d.fetched||"just now")}.</div>
-    <div class="card lb-badges pop" style="margin-top:18px"><h3>Badges</h3><div class="note">Earned automatically from the team's real numbers. They update every few minutes.</div>
-     <div class="grid">${Object.entries(BADGES).map(([k,b])=>{const who=d.people.filter(p=>(B.badges[p.id]||[]).includes(k));return `<div class="bi"><span class="badge-i b-${k}">${ic(b.i)}</span><div style="min-width:0"><b>${esc(b.n)}</b><small>${esc(b.d)}</small></div><div class="who">${who.slice(0,4).map(p=>`<span data-au="${esc(p.id)}" title="${esc(p.name)}">${avHTML(p.name,p.avatar,p.media)}</span>`).join("")}</div></div>`}).join("")}</div></div>`;
+    ${moreBox("board","Badges and how this is counted",`<div class="lb-note" style="margin:0 0 12px">${metric==="money"?"Money = each person's share of the payments collected on their deals (a deal can be split by percent when a payment is confirmed) (upfront + monthly payments that are due), minus company costs charged to them. ":metric==="meetings"?"Meetings = calls logged with the result “Meeting booked”. ":"Calls = every call logged in the app. "}Updated ${esc(d.fetched||"just now")}.</div>
+    <div class="lb-badges">
+     <div class="grid">${Object.entries(BADGES).map(([k,b])=>{const who=d.people.filter(p=>(B.badges[p.id]||[]).includes(k));return `<div class="bi"><span class="badge-i b-${k}">${ic(b.i)}</span><div style="min-width:0"><b>${esc(b.n)}</b><small>${esc(b.d)}</small></div><div class="who">${who.slice(0,4).map(p=>`<span data-au="${esc(p.id)}" title="${esc(p.name)}">${avHTML(p.name,p.avatar,p.media)}</span>`).join("")}</div></div>`}).join("")}</div></div>`)}`;
   hydrateIcons(body);
   $$("[data-pid]",body).forEach(e=>{e.onclick=()=>personModal(personFull(e.dataset.pid));e.onkeydown=k=>{if(k.key==="Enter")e.click()}});
   requestAnimationFrame(()=>$$(".lbr .lbar i",body).forEach(i=>i.style.width=i.dataset.w+"%"));
@@ -6171,6 +6190,14 @@ function openFindForm(focus){
 
 /* ---------- "What's new": shown once after each update. Newest first; the first entry is this build's version. ---------- */
 const PATCH_NOTES=[
+ {v:"12.6.0",t:"Simpler pages",items:[
+  "Every page shows less at once. The parts you rarely need are one tap away, under More or Filters, and nothing was removed from your data",
+  "Number cards are just the number: no icons or mini charts. Businesses with unknown hours no longer say Hours N/A",
+  "Called Leads cards show the name, phone, owner, who called and when. The Call Log opens with a search box and date buttons",
+  "Profits puts payments waiting for your Confirm first, and no longer lists them twice",
+  "Scripts open with a short toolbar. Fonts, colours and alignment are under More",
+  "Adding a client or an invoice starts with only the main boxes",
+  "Settings and Admin are short lists: tap a section to open it"]},
  {v:"12.5.0",t:"A simpler Leafline",items:[
   "The menu went from 17 pages to 10. Pages that belong together are now tabs: Called Leads has the call log, Clients & Money has profits and invoices, Notes has niche ideas, and Team has the leaderboard and announcements",
   "The Pipeline page is gone. It repeated Called Leads, and nobody had moved a card on it",

@@ -17,6 +17,7 @@ F.t["deals"].append(dict(id="d0000000-0000-4000-8000-0000000000a1", client="Mapl
 import leafline_backend as B
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+import folds   # opens the folded-away parts (12.6)
 ok = fail = 0
 def check(l, c):
     global ok, fail

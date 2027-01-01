@@ -10,6 +10,7 @@ for p in F.t["profiles"]: p["must_change_password"] = False
 import leafline_backend as B
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+import folds   # opens the folded-away parts (12.6)
 api = B.Api(); srv = ThreadingHTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler); port = srv.server_address[1]
 srv.RequestHandlerClass = B.make_handler(api, port, "tok"); srv.daemon_threads = True
 threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -81,7 +82,7 @@ with sync_playwright() as p:
     pg.click("#edBody"); pg.keyboard.type("Following up on our mockup.")
     pg.wait_for_timeout(1500)
     txt = pg.inner_text("#ntItems")
-    check("private and shared are in separate, labelled sections", "MY PRIVATE" in txt.upper() and "SHARED WITH THE TEAM" in txt.upper() and "Only me" in txt and "Team ·" in txt)
+    check("private and shared are in separate, labelled sections", "MY PRIVATE" in txt.upper() and "SHARED WITH THE TEAM" in txt.upper() and "Only me" not in txt)
     pg.fill("#ntQ", "mockup"); pg.wait_for_timeout(300); res = pg.inner_text("#ntItems")
     check("search looks inside script text", "Follow-up call" in res and "Roofers opener" in res and "Team pricing" not in res)
     pg.fill("#ntQ", ""); pg.select_option("#ntFolder", "Roofers"); pg.wait_for_timeout(200)

@@ -36,6 +36,7 @@ F.t["deals"].append(dict(id=str(uuid.uuid4()), client="Paid Part", upfront=1000,
 import leafline_backend as B, build_web
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from playwright.sync_api import sync_playwright
+import folds   # opens the folded-away parts (12.6)
 api = B.Api(); api._ready.set()
 srv = ThreadingHTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler); pc_port = srv.server_address[1]
 srv.RequestHandlerClass = B.make_handler(api, pc_port, "dev"); srv.daemon_threads = True; threading.Thread(target=srv.serve_forever, daemon=True).start()

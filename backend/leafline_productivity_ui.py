@@ -70,7 +70,7 @@ function scorePill(l){const c=leadScore(l);return `<span class="sc-pill ${c.lvl}
 function scoreFactHTML(l){const c=leadScore(l);
   return `<div class="fact span"><div class="k">Prospect score</div><div class="v">${scorePill(l)}<span style="font-size:13px;font-weight:600;color:var(--text2)">${c.lvl==="hot"?"Strong prospect":c.lvl==="warm"?"Worth a call":"Lower priority"}</span></div>
     ${c.why.length?`<div class="sc-why">${c.why.map(w=>`<span>${esc(w)}</span>`).join("")}</div>`:""}</div>`}
-function paintScore(n,l){const t=$(".lt",n);if(!t)return;let p=$(".sc-pill",t);const h=scorePill(l);if(!p){t.insertAdjacentHTML("beforeend",h);return}if(p.outerHTML!==h)p.outerHTML=h}
+function paintScore(n,l){const t=$(".lt",n);if(!t)return;let p=$(".sc-pill",t);if(($("#sort")||{}).value!=="score"){if(p)p.remove();return}const h=scorePill(l);if(!p){t.insertAdjacentHTML("beforeend",h);return}if(p.outerHTML!==h)p.outerHTML=h}
 (function(){const sel=$("#sort");if(sel&&!sel.querySelector('option[value="score"]'))sel.insertAdjacentHTML("beforeend",'<option value="score">Best prospects</option>');})();
 
 /* ---------- duplicate / do-not-call guard (17th update) ---------- */
@@ -194,21 +194,23 @@ setInterval(()=>{if(S.ready&&!document.hidden)reportStatus(false)},120000);
 const vcmp=(a,b)=>{const x=String(a||"0").split(".").map(Number),y=String(b||"0").split(".").map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0)}return 0};
 async function healthCard(){
   const pg=$("#pg-admin");if(!pg||!isAdmin())return;let el=$("#hlCard",pg);
-  if(!el){el=document.createElement("div");el.className="card form";el.id="hlCard";el.style.marginTop="16px";(pg.querySelector(".ad")||pg).appendChild(el)}
+  if(!el){el=document.createElement("div");el.className="card form";el.id="hlCard";(pg.querySelector(".ad")||pg).appendChild(el)}
   el.innerHTML=`<h3>System health</h3><div class="note">Checking…</div>`;
   const r=await api("sb_rpc","team_health",{}).catch(e=>({ok:false,error:e.message}));if(S.page!=="admin")return;
   if(!r||!r.ok){el.innerHTML=`<h3>System health</h3><div class="note">${(r&&r.missing)?"This needs the 17th database update. Run <b>RUN_IN_SUPABASE.sql</b> in Supabase (see SETUP_SUPABASE.md).":esc((r&&r.error)||"Couldn't load it.")}</div>`;return}
   const d=r.data||{},U=d.updates||{},nums=Object.keys(U).map(Number).sort((a,b)=>a-b),miss=nums.filter(n=>U[n]===false);
   const latest=[UPS&&UPS.latest,UPS&&UPS.version,...(d.people||[]).map(p=>p.version)].filter(Boolean).reduce((a,b)=>vcmp(a,b)>=0?a:b,"0");
   const ppl=(d.people||[]).filter(p=>p.active);
-  el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>System health</h3><button class="btn sm" id="hlRe">Refresh</button></div>
+  el.innerHTML=`<h3>System health</h3>
     <div class="note">${miss.length?`<span class="hl-bad">Database update${miss.length===1?"":"s"} ${miss.join(", ")} ${miss.length===1?"has":"have"} not been run.</span> Paste <b>RUN_IN_SUPABASE.sql</b> into Supabase &gt; SQL Editor and press Run (safe to run again).`:"Every database update has been run."}</div>
     <div class="hl-ups">${nums.map(n=>`<div class="hl-up${U[n]===false?" no":U[n]==null?" unk":""}" title="${U[n]==null?"Can't be checked from here (storage setting)":U[n]?"Installed":"Not run yet"}">#${n} ${U[n]===false?"✗":U[n]==null?"?":"✓"}</div>`).join("")}</div>
     <div class="hl-wrap"><table class="hl-tbl"><tr><th>Person</th><th>App</th><th>Sync</th><th>Last seen</th></tr>${ppl.map(p=>{const old=p.version&&vcmp(p.version,latest)<0;
       return `<tr><td><b>${esc(p.name||p.username)}</b><div class="muted" style="font-size:12px">${p.role==="admin"?"Admin":"Rep"}</div></td>
         <td>${p.version?`<span class="${old?"hl-old":""}">${esc(p.version)}</span> <span class="muted">${esc(p.platform==="web"?"website":p.platform||"")}</span>${old?`<div class="hl-old" style="font-size:12px">Behind (latest ${esc(latest)})</div>`:""}`:'<span class="muted">Not reported yet</span>'}</td>
         <td>${p.sync_state?`<span class="${p.sync_state==="synced"?"hl-ok":["error","attention"].includes(p.sync_state)?"hl-bad":""}">${esc({synced:"Synced",syncing:"Syncing",offline:"Offline",error:"Sync problem",attention:"Needs attention",signed_out:"Signed out"}[p.sync_state]||p.sync_state)}</span>${p.pending?` · ${num(p.pending)} waiting`:""}${p.last_error?`<div class="hl-bad" style="font-size:12px">${esc(p.last_error)}</div>`:""}${p.reported_at?`<div class="muted" style="font-size:12px">reported ${esc(PPago(p.reported_at))}</div>`:""}`:'<span class="muted">—</span>'}</td>
-        <td>${p.last_seen?esc(PPago(p.last_seen)):'<span class="muted">Never</span>'}</td></tr>`}).join("")}</table></div>`;
+        <td>${p.last_seen?esc(PPago(p.last_seen)):'<span class="muted">Never</span>'}</td></tr>`}).join("")}</table></div><button class="btn sm" id="hlRe" style="margin-top:12px">Refresh</button>`;
+  if(miss.length)MORE["card:hlCard"]=true;   /* something needs doing: open it */
+  foldCards(pg,"#hlCard",[]);
   $("#hlRe",el).onclick=()=>healthCard();
 }
 {const base=renderAdmin;renderAdmin=async function(){await base.apply(this,arguments);if(S.page==="admin"&&isAdmin())healthCard()}}

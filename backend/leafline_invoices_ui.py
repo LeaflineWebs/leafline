@@ -251,15 +251,15 @@ function invListPage(pg,q){
   const sig=JSON.stringify([INV.list,f,INV.settings,INV.admin]);if(q&&pg.dataset.sig===sig)return;pg.dataset.sig=sig;
   const tabs=[["all","All",base.length],["draft","Drafts",base.filter(i=>i.status==="draft").length],["unpaid","Unpaid",sent.length],["overdue","Overdue",od.length],["paid","Paid",paid.length],["void","Void",base.filter(i=>i.status==="void").length]];
   const list=invFiltered(),clients=[...new Set((INV.list||[]).map(i=>i.client_name))].sort((a,b)=>a.localeCompare(b));
-  const T=(c,tone,ico,lb,s,dl)=>`<div class="stat ${c} pop"><div class="ico ${tone}"><i class="ic">${svg(ico)}</i></div><div class="lb">${lb}</div><div class="vl" style="font-size:26px">${esc(s.txt)}</div><div class="dl">${esc(dl)}</div></div>`;
+  const T=(c,lb,s,dl)=>`<div class="stat ${c} pop"><div class="lb">${lb}</div><div class="vl" style="font-size:26px">${esc(s.txt)}</div><div class="dl">${esc(dl)}</div></div>`;
   const st=INV.settings||{},noPay=!st.etransfer_email;
   const row=i=>`<button class="iv-r" data-iv="${esc(i.id)}"><span class="iv-no">${esc(i.number)}</span><span class="iv-cl"><b>${esc(i.client_name)}</b><small>${esc([i.client_contact,INV.admin&&i.created_name?"by "+i.created_name:""].filter(Boolean).join(" · ")||(i.template_name||""))}</small></span>
      <span class="iv-dt iv-di">${esc(invShort(i.issue_date))}</span><span class="iv-dt">${i.status==="paid"?"Paid "+esc(invShort(i.paid_on)):i.status==="void"?"Voided":"Due "+esc(invShort(i.due_date))}</span><span class="iv-stc">${invPill(i)}</span><span class="iv-amt">${esc(invMoney(i.total,i.currency))}</span></button>`;
   pg.innerHTML=`<div class="iv">
-   <div class="pg-head pop"><div><div class="muted" style="font-size:13px;max-width:640px">${INV.admin?"Every invoice on the team. Mark one paid once the money is really in.":"The invoices you've made. An admin marks them paid once the money is in."}</div></div>
+   <div class="pg-head pop"><div></div>
     <div class="iv-acts">${INV.admin?`<button class="btn" data-tpl>${ic("note")}Templates</button><button class="btn" data-set>${ic("gear")}Settings</button>`:""}<button class="btn pri" data-new>${ic("plus")}New invoice</button></div></div>
    ${noPay?`<div class="iv-warn pop">${ic("bell")}<div>No e-Transfer email is set yet, so invoices won't show where to send payment. ${INV.admin?`<button data-set>Add it in Settings</button>`:"Ask an admin to add it in Invoices > Settings."}</div></div>`:""}
-   <div class="stats">${T("s1","tone-g","receipt","Total invoiced",invSum(issued),`${num(issued.length)} invoice${issued.length===1?"":"s"} issued`)}${T("s2","tone-y","clock","Outstanding",invSum(sent),`${num(sent.length)} waiting for payment`)}${T("s3","tone-o","bell","Overdue",invSum(od),od.length?`${num(od.length)} past the due date`:"Nothing overdue")}${T("s4","tone-g","check","Paid",invSum(paid,"paid"),`${num(paid.length)} paid`)}</div>
+   <div class="stats iv-3">${T("s2","Outstanding",invSum(sent),`${num(sent.length)} waiting for payment`)}${T("s3","Overdue",invSum(od),od.length?`${num(od.length)} past the due date`:"Nothing overdue")}${T("s4","Paid",invSum(paid,"paid"),`${num(paid.length)} paid`)}</div>
    <div class="card iv-list pop"><div class="iv-bar"><div class="iv-tabs" role="tablist" aria-label="Show">${tabs.map(([k,n,c])=>`<button role="tab" data-tab="${k}" class="${f.tab===k?"on":""}${k==="overdue"&&c?" od":""}" aria-selected="${f.tab===k}">${n}<b>${num(c)}</b></button>`).join("")}</div>
      <div class="iv-f xtra-w${XTRA.inv?" open":""}"><div class="iv-srch">${ic("search")}<input class="inp" id="ivQ" placeholder="Search number, client or email" value="${esc(f.q)}" aria-label="Search invoices" autocomplete="off"></div>${xtraBtn("inv",[f.client,f.from,f.to].filter(Boolean).length)}
       <span class="xtra"><select id="ivC" aria-label="Client"><option value="">All clients</option>${clients.map(c=>`<option${c===f.client?" selected":""}>${esc(c)}</option>`).join("")}</select>
@@ -313,24 +313,24 @@ function invEditor(){
     <div class="card iv-sec pop"><h4>${ic("user")}Client</h4><div class="fg">
       <div class="iv-cwrap" style="grid-column:1/3"><label class="l" for="ivCn">Client or business name</label><input class="inp" id="ivCn" maxlength="120" placeholder="Start typing to pick an existing client, or type a new one" value="${esc(E.client_name)}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ivSug" style="width:100%"><div class="iv-sug" id="ivSug" role="listbox"></div>
        <div class="iv-link" id="ivLinked">${E.lead_id||E.deal_id?`${ic("check")}Linked to ${E.deal_id?"a deal":"a lead"} in Leafline <button type="button" data-unlink>Unlink</button>`:""}</div></div>
-      ${fld("ivCc","Contact person",E.client_contact,{max:120,ph:"e.g. Sam Lee"})}${fld("ivCe","Email",E.client_email,{type:"email",ph:"name@business.com"})}
-      ${fld("ivCp","Phone",E.client_phone,{type:"tel",max:40})}${fld("ivCa","Address",E.client_address,{area:1,max:400,ph:"Street, city, province, postal code"})}</div></div>
+      ${moreBox("ivc","Contact details",`<div class="fg">${fld("ivCc","Contact person",E.client_contact,{max:120,ph:"e.g. Sam Lee"})}${fld("ivCe","Email",E.client_email,{type:"email",ph:"name@business.com"})}
+      ${fld("ivCp","Phone",E.client_phone,{type:"tel",max:40})}${fld("ivCa","Address",E.client_address,{area:1,max:400,ph:"Street, city, province, postal code"})}</div>`).replace('class="more"','class="more wide"')}</div></div>
     <div class="card iv-sec pop"><h4>${ic("cal")}Dates</h4><div class="fg">
       ${fld("ivId","Invoice date",String(E.issue_date).slice(0,10),{type:"date"})}${fld("ivDd","Payment due",String(E.due_date).slice(0,10),{type:"date"})}
       <div style="grid-column:1/3;display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="Due in">${[0,7,14,30].map(n=>`<button type="button" class="chip" data-due="${n}">${n?"In "+n+" days":"On receipt"}</button>`).join("")}</div></div></div>
     <div class="card iv-sec pop"><h4>${ic("log")}Items</h4><div class="iv-items" id="ivItems">${E.items.map((it,k)=>invItemHTML(it,k,E.currency)).join("")}</div>
       <button type="button" class="btn iv-add" data-additem>${ic("plus")}Add item</button></div>
-    <div class="card iv-sec iv-txt pop"><h4>${ic("note")}Payment terms, notes and terms</h4>
+    <div class="card iv-sec iv-txt pop">${moreBox("ivt","Payment terms and notes",`
       <label class="l" for="ivPt">Payment terms</label><textarea class="inp" id="ivPt" maxlength="2000" rows="2" placeholder="e.g. 50% deposit to start, the rest when the website goes live">${esc(E.payment_terms)}</textarea>
       <label class="l" for="ivNo">Notes for the client</label><textarea class="inp" id="ivNo" maxlength="4000" rows="2" placeholder="Shown on the invoice">${esc(E.notes)}</textarea>
-      <label class="l" for="ivTe">Terms and conditions</label><textarea class="inp" id="ivTe" maxlength="20000" rows="5" placeholder="Shown at the end of the invoice">${esc(E.terms)}</textarea></div>
+      <label class="l" for="ivTe">Terms and conditions</label><textarea class="inp" id="ivTe" maxlength="20000" rows="5" placeholder="Shown at the end of the invoice">${esc(E.terms)}</textarea>`)}</div>
    </div>
    <div class="iv-side"><div class="card iv-sec pop"><h4>${ic("dollar")}Total</h4>
-     <div class="iv-dc"><div><label class="l" for="ivDk">Discount</label><select id="ivDk"><option value="none">No discount</option><option value="percent"${E.discount_kind==="percent"?" selected":""}>Percent (%)</option><option value="amount"${E.discount_kind==="amount"?" selected":""}>Amount ($)</option></select></div>
+     ${moreBox("ivx","Discount, tax and currency",`<div class="iv-dc"><div><label class="l" for="ivDk">Discount</label><select id="ivDk"><option value="none">No discount</option><option value="percent"${E.discount_kind==="percent"?" selected":""}>Percent (%)</option><option value="amount"${E.discount_kind==="amount"?" selected":""}>Amount ($)</option></select></div>
       <div><label class="l" for="ivDv">${E.discount_kind==="percent"?"Percent":"Amount"}</label><input class="inp" id="ivDv" inputmode="decimal" placeholder="0" value="${esc(E.discount_kind==="none"?"":E.discount_value)}"${E.discount_kind==="none"?" disabled":""}></div>
       <div><label class="l" for="ivTl">Tax name</label><input class="inp" id="ivTl" maxlength="20" value="${esc(E.tax_label)}"></div>
       <div><label class="l" for="ivTr">Tax rate (%)</label><input class="inp" id="ivTr" inputmode="decimal" value="${esc(E.tax_rate)}"></div>
-      <div style="grid-column:1/3"><label class="l" for="ivCu">Currency</label><select id="ivCu"><option${E.currency==="CAD"?" selected":""}>CAD</option><option${E.currency==="USD"?" selected":""}>USD</option></select></div></div>
+      <div style="grid-column:1/3"><label class="l" for="ivCu">Currency</label><select id="ivCu"><option${E.currency==="CAD"?" selected":""}>CAD</option><option${E.currency==="USD"?" selected":""}>USD</option></select></div></div>`)}
      <div class="iv-tot" id="ivTot" aria-live="polite"></div>
      ${st.etransfer_email?`<div class="note" style="margin-top:10px">Paid by Interac e-Transfer to <b>${esc(st.etransfer_email)}</b>. The invoice shows how.</div>`:`<div class="note" style="margin-top:10px;color:#F1D58A">No e-Transfer email is set yet${INV.admin?" (Invoices > Settings)":". Ask an admin to add it"}.</div>`}
      <div class="iv-err" id="ivErr" role="alert"></div>
@@ -390,7 +390,8 @@ function invClientPicker(pg){
     set("ivCc",c.contact);set("ivCe",c.email);set("ivCp",c.phone);set("ivCa",c.address);E.lead_id=c.lead_id||null;E.deal_id=c.deal_id||null;
     $("#ivLinked",pg).innerHTML=E.lead_id||E.deal_id?`${ic("check")}Linked to ${E.deal_id?"a deal":"a lead"} in Leafline <button type="button" data-unlink>Unlink</button>`:"";
     const un=$("[data-unlink]",pg);if(un)un.onclick=()=>{E.lead_id=null;E.deal_id=null;$("#ivLinked",pg).innerHTML="";INV.dirty=true};
-    INV.dirty=true;close();$("#ivCc",pg).focus()};
+    INV.dirty=true;close();const md=$("[data-more=ivc]",pg);if(md)md.open=true;   /* show what was filled in */
+    $("#ivCc",pg).focus()};
   inp.addEventListener("input",()=>{clearTimeout(t);const q=inp.value.trim();if(q.length<2){res=[];return close()}
     t=setTimeout(async()=>{const my=++seq,r=await invRpc("inv_clients",{p_q:q});if(my!==seq||!r.ok)return;res=(r.data||[]).slice(0,12);sel=-1;paint()},220)});
   inp.addEventListener("keydown",e=>{if(!box.classList.contains("on"))return;

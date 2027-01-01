@@ -128,6 +128,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Q, directory=site)); port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 from playwright.sync_api import sync_playwright
+import folds   # opens the folded-away parts (12.6)
 errs = []; reqs = []
 def login(pg, u, pw):
     pg.fill("#lgUser", u); pg.fill("#lgPass", pw); pg.click("#lgGo"); pg.wait_for_selector("#login.on", state="detached", timeout=8000)
@@ -168,8 +169,8 @@ with sync_playwright() as p:
     check("Deal Closer for a deal in the last 30 days only", "closer" in bd[ids["tim"]] and "closer" not in bd[ids["gio"]])
     check("Century Club for 100+ calls in one day", ("century" in bd[ids["james"]]) == True)
     check("Rising Star needs 20+ calls and growth (Gio: 35 vs 0)", "rising" in bd[ids["gio"]] and "rising" not in bd[ids["tim"]])
-    pg.evaluate("go('team')"); pg.wait_for_selector(".tm-p .badge-i", timeout=10000)
-    check("badges show on the Team page", pg.locator(".tm-p .badge-i").count() >= 3)
+    pg.evaluate("go('board')"); pg.wait_for_selector("#pg-board .pod .badge-i", timeout=10000)
+    check("badges show on the Leaderboard", pg.locator("#pg-board .badge-i").count() >= 3)
     print("   announcements")
     pg.evaluate("B.data=null;B.at=0;S.team=null;go('posts')"); pg.wait_for_selector("#psTitle"); time.sleep(.6)
     requests.post(F.url + "/rest/v1/posts", headers={"Authorization": "Bearer " + api._sync.auth.token(), "apikey": "x", "Content-Type": "application/json"}, data=json.dumps({"title": "Pic check", "author_id": ids["gio"]}))
