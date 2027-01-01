@@ -52,6 +52,10 @@ with sync_playwright() as p:
         go(pg, "clients"); pg.evaluate("()=>cliEdit(null)"); pg.wait_for_selector(".ov.on #ceName"); box(pg, "client", "#ceTags", "New client: more details"); pg.evaluate("()=>document.querySelectorAll('.ov').forEach(x=>x.remove())")
         go(pg, "called"); pg.evaluate("()=>leadModal(S.called[0])"); pg.wait_for_selector(".ov.on #mNotes"); box(pg, "leadm", ".ov [data-more] .fact", "Lead: hours and credit"); pg.evaluate("()=>document.querySelectorAll('.ov').forEach(x=>x.remove())")
         go(pg, "find"); check("unknown hours aren't shown on the call list", "Hours N/A" not in pg.inner_text("#list")); check("no sideways scrolling", pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth+1"))
+        for v in ("dash", "profits", "clients"):
+            go(pg, v); pg.wait_for_selector(f"#pg-{v} .stat .lb", timeout=15000)
+            gaps = pg.evaluate("v=>[...document.querySelectorAll(`#pg-${v} .stat`)].map(e=>e.querySelector('.lb').offsetTop-parseFloat(getComputedStyle(e).paddingTop))", v)
+            check(f"{v}: number cards have no empty gap at the top", gaps and max(gaps) <= 2, gaps)
         check("no page errors", not errs, errs[:3])
     br.close()
 print(f"\n{ok} passed, {fail} failed"); sys.stdout.flush(); os._exit(1 if fail else 0)

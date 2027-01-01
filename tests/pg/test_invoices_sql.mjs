@@ -2,6 +2,7 @@
 // Run:  cd tests/pg && node test_invoices_sql.mjs
 import { freshDb, addUser, as } from "./db.mjs";
 import { randomUUID as uuid } from "crypto";
+const YR = new Date().getFullYear();   // invoice numbers carry the current year
 
 let ok = 0, fail = 0;
 const check = (label, cond, extra) => { if (cond) { ok++; console.log("  PASS", label); } else { fail++; console.log("  FAIL", label, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : ""); } };
@@ -36,12 +37,12 @@ check("a deactivated person gets nothing", r === null || r.ok === false, r);
 // ---------- create
 const items = [{ description: "Website design", details: "5 pages", qty: 1, unit_price: 1200 }, { description: "Hosting", qty: 12, unit_price: 25.5 }, { description: "", unit_price: 0 }];
 r = await save("gio", { client_name: "Maple Roofing", lead_id: "L1", issue_date: "2026-11-01", due_date: "2026-11-15", items, discount_kind: "percent", discount_value: 10, tax_rate: 13 });
-check("a teammate creates an invoice; blank rows are dropped", r.number === "LF-2026-0001" && r.status === "draft" && r.items.length === 2, r);
+check("a teammate creates an invoice; blank rows are dropped", r.number === `LF-${YR}-0001` && r.status === "draft" && r.items.length === 2, r);
 // 1200 + 306 = 1506; 10% = 150.60; base 1355.40; 13% = 176.20 (176.202); total 1531.60
 check("totals are calculated in the database", +r.subtotal === 1506 && +r.discount_total === 150.6 && +r.tax_total === 176.2 && +r.total === 1531.6, [r.subtotal, r.discount_total, r.tax_total, r.total]);
 const inv1 = r;
 r = await save("tim", { client_name: "Oak Plumbing", issue_date: "2026-11-02", due_date: "2026-11-02", items: [{ description: "Logo", qty: 1, unit_price: 300, taxable: false }], tax_rate: 13, status: "sent" });
-check("numbers count up, issued straight away, untaxed items pay no tax", r.number === "LF-2026-0002" && r.status === "sent" && +r.tax_total === 0 && +r.total === 300, r);
+check("numbers count up, issued straight away, untaxed items pay no tax", r.number === `LF-${YR}-0002` && r.status === "sent" && +r.tax_total === 0 && +r.total === 300, r);
 const inv2 = r;
 r = await save("gio", { client_name: "Cedar", due_date: "2026-11-01", issue_date: "2026-11-05", items });
 check("the due date can't be before the invoice date", r.ok === false && /due date/.test(r.error), r);
@@ -106,7 +107,7 @@ check("an admin voids an invoice with a reason", r.status === "void" && r.void_r
 
 // ---------- duplicate
 r = await v("gio", "select public.inv_duplicate($1) as v", [inv1.id]);
-check("duplicating makes a new draft with a new number and the same items", r.status === "draft" && r.number === "LF-2026-0003" && r.items.length === 2 && r.client_name === "Maple Roofing Ltd", r);
+check("duplicating makes a new draft with a new number and the same items", r.status === "draft" && r.number === `LF-${YR}-0003` && r.items.length === 2 && r.client_name === "Maple Roofing Ltd", r);
 check("...dated today with the same days to pay", (new Date(r.due_date) - new Date(r.issue_date)) / 864e5 === 14, [r.issue_date, r.due_date]);
 r = await v("tim", "select public.inv_duplicate($1) as v", [inv1.id]);
 check("you can't duplicate an invoice you can't see", r.ok === false, r);
@@ -169,7 +170,7 @@ check("they appear in the team", ["Kyle", "Mubaraq"].every((n) => r.some((x) => 
 
 // ---------- feed + audit
 r = await db.query("select summary from public.activity where kind = 'invoice' order by id");
-check("issuing and paying show in the activity feed, without amounts", r.rows.some((x) => /issued invoice LF-2026-0001/.test(x.summary)) && r.rows.some((x) => /was paid/.test(x.summary)) && !r.rows.some((x) => /\$/.test(x.summary)), r.rows);
+check("issuing and paying show in the activity feed, without amounts", r.rows.some((x) => x.summary.includes(`issued invoice LF-${YR}-0001`)) && r.rows.some((x) => /was paid/.test(x.summary)) && !r.rows.some((x) => /\$/.test(x.summary)), r.rows);
 r = await db.query("select count(*)::int as n from public.audit_log where table_name in ('invoices', 'invoice_templates')");
 check("every invoice and template change is in the audit log", r.rows[0].n >= 10, r.rows);
 console.log(`\n${ok} passed, ${fail} failed`);

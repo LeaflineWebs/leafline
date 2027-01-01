@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<script src="config.js?v=12.6.0"></script>
-<script src="engine.js?v=12.6.0"></script>
+<script src="config.js?v=12.6.1"></script>
+<script src="engine.js?v=12.6.1"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -211,7 +211,7 @@ label.l{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin
 .stat{position:relative;border-radius:26px;padding:16px 18px;box-shadow:var(--sh),var(--hi);transition:transform .5s var(--spring)}
 .stat:hover{transform:translateY(-4px) scale(1.02)}
 .stat .ico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 6px 12px rgba(0,0,0,.25)}
-.stat .lb{font-size:13px;font-weight:600;margin-top:12px;color:var(--text2)}
+.stat .lb{font-size:13px;font-weight:600;margin-top:0;color:var(--text2)}
 .stat .vl{font-size:30px;font-weight:800;letter-spacing:-.5px;margin-top:2px}
 .stat .dl{font-size:12.5px;font-weight:600;margin-top:2px;color:var(--text2)}
 .stat .spark{position:absolute;right:14px;top:18px;width:96px;height:38px;overflow:visible}
@@ -1578,7 +1578,7 @@ input,select,textarea{transition:border-color var(--d-hover) var(--e-out),box-sh
   .sheet .sg button{padding:14px 4px;font-size:12px;line-height:1.2;text-align:center;overflow-wrap:anywhere;min-width:0}
 }
 @media (prefers-reduced-motion:reduce){.skl i:after{display:none}}
-@media (min-width:1101px) and (max-width:1280px){.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat .vl{font-size:24px}.stat .lb{margin-top:8px}}
+@media (min-width:1101px) and (max-width:1280px){.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat .vl{font-size:24px}}
 
 /* ================= Messages ================= */
 #pg-msgs{padding:0;overflow:hidden}
@@ -5484,6 +5484,8 @@ function openFindForm(focus){
 
 /* ---------- "What's new": shown once after each update. Newest first; the first entry is this build's version. ---------- */
 const PATCH_NOTES=[
+ {v:"12.6.1",t:"Tidier number cards",items:[
+  "The empty gap at the top of the number cards is gone on Dashboard, Profits, Clients and Invoices"]},
  {v:"12.6.0",t:"Simpler pages",items:[
   "Every page shows less at once. The parts you rarely need are one tap away, under More or Filters, and nothing was removed from your data",
   "Number cards are just the number: no icons or mini charts. Businesses with unknown hours no longer say Hours N/A",

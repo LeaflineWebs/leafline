@@ -126,6 +126,8 @@ with sync_playwright() as p:
     pg.click("[data-back]"); pg.wait_for_selector("#pg-invoices .iv-list"); pg.wait_for_timeout(400)
     tabs = pg.evaluate("()=>Object.fromEntries([...document.querySelectorAll('#pg-invoices [data-tab]')].map(b=>[b.dataset.tab,+b.querySelector('b').textContent]))")
     check(f"tab counts: all, drafts, unpaid, overdue, paid ({tabs})", tabs == {"all": 3, "draft": 1, "unpaid": 1, "overdue": 1, "paid": 1, "void": 0})
+    gaps = pg.evaluate("()=>[...document.querySelectorAll('#pg-invoices .stat')].map(e=>e.querySelector('.lb').offsetTop-parseFloat(getComputedStyle(e).paddingTop))")
+    check(f"number cards have no empty gap at the top ({gaps})", gaps and max(gaps) <= 2)
     stat = pg.inner_text("#pg-invoices .stats")
     check(f"the totals show outstanding, overdue and paid ({stat!r})", "$339.00" in stat and "$1,549.60" in stat)   # the $300 logo gets 13% HST: $339
     pg.click("#pg-invoices [data-tab=overdue]"); pg.wait_for_timeout(200)
