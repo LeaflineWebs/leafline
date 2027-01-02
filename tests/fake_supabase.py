@@ -94,7 +94,8 @@ class Fake:
                 """Messages: msg_* functions and the private 'message-files' bucket go to the real-Postgres test server."""
                 import urllib.request, urllib.error
                 p = u.path; fwd = None; send_uid = True
-                if p.startswith(("/rest/v1/rpc/msg_", "/rest/v1/rpc/inv_", "/rest/v1/rpc/team_", "/rest/v1/rpc/rem_")) and p != "/rest/v1/rpc/team_health" and method == "POST": fwd = ("POST", "/rpc/" + p.rsplit("/", 1)[1], raw)   # team_health (migration 17) is mirrored here
+                if p.startswith(("/rest/v1/rpc/msg_", "/rest/v1/rpc/inv_", "/rest/v1/rpc/team_", "/rest/v1/rpc/rem_")) and p != "/rest/v1/rpc/team_health" and method == "POST": fwd = ("POST", "/rpc/" + p.rsplit("/", 1)[1], raw)
+                elif getattr(F, "fin_cap", False) and p.startswith(("/rest/v1/rpc/fin_", "/rest/v1/rpc/cli_")) and method == "POST": fwd = ("POST", "/rpc/" + p.rsplit("/", 1)[1], raw)   # 13.0: the real migration 22. team_health (migration 17) is mirrored here
                 elif p.startswith("/storage/v1/object/upload/sign/message-files/"):
                     key = p.split("/message-files/", 1)[1]
                     if method == "POST": fwd = ("POST", "/storage/upload-sign", json.dumps({"path": key}).encode())
@@ -393,6 +394,7 @@ class Fake:
                         if not c: return err("You can only remove your own comments")
                         NC.remove(c); return s.reply(200, nj(find(c["niche_id"])))
                     return s.reply(404, {"code": "PGRST202", "message": "Could not find the function public." + fn})
+                if tbl.startswith("rpc/fin_"): return s.reply(404, {"code": "PGRST202", "message": "Could not find the function public." + tbl[4:]})   # before migration 22
                 if tbl.startswith("rpc/exp_"):           # mirrors migration 11 (company costs); the real rules are tested in tests/pg
                     if not getattr(F, "costs_cap", True): return s.reply(404, {"code": "PGRST202", "message": "Could not find the function public." + tbl[4:]})
                     prof = {p["id"]: p for p in F.t["profiles"]}

@@ -255,7 +255,7 @@ const cliFlagChips=fl=>fl.list.map(([k,t])=>`<span class="cl-st ${k}">${esc(t)}<
 /* ---------- the list ---------- */
 function cliMatches(c,m){
   const f=CLI.f,q=f.q.trim().toLowerCase();
-  if(f.st==="current"&&c.archived_at)return false;
+  if(f.st==="current"&&(c.archived_at||(FIN.on&&CLI_PAST.includes(c.status))))return false;
   if(f.st==="archived"&&!c.archived_at)return false;
   if(CLI_ST[f.st]&&(c.status!==f.st||c.archived_at))return false;
   if(f.svc==="monthly"&&!(m.monthly>0))return false;if(f.svc==="once"&&!(m.deals.length&&!m.monthly))return false;if(f.svc==="none"&&m.deals.length)return false;
@@ -274,15 +274,15 @@ function cliSort(rows){
     next:(a,b)=>(a.nx||"9999").localeCompare(b.nx||"9999"),updated:(a,b)=>String(b.c.updated_at).localeCompare(String(a.c.updated_at)),priority:(a,b)=>pr[a.c.priority]-pr[b.c.priority]||a.c.name.localeCompare(b.c.name)}[s]||((a,b)=>0);
   return rows.sort((a,b)=>(!!a.c.archived_at-!!b.c.archived_at)||by(a,b));
 }
-const cliNext=(c,m)=>{const a=[];if(c.next_date)a.push([c.next_date,c.next_label||"Next date"]);if(m.next)a.push([m.next.date,`${usd(m.next.amt)} payment`]);a.sort((x,y)=>x[0].localeCompare(y[0]));return a[0]||null};
+const cliNext=(c,m)=>{const a=[];if(c.next_date)a.push([c.next_date,c.next_label||"Next date"]);if(m.next)a.push([m.next.date,`${m.fin?fusd(m.next.amt,m.next.e.currency):usd(m.next.amt)} payment`]);a.sort((x,y)=>x[0].localeCompare(y[0]));return a[0]||null};
 function cliRowHTML(c,m){
   const ppl=cliPeople(),fl=cliFlags(c,m),nx=cliNext(c,m),today=cliToday();
   return `<div role="listitem" tabindex="0" class="cl-row${c.archived_at?" arch":""}" data-cli="${esc(c.id)}" aria-label="${esc(c.name)}, open">
     <div class="cl-nm">${cliAv(c.name)}<div style="min-width:0"><b>${esc(c.name)}</b><small>${esc([c.company&&c.company!==c.name?c.company:"",c.contact].filter(Boolean).join(" · ")||c.email||c.phone||"No contact details yet")}</small></div></div>
     <div class="cl-cell c-st"><div class="cl-tags">${cliStChip(c)}${cliFlagChips(fl)}</div></div>
     <div class="cl-cell c-svc">${m.deals.length?`<b>${m.deals.length} service${m.deals.length===1?"":"s"}</b><span class="sub">${esc(m.deals.map(d=>d.client).join(", "))}</span>`:'<span class="muted">No services yet</span>'}</div>
-    <div class="cl-cell c-pay cl-num"><span class="lbl">Pays</span>${m.monthly?`<b>${usd(m.monthly)}</b>/mo`:m.upfront?`<b>${usd(m.upfront)}</b><span class="sub">one-time</span>`:'<span class="muted">—</span>'}</div>
-    <div class="cl-cell c-owe cl-num"><span class="lbl">Owing</span>${m.owe>0?`<b class="cl-owe">${usd(m.owe)}</b>`:'<span class="cl-ok">Paid up</span>'}</div>
+    <div class="cl-cell c-pay cl-num"><span class="lbl">Pays</span>${m.fin?finPays(m):m.monthly?`<b>${usd(m.monthly)}</b>/mo`:m.upfront?`<b>${usd(m.upfront)}</b><span class="sub">one-time</span>`:'<span class="muted">—</span>'}</div>
+    <div class="cl-cell c-owe cl-num"><span class="lbl">Owing</span>${m.fin?finOwes(m):m.owe>0?`<b class="cl-owe">${usd(m.owe)}</b>`:'<span class="cl-ok">Paid up</span>'}</div>
     <div class="cl-cell c-next"><span class="lbl">Next</span>${nx?`<b${nx[0]<today?' class="cl-owe"':""}>${esc(cliDate(nx[0]))}</b><span class="sub">${esc(nx[1])}</span>`:'<span class="muted">Nothing scheduled</span>'}</div>
     <div class="cl-team c-team">${(c.team||[]).slice(0,4).map(t=>{const n=ppl.get(t.id)||"?";return `<span style="background:${hue(n)}" title="${esc(n+(t.role?" · "+t.role:""))}">${esc(initials(n))}</span>`}).join("")}</div>
   </div>`;
@@ -297,7 +297,7 @@ async function renderClients(q){
   if(CLI.missing){pg.dataset.sig="";pg.innerHTML=`<div class="cl-head"><div><h3>Clients</h3></div></div><div class="card cl-empty empty pop"><div class="bub">${ic("briefcase")}</div><b>Not switched on yet</b><div>${esc(CLI_MISSING)}</div></div>`;hydrateIcons(pg);return}
   if(CLI.err&&!CLI.list){pg.innerHTML=`<div class="card cl-empty empty pop"><b>Couldn't load clients</b><div>${esc(CLI.err)}</div><button class="btn" id="clRetry">Try again</button></div>`;$("#clRetry",pg).onclick=()=>renderClients(false);return}
   const all=(CLI.list||[]).map(c=>{const m=cliMoney(c),nx=cliNext(c,m);return {c,m,nx:nx&&nx[0]}});
-  const cur=all.filter(x=>!x.c.archived_at),act=cur.filter(x=>x.c.status==="active");
+  const cur=all.filter(x=>!x.c.archived_at),act=cur.filter(x=>x.c.status==="active"),usP=all.reduce((a,x)=>a+(x.m.us?x.m.us.paid:0),0);
   const tot={n:act.length,pend:cur.filter(x=>x.c.status==="pending").length,mrr:cur.reduce((a,x)=>a+x.m.monthly,0),paid:all.reduce((a,x)=>a+x.m.paid,0),owe:cur.reduce((a,x)=>a+x.m.owe,0),od:cur.filter(x=>x.m.overdue).length,
     month:all.reduce((a,x)=>a+x.m.past.filter(p=>p.paid&&p.date.slice(0,7)===cliToday().slice(0,7)).reduce((s,p)=>s+p.amt,0),0)};
   const rows=cliSort(all.filter(x=>cliMatches(x.c,x.m)));
@@ -309,12 +309,12 @@ async function renderClients(q){
   pg.innerHTML=`<div class="stats cl-sum pop">
      <div class="stat"><div class="lb">Active clients</div><div class="vl">${num(tot.n)}</div><div class="dl">${tot.pend?`${num(tot.pend)} pending`:"&nbsp;"}</div></div>
      <div class="stat"><div class="lb">Monthly recurring</div><div class="vl">${usd(tot.mrr)}</div><div class="dl">from active services</div></div>
-     <div class="stat"><div class="lb">Collected</div><div class="vl">${usd(tot.paid)}</div><div class="dl">${usd(tot.month)} this month</div></div>
+     <div class="stat"><div class="lb">Collected</div><div class="vl">${usd(tot.paid)}</div><div class="dl">${usP?`plus ${fusd(usP,"USD")}`:`${usd(tot.month)} this month`}</div></div>
      <div class="stat"><div class="lb">Outstanding</div><div class="vl${tot.owe>0?" cl-owe":""}">${usd(tot.owe)}</div><div class="dl">${tot.od?`${num(tot.od)} client${tot.od===1?"":"s"} overdue`:"Nothing overdue"}</div></div></div>
    ${unl.length&&!(CLI.list||[]).length?`<div class="cl-sug pop"><span>You have <b>${num(unl.length)}</b> deal${unl.length===1?"":"s"} on Profits. Turn them into clients in one step; nothing about the deals changes.</span><button class="btn pri sm" id="clGroup2">Set up clients</button></div>`:""}
    <div class="cl-bar pop xtra-w${XTRA.clients?" open":""}" role="search">
      <div class="cl-qw">${ic("search")}<input class="cl-q" id="clQ" placeholder="Search clients, contacts, services, tags" value="${esc(f.q)}" aria-label="Search clients" autocomplete="off"></div>
-     <select id="clSt" aria-label="Status">${opt("current","All current",f.st)}${opt("active","Active",f.st)}${opt("pending","Pending",f.st)}${opt("inactive","Inactive",f.st)}${opt("completed","Completed",f.st)}${opt("archived","Archived",f.st)}${opt("everything","Everything",f.st)}</select>
+     <select id="clSt" aria-label="Status">${opt("current","All current",f.st)}${Object.entries(CLI_ST).map(([k,n])=>opt(k,n,f.st)).join("")}${opt("archived","Archived",f.st)}${opt("everything","Everything",f.st)}</select>
      ${xtraBtn("clients",["pay","svc","who","tag"].filter(k=>f[k]&&f[k]!=="all").length+(f.sort!=="name"))}<span class="xtra">
      <select id="clPay" aria-label="Payments">${opt("all","Any payments",f.pay)}${opt("overdue","Payment overdue",f.pay)}${opt("owing","Owes money",f.pay)}${opt("clear","Paid up",f.pay)}${opt("attn","Needs attention",f.pay)}</select>
      <select id="clSvc" aria-label="Services">${opt("all","Any service",f.svc)}${opt("monthly","Monthly services",f.svc)}${opt("once","One-time only",f.svc)}${opt("none","No services yet",f.svc)}</select>
@@ -425,14 +425,14 @@ function cliOverTab(c,m,ppl,tl){
       ${kv("Business",esc(c.company&&c.company!==c.name?c.company:""))}${kv("Address",esc(c.address))}${kv("Website",c.website?`<a href="${esc(/^https?:/i.test(c.website)?c.website:"https://"+c.website)}" target="_blank" rel="noopener">${esc(c.website.replace(/^https?:\/\//i,""))}</a>`:"")}</dl>
       ${!c.contact&&!c.phone&&!c.email?`<div class="muted" style="font-size:13px">No contact details yet. <button class="btn sm" data-a="edit">Add them</button></div>`:""}</div>
     <div class="card cp-card"><h4>Details</h4><dl class="cp-kv">${c.priority&&c.priority!=="normal"?kv("Priority",esc(CLI_PR[c.priority]||c.priority)):""}${kv("Client since",esc(cliDate(c.start_date)))}
-      ${kv("Next date",c.next_date?`<b${c.next_date<cliToday()?' class="cl-owe"':""}>${esc(cliDate(c.next_date))}</b>${c.next_label?" · "+esc(c.next_label):""}`:"")}${kv("Added by",esc(c.created_name||""))}</dl></div>
+      ${kv("Next date",c.next_date?`<b${c.next_date<cliToday()?' class="cl-owe"':""}>${esc(cliDate(c.next_date))}</b>${c.next_label?" · "+esc(c.next_label):""}`:"")}${FIN.on?kv("Service",esc(c.service||""))+kv("Sold by",esc(finWho(c.sales_id)))+kv("Work done by",esc(finWho(c.delivery_id)))+kv("Looked after by",esc(finWho(c.admin_id)))+kv("Last updated",esc(cliAgo(c.updated_at))):""}${kv("Added by",esc(c.created_name||""))}</dl></div>
     ${c.notes?`<div class="card cp-card"><h4>Internal notes</h4><div class="cp-notes">${esc(c.notes)}</div></div>`:""}
    </div><div>
-    <div class="card cp-card"><h4>Money <button class="btn sm" data-tab="money">Details</button></h4><div class="cp-money">
+    <div class="card cp-card"><h4>Money <button class="btn sm" data-tab="money">Details</button></h4><div class="cp-money">${m.fin?finCliCard(m):`
       <div><small>Pays</small><b>${m.monthly?usd(m.monthly)+"/mo":m.upfront?usd(m.upfront):"—"}</b><span>${esc(m.freq||"No services yet")}</span></div>
       <div><small>Paid so far</small><b>${usd(m.paid)}</b><span>${m.past.filter(p=>p.paid).length} payment${m.past.filter(p=>p.paid).length===1?"":"s"}</span></div>
       <div><small>Owing</small><b class="${m.owe>0?"cl-owe":"cl-ok"}">${m.owe>0?usd(m.owe):"Paid up"}</b><span>${m.overdue?`${m.overdue} overdue`:m.due.length?`${m.due.length} to confirm`:"Nothing due"}</span></div>
-      <div><small>Next payment</small><b>${m.next?usd(m.next.amt):"—"}</b><span>${m.next?esc(cliDate(m.next.date)):"None scheduled"}</span></div></div></div>
+      <div><small>Next payment</small><b>${m.next?usd(m.next.amt):"—"}</b><span>${m.next?esc(cliDate(m.next.date)):"None scheduled"}</span></div>`}</div></div>
     <div class="card cp-card"><h4>Team <button class="btn sm" data-a="edit">Change</button></h4>${(c.team||[]).length?`<div class="cp-team">${c.team.map(t=>{const n=ppl.get(t.id)||"Former teammate";return `<div>${cliAv(n)}<div style="min-width:0"><b>${esc(n)}</b><small>${esc(t.role||"No responsibility written")}</small></div></div>`}).join("")}</div>`:`<div class="muted" style="font-size:13px">Nobody assigned yet.</div>`}</div>
    </div></div>`;
 }
@@ -464,7 +464,7 @@ function cliMoneyTab(c,m){
 /* the timeline: notes and changes from the database, plus payments and invoices worked out from the deals */
 function cliTimeline(c,m){
   const ev=(c.timeline||[]).map(e=>({...e,at:e.created_at}));
-  m.past.filter(p=>p.paid).forEach(p=>ev.push({id:"p"+p.d.id+p.date+p.kind,kind:"pay",body:`Payment received: ${usd(p.amt)} for ${p.d.client} (${p.kind==="upfront"?"upfront":"monthly"})`,at:p.date+"T12:00:00",auto:1}));
+  m.past.filter(p=>p.paid&&p.date).forEach(p=>ev.push({id:"p"+p.d.id+p.date+p.kind,kind:"pay",body:`${p.amt<0?"Refunded":"Payment received"}: ${m.fin?fusd(Math.abs(p.amt),p.e.currency):usd(p.amt)} for ${p.d.client} (${m.fin?FIN_CLASS[p.kind].toLowerCase():p.kind==="upfront"?"upfront":"monthly"})`,at:p.date+"T12:00:00",auto:1}));
   m.inv.forEach(i=>{ev.push({id:"i"+i.id,kind:"inv",body:`Invoice ${i.number} ${i.status==="paid"?"paid":i.status==="void"?"voided":i.status==="draft"?"drafted":"sent"}: ${invMoney(i.total,i.currency)}`,at:(i.paid_on&&i.status==="paid"?String(i.paid_on).slice(0,10)+"T12:00:00":i.updated_at||i.issue_date),auto:1})});
   return ev.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
 }
@@ -521,7 +521,8 @@ function cliEdit(c,from){
     <div><label class="l" for="ceEm">Email</label><input class="inp" id="ceEm" maxlength="160" type="email" value="${esc(c.email)}"></div>
     <div><label class="l" for="ceSt">Status</label><select class="inp" id="ceSt">${Object.entries(CLI_ST).map(([k,n])=>`<option value="${k}"${c.status===k?" selected":""}>${n}</option>`).join("")}</select></div>
     <div style="grid-column:1/3"><label class="l" for="ceNotes">Internal notes</label><textarea class="inp" id="ceNotes" rows="3" maxlength="4000" placeholder="Only your team sees these">${esc(c.notes)}</textarea></div>
-    ${moreBox("client","More: team, dates, address and tags",`<div class="fg">
+    ${moreBox("client","More: team, dates, address and tags",`<div class="fg">${FIN.on?`<div style="grid-column:1/3"><label class="l" for="ceSv">What we do for them</label><input class="inp" id="ceSv" maxlength="300" value="${esc(c.service||"")}" placeholder="e.g. Website and hosting"></div>
+    <div><label class="l" for="ceSa">Who made the sale?</label><select class="inp" id="ceSa">${finPpl(c.sales_id,"Nobody")}</select></div><div><label class="l" for="ceDe">Who does the work?</label><select class="inp" id="ceDe">${finPpl(c.delivery_id,"Nobody")}</select></div><div><label class="l" for="ceAdm">Who looks after it?</label><select class="inp" id="ceAdm">${finPpl(c.admin_id,"Nobody")}</select></div>`:""}
     <div><label class="l" for="ceCo">Business / company</label><input class="inp" id="ceCo" maxlength="120" value="${esc(c.company)}" placeholder="If different"></div>
     <div><label class="l" for="ceWeb">Website</label><input class="inp" id="ceWeb" maxlength="300" value="${esc(c.website)}"></div>
     <div style="grid-column:1/3"><label class="l" for="ceAd">Address</label><input class="inp" id="ceAd" maxlength="300" value="${esc(c.address)}"></div>
@@ -551,6 +552,7 @@ function cliEdit(c,from){
         tags:v("#ceTags").split(",").map(t=>t.trim().replace(/^#/,"")).filter(Boolean).slice(0,12),status:$("#ceSt",ov).value,priority:$("#cePr",ov).value,
         start_date:v("#ceStart"),next_date:v("#ceNext"),next_label:v("#ceNextL"),notes:$("#ceNotes",ov).value,lead_id:c.lead_id||null,
         team:$$("[data-tm]",ov).filter(x=>x.checked).map(x=>({id:x.dataset.tm,role:($(`[data-tr="${CSS.escape(x.dataset.tm)}"]`,ov)||{value:""}).value.trim()}))};
+      if(FIN.on)Object.assign(p,{service:v("#ceSv"),sales_id:v("#ceSa"),delivery_id:v("#ceDe"),admin_id:v("#ceAdm")});
       b.disabled=true;b.textContent="Saving…";const r=await cliRpc("cli_save",{p});b.disabled=false;b.innerHTML=ic("check")+(isNew?"Add client":"Save");
       if(!r.ok)return e.textContent=cliErr(r);
       close();toast(isNew?`${r.data.name} added`:"Saved");

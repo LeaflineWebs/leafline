@@ -4,12 +4,14 @@
 //   * a Phoenix websocket that speaks the Supabase Realtime "postgres_changes" protocol, delivering only rows the
 //     subscriber may read (the same membership rule the RLS policies use)
 // The Python fake Supabase (tests/fake_supabase.py) forwards messaging calls here. Usage: node server.mjs  -> prints "READY <port>"
+import fs from "fs";
 import http from "http";
 import crypto from "crypto";
 import { WebSocketServer } from "ws";
 import { freshDb, as } from "./db.mjs";
 
 const db = await freshDb();
+for (const f of (process.env.PG_EXTRA || "").split(";").filter(Boolean)) await db.exec(fs.readFileSync(f, "utf8"));   // optional: load a local copy of data for a preview
 const TABLES = ["conversations", "conversation_members", "messages", "message_reactions", "message_notifications", "pinned_messages"];
 await db.exec(`create or replace function public._rt() returns trigger language plpgsql as $$
   declare r jsonb := case when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end;
@@ -22,7 +24,7 @@ const grants = new Map();                 // one-time upload / download tokens
 const BUCKET = (await db.query("select file_size_limit, allowed_mime_types from storage.buckets where id = 'message-files'")).rows[0];
 const sigs = new Map();                   // function name -> [{name, type}]
 for (const r of (await db.query(`select p.proname, p.proargnames, array(select format_type(t, null) from unnest(p.proargtypes) t) as types
-                                 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and (p.proname like 'msg\\_%' or p.proname like 'inv\\_%' or p.proname like 'team\\_%' or p.proname like 'rem\\_%')`)).rows)
+                                 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and (p.proname like 'msg\\_%' or p.proname like 'inv\\_%' or p.proname like 'team\\_%' or p.proname like 'rem\\_%' or p.proname like 'fin\\_%' or p.proname like 'cli\\_%')`)).rows)
   sigs.set(r.proname, (r.proargnames || []).map((n, i) => ({ name: n, type: r.types[i] })));
 
 const send = (res, code, obj, type = "application/json") => {

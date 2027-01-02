@@ -641,19 +641,20 @@ class Sync:
         """The 7th migration adds deals.confirmed (payments ticked as received). Before it is run, ticks stay on this computer."""
         try:
             self.remote.rest("GET", "deals", params={"select": "confirmed", "limit": 1})
-            if not self.caps.get("paid"):
+            if self._kv("paid_off") == "1":     # only right after that update was run; doing it at every start could overwrite newer ticks
                 with self.lock:
                     self.db.execute("""INSERT OR IGNORE INTO outbox(tbl,local_id,op,actor,queued_at)
                         SELECT 'deals', CAST(id AS TEXT), 'upsert', '', strftime('%Y-%m-%dT%H:%M:%fZ','now') FROM deals WHERE confirmed!=''""")
                     self.db.commit()
+                self._kv("paid_off", "0")
             self.caps["paid"] = True
         except Http as e:
-            if e.status in (400, 404): self.caps["paid"] = False
+            if e.status in (400, 404): self.caps["paid"] = False; self._kv("paid_off", "1")
             else: raise
 
     # ---- Messages (11.4): the page calls the msg_* database functions and the private file bucket through here.
     #      Only those: nothing else in the database can be reached this way. All rules are enforced by the database.
-    MSG_FN = re.compile(r"^(msg|me|note|exp|lead|mtg|inv|team|rem|deal|cli|niche)_[a-z_]{2,40}$")     # msg_*: Messages; me_*: your own private settings (update 9)
+    MSG_FN = re.compile(r"^(msg|me|note|exp|lead|mtg|inv|team|rem|deal|cli|niche|fin)_[a-z_]{2,40}$")     # msg_*: Messages; me_*: your own private settings (update 9)
     MSG_PATH = re.compile(r"^[0-9a-f-]{36}/[0-9a-f-]{36}/[A-Za-z0-9._-]{1,180}$")
 
     @staticmethod

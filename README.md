@@ -41,6 +41,15 @@ Windows `%APPDATA%\\Leafline Lead Finder\\engine.log`, Mac `~/Library/Applicatio
 ## Shared team database (v10)
 See `SETUP_SUPABASE.md`. Employees sign in with their own account; all leads, deals and calendar events sync through Supabase. Tests: `python tests/test_sync.py`, `tests/test_ui.py`, `tests/test_import.py` (run against a built-in fake server, no internet needed).
 
+## What is new in 13.0: one place for the money
+- **Money replaces Profits** (needs the 22nd database update; until then the old page stays). One ledger holds every
+  payment, cost, repayment and refund, and the dashboard, calendar, leaderboard and client pages all read it.
+  Code: backend/leafline_finance_ui.py. Totals are worked out in `finCalc()`.
+- **Received means received.** Owed, possible and future money are separate figures. CAD and USD are never added.
+- **Repeating charges** are switched on and off by hand. Bills are written when due and count only once received.
+- **Company card and calculator:** what is left to repay = original funds - bank now - repayments not yet in the bank.
+- Tests: tests/pg/test_finance_sql.mjs (rules) and tests/test_finance.py (the app).
+
 ## What is new in 10.1
 - **Notes & Scripts** (sidebar): private notes, notes shared with the team, and a Google-Docs-style script editor (bold, italic, underline, strikethrough, colours, highlight, font and size, headings, bullets, numbering, alignment, links, undo/redo, paste with formatting). Everything saves by itself.
 - **Script panel**: press the page icon at the top (or Ctrl+J) to keep a script open beside your phone numbers on Find Leads, Called Leads or the Calendar. Drag its edge to resize, A- / A+ for text size, search inside it.

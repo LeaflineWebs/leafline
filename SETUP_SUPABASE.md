@@ -268,6 +268,18 @@ Supabase > SQL Editor > New query > paste `supabase/migrations/20261108000011_co
   which check the caller is an active admin. There are no direct write rules, and every change goes into the audit log.
 - Each cost is taken off the money made in its month (Profits, Dashboard) and off that person's leaderboard money.
 
+## Twenty-second migration (Leafline 13.0: the money ledger)
+Supabase > SQL Editor > New query > paste `supabase/migrations/20270101000022_finance.sql` > Run
+(also included at the end of RUN_IN_SUPABASE.sql; safe to run more than once). It adds, and never deletes:
+- `fin_entries`: one ledger for every payment, cost, repayment and refund. `fin_recurring`: repeating charges.
+  `fin_card`: the one company card and bank figure. Nobody can read or write these tables directly; everything goes
+  through checked `fin_*` functions. Only admins can change money or see the card, repayments and personal spending.
+- More client statuses, a service, and who sold it, does the work and looks after it.
+- Payments already confirmed on deals, existing costs and sent or paid invoices are copied into the ledger once. The
+  old records stay where they are.
+- Every change is written to the audit log with the old and new values. `team_health()` also reports update 22.
+Until it is run, the app keeps the old Profits page and works as before.
+
 ## Account manager (12.1): add people from the Admin page
 
 The Admin page's **Add a person**, **New password** and the on/off switch use the Supabase Edge Function

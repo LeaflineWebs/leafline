@@ -12,7 +12,7 @@ if not msg_harness.available():
     print("SKIPPED: run `npm install` in tests/pg first (needs Node)."); sys.exit(0)
 from fake_supabase import Fake
 F = Fake(); os.environ["SUPABASE_URL"] = F.url
-F.msg_url = msg_harness.start_pg_server()
+F.fin_cap = True; F.msg_url = msg_harness.start_pg_server()
 RT = F.msg_url.replace("http", "ws") + "/realtime/v1/websocket"; os.environ["LEAFLINE_REALTIME_URL"] = RT
 ids = {n: F.add_user(n, n.title() + "123", "admin" if n == "james" else "employee") for n in ("gio", "tim", "omar", "james")}
 for p in F.t["profiles"]: p["must_change_password"] = False

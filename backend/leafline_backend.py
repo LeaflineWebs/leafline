@@ -3705,7 +3705,7 @@ async function reload(){
   try{
     const [f,c,s,dl]=await Promise.all([api("get_find",S.scope),api("get_called"),api("stats"),api("get_deals")]);
     if(my!==reloadTok)return;     // a newer reload is already running; never let an older answer overwrite it
-    S.find=f;S.called=c;S.stats=s;S.deals=dl;S.q=$("#gq").value.trim();
+    S.find=f;S.called=c;S.stats=finStats(s);S.deals=dl;S.q=$("#gq").value.trim();
     renderAll(true);paintFlt(false);
   }catch(e){}
 }
@@ -3781,7 +3781,7 @@ async function go(p,force){
   const my=++navToken,old=$(".page.on"),next=$("#pg-"+p);MOTION.navAt=performance.now();
   S.page=p;closeSheet();hideHover(true);if(document.body.classList.contains("dopen"))closeDetailSheet();
   document.body.className=document.body.className.replace(/\bp-\w+/g,"").trim()+" p-"+p;
-  $$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===hubOf(p)));paintHub();movePills();
+  $$("[data-go]").forEach(b=>{if(!b.closest("#hub"))b.classList.toggle("on",b.dataset.go===hubOf(p))});paintHub();movePills();
   const t=$("#title");t.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-8px)"}],{duration:140,easing:EASE.in,fill:"forwards"}).finished.then(()=>{if(my!==navToken)return;t.textContent=pageTitle(p);t.getAnimations().forEach(a=>a.cancel());t.animate([{opacity:0,transform:"translateY(10px)",filter:"blur(4px)"},{opacity:1,transform:"none",filter:"blur(0)"}],{duration:460,easing:EASE.out})}).catch(()=>{});
   if(old&&old!==next&&!REDUCE){try{await old.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(8px) scale(.99)"}],{duration:170,easing:EASE.in,fill:"forwards"}).finished}catch(e){}}
   if(my!==navToken)return;
@@ -3820,7 +3820,7 @@ function moneyTile(m,w){
   return `<button class="mtile" data-go="profits" aria-label="Open Profits"><div class="mk"><span>Made in ${esc(mo.label.split(" ")[0])}</span><span>${pct}%</span></div>
    <div class="mv"><small>${madeNet<0?"\u2212$":"$"}</small><span class="vl" data-n="${Math.abs(madeNet)}" data-d="${dec}" data-s="">0</span></div>
    <div class="tr"><div class="fl" data-w="${pct}"></div></div>
-   <div class="ms">${mo.total>0?`${usd(mo.rest)} more scheduled this month`:"Add a deal in Profits to start tracking"}${kc.length?` · ${usd(costSum(kc))} costs taken off`:""}</div>
+   <div class="ms">${m.note?esc(m.note):mo.total>0?`${usd(mo.rest)} more scheduled this month`:"Add a deal in Profits to start tracking"}${kc.length?` · ${usd(costSum(kc))} costs taken off`:""}</div>
    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Money made so far this month"><line x1="0" x2="${W}" y1="${H-1}" y2="${H-1}" stroke="rgba(255,255,255,.18)"/>
     <path class="marea" d="${made} L${X(t).toFixed(1)},${H-1} L0,${H-1} Z" style="fill:var(--marea)"/>
     <path class="mproj" d="${proj}" fill="none" style="stroke:var(--mproj)" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round"/>
@@ -4107,10 +4107,10 @@ async function maybeDuePopup(){
       $("[data-msave]",row).onclick=async e=>{const i=$(".dnew input",row),v=i.value;if(!v)return i.focus();const b=e.currentTarget;b.disabled=true;
         try{const r=await api("set_meeting",l.id,v);if(!r||!r.ok){b.disabled=false;return toast((r&&r.error)||"Couldn't save the new time.",{bad:1})}
           toast(`Meeting with ${l.name} moved to ${meetFmt(v.replace("T"," "))}`);gone(row);reload()}catch(x){b.disabled=false;toast("Couldn't save: "+x.message,{bad:1})}}});
-    $$("[data-p]",ov).forEach(row=>{const [id,day,kind]=row.dataset.p.split("|");
+    $$("[data-p]",ov).forEach(row=>{const [id,day,kind]=row.dataset.p.split("|"),fin=id.startsWith("fin:");if(fin)$("[data-pedit]",row).innerHTML=ic("edit")+"Open Money";
       $("[data-pok]",row).onclick=async e=>{const b=e.currentTarget;b.disabled=true;
-        try{const r=await api("confirm_payment",+id,day,kind,true);if(!r||!r.ok){b.disabled=false;return toast((r&&r.error)||"Couldn't save that.",{bad:1})}
-          toast("Payment confirmed. It now counts as made.");gone(row);reload()}catch(x){b.disabled=false;toast("Couldn't save: "+x.message,{bad:1})}};
+        try{const r=fin?await finRpc("fin_paid",{p_id:id.slice(4),p_on:day}):await api("confirm_payment",+id,day,kind,true);if(!r||!r.ok){b.disabled=false;return toast((r&&r.error)||"Couldn't save that.",{bad:1})}
+          toast("Payment confirmed. It now counts as made.");gone(row);if(fin)finRefresh();reload()}catch(x){b.disabled=false;toast("Couldn't save: "+x.message,{bad:1})}};
       $("[data-pedit]",row).onclick=()=>{const d=(S.deals||[]).find(x=>String(x.id)===String(id));close();if(d)setTimeout(()=>dealModal(d),280);else go("profits")}});
   });
 }
@@ -4303,6 +4303,7 @@ async function confirmPay(id,day,kind,on,btn){
   }catch(e){if(btn)btn.disabled=false;toast("Couldn't save: "+e.message,{bad:1})}
 }
 function wirePay(root){$$("[data-pay]",root).forEach(b=>b.onclick=e=>{e.stopPropagation();const [id,day,kind,on]=b.dataset.pay.split("|");
+  if(id.startsWith("fin:")){const x=on==="1"?null:FIN.data&&FIN.data.entries.find(y=>y.id===id.slice(4));return x?finOpen(x):finPayAsk(id.slice(4))}
   if(on==="1")splitModal(id,day,kind,"confirm");else confirmPay(id,day,kind,false,b)})}   // Confirm: choose who gets credit (profit splits)
 function dealModal(d){
   const isNew=!d,t0=isoDay(new Date());d=d||{id:0,client:"",upfront:0,monthly:0,months:0,closed_at:t0,first_bill:"",notes:""};
@@ -4381,7 +4382,7 @@ async function renderCalendar(q){
   const ge=new Date(gs);ge.setDate(gs.getDate()+41);
   const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),t1=new Date(t0);t1.setDate(t0.getDate()+45);
   const my=++calTok;let items,soon;
-  try{[items,soon]=await Promise.all([api("get_calendar",isoDay(gs),isoDay(ge)),api("get_calendar",isoDay(t0),isoDay(t1))])}catch(e){return}
+  try{[items,soon]=await Promise.all([api("get_calendar",isoDay(gs),isoDay(ge)),api("get_calendar",isoDay(t0),isoDay(t1))]);items=finCal(items,isoDay(gs),isoDay(ge));soon=finCal(soon,isoDay(t0),isoDay(t1))}catch(e){return}
   if(my!==calTok||S.page!=="calendar")return;
   C.data={items,soon,gs};drawCalendar(q);
 }
@@ -5412,7 +5413,7 @@ async function renderTeam(){
   const pg=$("#pg-team");let t;
   try{t=await api("get_team")}catch(e){t={ok:false,error:"The app engine did not respond."}}
   if(S.page!=="team")return;
-  if(t.ok){S.team=t;if(t.people)S.people=t.people.map(p=>({id:p.id,display_name:p.name,role:p.role,active:true,avatar:p.avatar||"",avatar_url:(p.media||{}).avatar_url||""}))}
+  if(t.ok){finTeam(t);S.team=t;if(t.people)S.people=t.people.map(p=>({id:p.id,display_name:p.name,role:p.role,active:true,avatar:p.avatar||"",avatar_url:(p.media||{}).avatar_url||""}))}
   const d=S.team;
   if(!d){pg.innerHTML=`<div class="card empty" style="margin-top:40px"><b>Team numbers aren't available</b>${esc(t.error||"")}</div>`;return}
   const T=d.targets,tot=d.totals,mk=(l,v,g)=>`<div class="tm-tile"><span>${l}</span><b>${num(v)}</b>${g?`<small>of ${num(g)} target</small><div class="tm-bar"><i style="width:${Math.min(100,Math.round(100*v/Math.max(1,g)))}%"></i></div>`:""}</div>`;
@@ -5420,7 +5421,7 @@ async function renderTeam(){
   pg.innerHTML=`<div class="tm">
    ${d.stale?`<div class="stale">You're offline. Showing the last numbers loaded${d.fetched?" at "+esc(d.fetched):""}.</div>`:""}
    <div class="tm-tiles">${mk("Calls today",tot.calls,T.calls)}${mk("Meetings booked",tot.meetings,T.meetings)}${mk("Sales",tot.sales,T.sales)}
-    <div class="tm-tile"><span>Revenue closed today</span><b>${usd(d.revenue_today)}</b><small>${num(d.deals_today)} deal${d.deals_today===1?"":"s"} (upfront)</small></div></div>
+    <div class="tm-tile"><span>${FIN.on?"Received today":"Revenue closed today"}</span><b>${usd(d.revenue_today)}</b><small>${num(d.deals_today)} ${FIN.on?"payment":"deal"}${d.deals_today===1?"":"s"}${FIN.on?"":" (upfront)"}</small></div></div>
    ${d.people.some(p=>freshThought(p.ext))?`<div class="card tm-th"><h3>Thoughts of the day</h3>${d.people.filter(p=>freshThought(p.ext)).map(p=>`<div class="th-i" data-au="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.name)}'s profile">${avHTML(p.name,p.avatar,p.media)}<div><q>${esc(p.ext.thought)}</q><small>${esc(p.name)}${p.ext.mood?" "+esc(p.ext.mood):""}</small></div></div>`).join("")}</div>`:""}
    <div class="tm-people">${d.people.map(p=>`<div class="card tm-p ${S.me&&S.me.id===p.id?"me":""}" data-pid="${esc(p.id)}" style="--acc:${okAccent((p.ext||{}).accent)||"transparent"}">
      <h3>${avHTML(p.name,p.avatar,p.media)}${esc(p.name)}${(p.ext||{}).mood?` <span>${esc(p.ext.mood)}</span>`:""}${streakChip(p.id)}<span class="role">${p.role==="admin"?"Admin":"Rep"}</span><span class="st ${p.online?"on":""}"><i></i>${p.online?"Online":"Offline"}</span></h3>
@@ -6190,6 +6191,14 @@ function openFindForm(focus){
 
 /* ---------- "What's new": shown once after each update. Newest first; the first entry is this build's version. ---------- */
 const PATCH_NOTES=[
+ {v:"13.0.0",t:"One place for the money",items:[
+  "Profits is now Money. It has an overview, a ledger with every payment and cost, repeating charges, the company card and a calculator",
+  "Every total is worked out from the ledger. Money someone owes, possible deals and future bills are never counted as received",
+  "Repeating charges start switched off. Once active, each bill shows up on its day and in the calendar",
+  "US dollars are shown on their own and never added to Canadian dollars",
+  "Clients have clearer statuses, like Prospective and Contract ended, and show who made the sale and who does the work",
+  "Every change to a money record keeps the old figure, who changed it and why",
+  "Fixed: each time the PC app opened, it sent old payment confirmations again, which could overwrite newer ones"]},
  {v:"12.6.1",t:"Tidier number cards",items:[
   "The empty gap at the top of the number cards is gone on Dashboard, Profits, Clients and Invoices"]},
  {v:"12.6.0",t:"Simpler pages",items:[
@@ -6411,7 +6420,7 @@ async function boot(){
   const pageFromHash=(location.hash||"").slice(1);
   let b=null;for(let i=0;i<80&&!b;i++){try{b=await api("boot")}catch(e){await new Promise(r=>setTimeout(r,150))}}
   if(!b){introDrop();$("#pg-dash").innerHTML='<div class="card empty" style="margin-top:40px"><b>The app engine did not start.</b>Close the app and open it again.</div>';$("#pg-dash").classList.add("on");return}
-  S.profile=b.profile;S.stats=b.stats;S.find=b.find;S.called=b.called;S.deals=b.deals||[];S.current=b.current;S.dbPath=b.db_path;S.scope=b.current?"current":"all";$("#scope").value=S.scope;
+  S.profile=b.profile;S.stats=finStats(b.stats);S.find=b.find;S.called=b.called;S.deals=b.deals||[];S.current=b.current;S.dbPath=b.db_path;S.scope=b.current?"current":"all";$("#scope").value=S.scope;
   if(b.running)setRunning(true);applyCountry(false);profileUI();
   S.sync=b.auth&&b.auth.sync;S.me=b.auth&&b.auth.me;S.people=(b.auth&&b.auth.people)||[];renderSync();
   introProgress(.4);
@@ -6461,6 +6470,8 @@ import leafline_niches_ui as _niui
 UI_HTML = _niui.inject(UI_HTML)           # 12.2: niche ideas (a shared board of niches the team could focus on)
 import leafline_autodial_ui as _adui
 UI_HTML = _adui.inject(UI_HTML)           # 12.4: auto dialer (Find Leads: call the whole list, one after another)
+import leafline_finance_ui as _finui
+UI_HTML = _finui.inject(UI_HTML)          # 13.0: the money ledger, company card and calculator (must stay last)
         # 11.20: the AI email writer (Find Leads, Called Leads, after a call)         # 11.19: follow-ups, call guard, lead scores, saved searches, Pipeline, health        # Profit splits (11.18): who gets credit for each confirmed payment        # Liquid glass (11.17): optional look, switched in Settings > Appearance          # Call reminders (11.16): styles + page code live in leafline_reminders_ui.py          # Invoices (11.15): styles, page code and the PDF maker live in leafline_invoices_ui.py
 
 
